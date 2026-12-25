@@ -1,95 +1,40 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مباريات اليوم</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { background: #0b0f19; color: #fff; padding: 15px; }
-        .header {
-            display: flex; justify-content: space-between; align-items: center;
-            background: #151c2c; padding: 14px 20px; border-radius: 12px;
-            margin-bottom: 15px; border: 1px solid #232d42;
-        }
-        .header h2 { font-size: 20px; color: #38bdf8; }
-        .match-card {
-            background: #151c2c; border: 2px solid #232d42; border-radius: 12px;
-            padding: 14px 18px; margin-bottom: 12px; display: flex;
-            align-items: center; justify-content: space-between; cursor: pointer;
-            transition: 0.2s;
-        }
-        /* تأثير التحديد بالريموت كنترول لأجهزة Android TV */
-        .match-card:focus, .match-card:hover {
-            border-color: #e50914; background: #1e293b; outline: none; transform: scale(1.01);
-        }
-        .meta { width: 25%; font-size: 13px; color: #94a3b8; }
-        .channel {
-            display: inline-block; background: #0f172a; color: #38bdf8;
-            padding: 4px 10px; border-radius: 6px; margin-top: 6px; font-weight: bold;
-        }
-        .teams { width: 55%; display: flex; align-items: center; justify-content: center; gap: 15px; }
-        .team { width: 42%; display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 16px; }
-        .team.home { justify-content: flex-end; text-align: left; }
-        .team.away { justify-content: flex-start; text-align: right; }
-        .team img { width: 34px; height: 34px; object-fit: contain; }
-        .score-box { background: #0b0f19; padding: 8px 14px; border-radius: 8px; text-align: center; min-width: 85px; }
-        .score { font-size: 18px; font-weight: bold; }
-        .live { color: #ef4444; font-size: 12px; font-weight: bold; animation: blink 1.5s infinite; }
-        .upcoming { color: #22c55e; font-size: 12px; }
-        .finished { color: #64748b; font-size: 12px; }
-        .btn-watch {
-            background: #e50914; color: #fff; border: none; padding: 10px 16px;
-            border-radius: 8px; font-weight: bold; font-size: 14px;
-        }
-        @keyframes blink { 50% { opacity: 0.4; } }
-    </style>
-</head>
-<body>
-
-<div class="header">
-    <h2>⚽ مباريات اليوم المباشرة والقادمة</h2>
-    <span id="date-display" style="color:#94a3b8; font-size:14px;"></span>
-</div>
-
-<div id="matches-container">
-    <p style="text-align:center; padding:30px; color:#94a3b8;">جاري جلب مباريات اليوم...</p>
-</div>
-
 <script>
-// قائمة البطولات المجانية بدون مفتاح API مع أسمائها بالعربية والقنوات الناقلة
 const LEAGUES = [
     { code: 'alg.1', name: 'الرابطة الجزائرية الأولى', channel: 'ENTV' },
+    { code: 'mar.1', name: 'البطولة المغربية الاحترافية', channel: 'Arryadia' },
+    { code: 'egy.1', name: 'الدوري المصري الممتاز', channel: 'OnTime Sports' },
+    { code: 'ksa.1', name: 'دوري روشن السعودي', channel: 'SSC' },
     { code: 'eng.1', name: 'الدوري الإنجليزي الممتاز', channel: 'beIN Sports 1' },
     { code: 'esp.1', name: 'الدوري الإسباني', channel: 'beIN Sports 3' },
     { code: 'ita.1', name: 'الدوري الإيطالي', channel: 'AD Sports' },
     { code: 'fra.1', name: 'الدوري الفرنسي', channel: 'beIN Sports 4' },
     { code: 'ger.1', name: 'الدوري الألماني', channel: 'beIN Sports 5' },
     { code: 'uefa.champions', name: 'دوري أبطال أوروبا', channel: 'beIN Sports 1' },
-    { code: 'caf.champions', name: 'دوري أبطال أفريقيا', channel: 'beIN Sports 6' },
-    { code: 'ksa.1', name: 'دوري روشن السعودي', channel: 'SSC' },
-    { code: 'mar.1', name: 'البطولة المغربية الاحترافية', channel: 'Arryadia' },
-    { code: 'egy.1', name: 'الدوري المصري الممتاز', channel: 'OnTime Sports' }
+    { code: 'caf.champions', name: 'دوري أبطال أفريقيا', channel: 'beIN Sports 6' }
 ];
 
 async function loadAllMatches() {
     const now = new Date();
-    const dateStr = now.toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' }).replace(/-/g, '');
+    const todayAlg = now.toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' }); // مثال: 2026-12-25
     document.getElementById('date-display').innerText = now.toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
     const container = document.getElementById('matches-container');
     let allEvents = [];
 
-    // جلب المباريات من جميع الدوريات المحددة بالتوازي
     const requests = LEAGUES.map(async (league) => {
         try {
-            const res = await fetch(`https://espn.com{league.code}/scoreboard?dates=${dateStr}`);
+            // جلب الجدول الحالي بدون تقييد التاريخ الأمريكي
+            const res = await fetch(`https://espn.com{league.code}/scoreboard`);
             const data = await res.json();
             if (data.events) {
                 data.events.forEach(ev => {
-                    ev.customLeagueName = league.name;
-                    ev.customChannel = league.channel;
-                    allEvents.push(ev);
+                    // تحويل تاريخ المباراة إلى توقيت الجزائر للتحقق أنها تلعب اليوم أو جارية الآن
+                    const evDateAlg = new Date(ev.date).toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
+                    if (evDateAlg === todayAlg || ev.status.type.state === 'in') {
+                        ev.customLeagueName = league.name;
+                        ev.customChannel = league.channel;
+                        allEvents.push(ev);
+                    }
                 });
             }
         } catch (e) {}
@@ -99,7 +44,7 @@ async function loadAllMatches() {
     container.innerHTML = '';
 
     if (allEvents.length === 0) {
-        container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات في الدوريات الكبرى اليوم.</p>';
+        container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات مجدولة اليوم في الدوريات المختارة.</p>';
         return;
     }
 
@@ -113,7 +58,7 @@ async function loadAllMatches() {
         const comp = ev.competitions[0];
         const home = comp.competitors.find(c => c.homeAway === 'home');
         const away = comp.competitors.find(c => c.homeAway === 'away');
-        const state = ev.status.type.state; // 'in' مباشر, 'pre' قادمة, 'post' انتهت
+        const state = ev.status.type.state;
 
         const time = new Date(ev.date).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Algiers' });
         const scoreText = (state === 'in' || state === 'post') ? `${home.score} - ${away.score}` : time;
@@ -127,7 +72,7 @@ async function loadAllMatches() {
 
         const card = document.createElement('div');
         card.className = 'match-card';
-        card.tabIndex = 0; // للتنقل بالريموت كنترول
+        card.tabIndex = 0;
         card.onclick = () => searchInApp(ev.customChannel);
 
         card.innerHTML = `
@@ -146,7 +91,6 @@ async function loadAllMatches() {
     });
 }
 
-// استدعاء واجهة البحث داخل تطبيق IBO Pro
 function searchInApp(channelName) {
     const query = channelName.split(' ')[0];
     for (let key in window) {
@@ -160,8 +104,5 @@ function searchInApp(channelName) {
 }
 
 loadAllMatches();
-// تحديث النتائج تلقائياً كل دقيقة
 setInterval(loadAllMatches, 60000);
 </script>
-</body>
-</html>
