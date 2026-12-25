@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>جدول المباريات - في الجول (GMT+1)</title>
+    <title>جدول المباريات المباشرة (GMT+1)</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
         body { background-color: #0b0f19; color: #ffffff; padding: 12px; }
@@ -45,27 +45,42 @@
 <body>
 
 <div class="header">
-    <h2>⚽ مباريات اليوم (عربي)</h2>
+    <h2>⚽ جدول المباريات (GMT+1)</h2>
     <div class="tabs">
-        <button class="tab-btn active" onclick="loadFilgoal('today', this)">اليوم</button>
-        <button class="tab-btn" onclick="loadFilgoal('tomorrow', this)">الغد</button>
+        <button class="tab-btn active" onclick="loadDay(0, this)">اليوم</button>
+        <button class="tab-btn" onclick="loadDay(1, this)">الغد</button>
     </div>
 </div>
 
 <div id="matches-container">
-    <p style="text-align:center; padding:30px; color:#94a3b8;">جاري جلب مباريات اليوم من في الجول...</p>
+    <p style="text-align:center; padding:30px; color:#94a3b8;">جاري جلب المباريات...</p>
 </div>
 
 <script>
-function getDateStr(offsetDays) {
+var currentOffset = 0;
+
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+function getGMT1Date(offsetDays) {
     var d = new Date(Date.now() + 3600000 + (offsetDays * 86400000));
-    var y = d.getUTCFullYear();
-    var m = d.getUTCMonth() + 1;
-    var day = d.getUTCDate();
-    return y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
 }
 
-function loadFilgoal(dayType, btn) {
+function getLeagueChannel(leagueName) {
+    var l = (leagueName || '').toLowerCase();
+    if (l.indexOf('algeria') !== -1) return { name: 'الرابطة الجزائرية', ch: 'ENTV' };
+    if (l.indexOf('english premier') !== -1) return { name: 'الدوري الإنجليزي', ch: 'beIN Sports 1' };
+    if (l.indexOf('la liga') !== -1) return { name: 'الدوري الإسباني', ch: 'beIN Sports 3' };
+    if (l.indexOf('serie a') !== -1) return { name: 'الدوري الإيطالي', ch: 'AD Sports' };
+    if (l.indexOf('ligue 1') !== -1) return { name: 'الدوري الفرنسي', ch: 'beIN Sports 4' };
+    if (l.indexOf('bundesliga') !== -1) return { name: 'الدوري الألماني', ch: 'beIN Sports 5' };
+    if (l.indexOf('champions league') !== -1) return { name: 'دوري أبطال أوروبا', ch: 'beIN Sports 1' };
+    if (l.indexOf('saudi') !== -1) return { name: 'الدوري السعودي', ch: 'SSC' };
+    return { name: leagueName, ch: 'beIN Sports' };
+}
+
+function loadDay(offset, btn) {
+    currentOffset = offset;
     if (btn) {
         var btns = document.querySelectorAll('.tab-btn');
         for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
@@ -73,22 +88,19 @@ function loadFilgoal(dayType, btn) {
     }
 
     var container = document.getElementById('matches-container');
-    container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">جاري التحميل...</p>';
-
-    var dateParam = (dayType === 'tomorrow') ? getDateStr(1) : getDateStr(0);
-    var targetUrl = 'https://filgoal.com' + dateParam;
-    var proxyUrl = 'https://allorigins.win' + encodeURIComponent(targetUrl);
+    var dateStr = getGMT1Date(offset);
+    var url = 'https://' + 'thesportsdb.com' + '/api/v1/json/3/eventsday.php?d=' + dateStr + '&s=Soccer';
 
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', proxyUrl, true);
+    xhr.open('GET', url, true);
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4) {
             if (xhr.status === 200) {
                 try {
-                    var res = JSON.parse(xhr.responseText);
-                    parseFilgoalHtml(res.contents);
+                    var data = JSON.parse(xhr.responseText);
+                    renderMatches(data.events || []);
                 } catch (e) {
-                    container.innerHTML = '<p style="text-align:center; padding:30px; color:#ef4444;">خطأ في تحليل الصفحة</p>';
+                    container.innerHTML = '<p style="text-align:center; padding:30px; color:#ef4444;">خطأ في قراءة البيانات</p>';
                 }
             } else {
                 container.innerHTML = '<p style="text-align:center; padding:30px; color:#ef4444;">فشل الاتصال: ' + xhr.status + '</p>';
@@ -98,65 +110,44 @@ function loadFilgoal(dayType, btn) {
     xhr.send();
 }
 
-function parseFilgoalHtml(htmlText) {
+function renderMatches(events) {
     var container = document.getElementById('matches-container');
-    var parser = new DOMParser();
-    var doc = parser.parseFromString(htmlText, 'text/html');
-
-    var matchBlocks = doc.querySelectorAll('.mc-block');
-    if (!matchBlocks || matchBlocks.length === 0) {
+    if (events.length === 0) {
         container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات متاحة لهذا اليوم.</p>';
         return;
     }
 
     container.innerHTML = '';
+    for (var i = 0; i < events.length; i++) {
+        var ev = events[i];
+        var info = getLeagueChannel(ev.strLeague);
 
-    for (var i = 0; i < matchBlocks.length; i++) {
-        var block = matchBlocks[i];
-        var leagueEl = block.closest('.match-list-sec') ? block.closest('.match-list-sec').querySelector('h6') : null;
-        var leagueName = leagueEl ? leagueEl.innerText.trim() : 'بطولة';
+        // تحويل الوقت إلى GMT+1
+        var timeDisplay = (ev.strTime || '00:00').substring(0, 5);
+        if (ev.strTimestamp) {
+            var d = new Date(Date.parse(ev.strTimestamp) + 3600000);
+            timeDisplay = pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+        }
 
-        var homeEl = block.querySelector('.f strong');
-        var awayEl = block.querySelector('.s strong');
-        var homeScoreEl = block.querySelector('.f b');
-        var awayScoreEl = block.querySelector('.s b');
-        var statusEl = block.querySelector('.m span');
-        var imgs = block.querySelectorAll('img');
+        var hasScore = (ev.intHomeScore !== null && ev.intAwayScore !== null);
+        var scoreText = hasScore ? (ev.intHomeScore + ' - ' + ev.intAwayScore) : timeDisplay;
 
-        if (!homeEl || !awayEl) continue;
-
-        var homeName = homeEl.innerText.trim();
-        var awayName = awayEl.innerText.trim();
-        var hScore = homeScoreEl ? homeScoreEl.innerText.trim() : '-';
-        var aScore = awayScoreEl ? awayScoreEl.innerText.trim() : '-';
-        var statusText = statusEl ? statusEl.innerText.trim() : '';
-
-        var homeLogo = (imgs[0] && imgs[0].getAttribute('data-src')) ? imgs[0].getAttribute('data-src') : (imgs[0] ? imgs[0].src : '');
-        var awayLogo = (imgs[1] && imgs[1].getAttribute('data-src')) ? imgs[1].getAttribute('data-src') : (imgs[1] ? imgs[1].src : '');
-
-        var channel = 'beIN Sports';
-        if (leagueName.indexOf('الجزائر') !== -1) channel = 'ENTV';
-        else if (leagueName.indexOf('المصر') !== -1) channel = 'OnTime Sports';
-        else if (leagueName.indexOf('المغرب') !== -1) channel = 'Arryadia';
-        else if (leagueName.indexOf('السعود') !== -1) channel = 'SSC';
-
-        var scoreDisplay = (hScore !== '-' && aScore !== '-') ? (hScore + ' - ' + aScore) : statusText;
-        var statusClass = 'upcoming';
-        if (statusText.indexOf('مباشر') !== -1 || statusText.indexOf('الشوط') !== -1) statusClass = 'live';
-        else if (statusText.indexOf('انتهت') !== -1) statusClass = 'finished';
+        var statusHtml = '<div class="upcoming">قادمة</div>';
+        if (ev.strStatus === 'Match Finished' || ev.strStatus === 'FT') statusHtml = '<div class="finished">انتهت</div>';
+        else if (hasScore) statusHtml = '<div class="live">● مباشر</div>';
 
         var card = document.createElement('div');
         card.className = 'match-card';
         card.tabIndex = 0;
-        card.setAttribute('data-ch', channel);
+        card.setAttribute('data-ch', info.ch);
         card.onclick = function() { searchInApp(this.getAttribute('data-ch')); };
 
         card.innerHTML =
-            '<div class="meta"><div>🏆 ' + leagueName + '</div><div class="channel">📺 ' + channel + '</div></div>' +
+            '<div class="meta"><div>🏆 ' + info.name + '</div><div class="channel">📺 ' + info.ch + '</div></div>' +
             '<div class="teams">' +
-                '<div class="team home"><span>' + homeName + '</span><img src="' + homeLogo + '"></div>' +
-                '<div class="score-box"><div class="score">' + scoreDisplay + '</div><div class="' + statusClass + '">' + statusText + '</div></div>' +
-                '<div class="team away"><img src="' + awayLogo + '"><span>' + awayName + '</span></div>' +
+                '<div class="team home"><span>' + ev.strHomeTeam + '</span><img src="' + (ev.strHomeTeamBadge || '') + '"></div>' +
+                '<div class="score-box"><div class="score">' + scoreText + '</div>' + statusHtml + '</div>' +
+                '<div class="team away"><img src="' + (ev.strAwayTeamBadge || '') + '"><span>' + ev.strAwayTeam + '</span></div>' +
             '</div>' +
             '<button class="btn-watch">مشاهدة ▶</button>';
 
@@ -176,7 +167,9 @@ function searchInApp(ch) {
     }
 }
 
-loadFilgoal('today', null);
+loadDay(0, null);
+// تحديث تلقائي كل 30 ثانية
+setInterval(function() { loadDay(currentOffset, null); }, 30000);
 </script>
 </body>
 </html>
