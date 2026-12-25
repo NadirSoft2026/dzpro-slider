@@ -13,10 +13,18 @@
             margin-bottom: 12px; border: 1px solid #232d42;
         }
         .header h2 { font-size: 18px; color: #38bdf8; }
+        .tabs { display: flex; gap: 6px; }
+        .tab-btn {
+            background: #0f172a; color: #94a3b8; border: 2px solid #232d42;
+            padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
+        }
+        .tab-btn.active, .tab-btn:focus {
+            background: #e50914; color: #ffffff; border-color: #e50914; outline: none;
+        }
         .match-card {
             background: #151c2c; border: 2px solid #232d42; border-radius: 10px;
             padding: 12px 14px; margin-bottom: 8px; display: flex;
-            align-items: center; justify-content: space-between;
+            align-items: center; justify-content: space-between; cursor: pointer;
         }
         .match-card:focus, .match-card:hover { border-color: #e50914; background: #1e293b; outline: none; }
         .meta { width: 26%; font-size: 12px; color: #94a3b8; }
@@ -39,6 +47,11 @@
 
 <div class="header">
     <h2>⚽ جدول المباريات (GMT+1)</h2>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="filterMatches('all', this)">الكل</button>
+        <button class="tab-btn" onclick="filterMatches('live', this)">مباشر</button>
+        <button class="tab-btn" onclick="filterMatches('pre', this)">القادمة</button>
+    </div>
 </div>
 
 <div id="matches-container">
@@ -51,10 +64,14 @@ var LEAGUES = [
     { code: 'esp.1', name: 'الدوري الإسباني', channel: 'beIN Sports 3' },
     { code: 'ita.1', name: 'الدوري الإيطالي', channel: 'AD Sports' },
     { code: 'fra.1', name: 'الدوري الفرنسي', channel: 'beIN Sports 4' },
-    { code: 'alg.1', name: 'الرابطة الجزائرية', channel: 'ENTV' }
+    { code: 'ger.1', name: 'الدوري الألماني', channel: 'beIN Sports 5' },
+    { code: 'alg.1', name: 'الرابطة الجزائرية', channel: 'ENTV' },
+    { code: 'ksa.1', name: 'الدوري السعودي', channel: 'SSC' }
 ];
 
 var allEvents = [];
+var seenIds = {};
+var currentFilter = 'all';
 var idx = 0;
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -70,44 +87,115 @@ function formatGMT1(isoStr) {
 function fetchNext() {
     if (idx >= LEAGUES.length) {
         if (allEvents.length === 0) {
-            document.getElementById('matches-container').innerHTML = '<p style="text-align:center; padding:30px;">لا توجد مباريات متاحة.</p>';
+            document.getElementById('matches-container').innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات متاحة حالياً.</p>';
         }
         return;
     }
 
     var lg = LEAGUES[idx++];
+    var apiUrl = 'https://' + 'site.api.' + 'espn.com' + '/apis/site/v2/sports/soccer/' + lg.code + '/scoreboard';
+
     var xhr = new XMLHttpRequest();
-    var url = 'https://' + 'site.api.' + 'espn.com' + '/apis/site/v2/sports/soccer/' + lg.code + '/scoreboard';
-    xhr.open('GET', url, true);
+    xhr.open('GET', apiUrl, true);
+    xhr.timeout = 7000;
 
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4) {
             if (xhr.status === 200) {
-                try {
-                    var data = JSON.parse(xhr.responseText);
-                    if (data && data.events) {
-                        for (var i = 0; i < data.events.length; i++) {
-                            var ev = data.events[i];
-                            ev.lgName = lg.name;
-                            ev.lgChannel = lg.channel;
-                            allEvents.push(ev);
-                        }
-                        render();
-                    }
-                } catch (e) {}
+                parseAndAdd(xhr.responseText, lg);
+                fetchNext();
+            } else {
+                // إذا حظر WebView طلب XHR، نستخدم تقنية JSONP عبر وسم script
+                fetchViaJsonp(apiUrl, lg);
             }
-            fetchNext();
         }
     };
     xhr.send();
 }
 
+function fetchViaJsonp(apiUrl, lg) {
+    var cbName = 'espn_cb_' + Math.floor(Math.random() * 100000);
+    var script = document.createElement('script');
+    var timer = setTimeout(function() {
+        cleanup();
+        fetchNext();
+    }, 7000);
+
+    function cleanup() {
+        clearTimeout(timer);
+        if (script.parentNode) script.parentNode.removeChild(script);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+    }
+
+    window[cbName] = function(data) {
+        cleanup();
+        if (data && data.events) {
+            parseAndAdd(JSON.stringify(data), lg);
+        }
+        fetchNext();
+    };
+
+    script.onerror = function() {
+        cleanup();
+        fetchNext();
+    };
+
+    script.src = apiUrl + '?callback=' + cbName;
+    document.body.appendChild(script);
+}
+
+function parseAndAdd(jsonText, lg) {
+    try {
+        var data = JSON.parse(jsonText);
+        if (data && data.events) {
+            for (var i = 0; i < data.events.length; i++) {
+                var ev = data.events[i];
+                if (!seenIds[ev.id]) {
+                    seenIds[ev.id] = true;
+                    ev.lgName = lg.name;
+                    ev.lgChannel = lg.channel;
+                    allEvents.push(ev);
+                }
+            }
+            render();
+        }
+    } catch (e) {}
+}
+
+function filterMatches(type, btn) {
+    currentFilter = type;
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+    btn.classList.add('active');
+    render();
+}
+
 function render() {
     var container = document.getElementById('matches-container');
-    container.innerHTML = '';
+    var filtered = [];
 
     for (var i = 0; i < allEvents.length; i++) {
-        var ev = allEvents[i];
+        var st = allEvents[i].status.type.state;
+        if (currentFilter === 'all') filtered.push(allEvents[i]);
+        else if (currentFilter === 'live' && st === 'in') filtered.push(allEvents[i]);
+        else if (currentFilter === 'pre' && st === 'pre') filtered.push(allEvents[i]);
+    }
+
+    if (filtered.length === 0) {
+        container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات في هذا القسم حالياً.</p>';
+        return;
+    }
+
+    filtered.sort(function(a, b) {
+        var order = { 'in': 1, 'pre': 2, 'post': 3 };
+        var diff = (order[a.status.type.state] || 4) - (order[b.status.type.state] || 4);
+        return diff !== 0 ? diff : Date.parse(a.date) - Date.parse(b.date);
+    });
+
+    container.innerHTML = '';
+
+    for (var i = 0; i < filtered.length; i++) {
+        var ev = filtered[i];
         var comp = ev.competitions[0];
         var home = comp.competitors[0].homeAway === 'home' ? comp.competitors[0] : comp.competitors[1];
         var away = comp.competitors[0].homeAway === 'away' ? comp.competitors[0] : comp.competitors[1];
