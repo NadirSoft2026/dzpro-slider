@@ -94,34 +94,19 @@ var currentFilter = 'all';
 var completedRequests = 0;
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
-
-// تحويل أي وقت UTC إلى GMT+1 ثابت
-function toGMT1(ms) {
-    return new Date(ms + 3600000);
-}
-
-function getGMT1DateStr(d) {
-    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
-}
-
+function toGMT1(ms) { return new Date(ms + 3600000); }
+function getGMT1DateStr(d) { return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
 function getGMT1TimeStr(isoStr) {
-    var ms = Date.parse(isoStr);
-    var d = toGMT1(ms);
+    var d = toGMT1(Date.parse(isoStr));
     return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
 }
 
 function startFetching() {
     var nowMs = Date.now();
-    var todayGMT1 = toGMT1(nowMs);
-    var tomorrowGMT1 = toGMT1(nowMs + 86400000);
+    var todayStr = getGMT1DateStr(toGMT1(nowMs));
+    var tomorrowStr = getGMT1DateStr(toGMT1(nowMs + 86400000));
 
-    var todayStr = getGMT1DateStr(todayGMT1);
-    var tomorrowStr = getGMT1DateStr(tomorrowGMT1);
-
-    var todayApi = todayStr.replace(/-/g, '');
-    var tomorrowApi = tomorrowStr.replace(/-/g, '');
-
-    var dates = [todayApi, tomorrowApi];
+    var dates = [todayStr.replace(/-/g, ''), tomorrowStr.replace(/-/g, '')];
     var totalRequests = dates.length * LEAGUES.length;
     completedRequests = 0;
     allMatches = [];
@@ -129,15 +114,17 @@ function startFetching() {
 
     for (var i = 0; i < dates.length; i++) {
         for (var j = 0; j < LEAGUES.length; j++) {
-            fetchSingle(LEAGUES[j], dates[i], todayStr, tomorrowStr, totalRequests);
+            fetchWithFallback(LEAGUES[j], dates[i], todayStr, tomorrowStr, totalRequests, false);
         }
     }
 }
 
-function fetchSingle(league, dateApi, todayStr, tomorrowStr, totalRequests) {
+function fetchWithFallback(league, dateApi, todayStr, tomorrowStr, totalRequests, useProxy) {
+    var targetUrl = HOST + PATH + league.code + '/scoreboard?dates=' + dateApi;
+    var finalUrl = useProxy ? ('https://allorigins.win' + encodeURIComponent(targetUrl)) : targetUrl;
+
     var xhr = new XMLHttpRequest();
-    var url = HOST + PATH + league.code + '/scoreboard?dates=' + dateApi;
-    xhr.open('GET', url, true);
+    xhr.open('GET', finalUrl, true);
     xhr.timeout = 10000;
 
     xhr.onreadystatechange = function() {
@@ -149,8 +136,7 @@ function fetchSingle(league, dateApi, todayStr, tomorrowStr, totalRequests) {
                         for (var k = 0; k < data.events.length; k++) {
                             var ev = data.events[k];
                             if (!seenIds[ev.id]) {
-                                var evGMT1 = toGMT1(Date.parse(ev.date));
-                                var evDateStr = getGMT1DateStr(evGMT1);
+                                var evDateStr = getGMT1DateStr(toGMT1(Date.parse(ev.date)));
                                 var tag = '';
                                 if (evDateStr === todayStr || ev.status.type.state === 'in') tag = 'today';
                                 else if (evDateStr === tomorrowStr) tag = 'tomorrow';
@@ -166,14 +152,23 @@ function fetchSingle(league, dateApi, todayStr, tomorrowStr, totalRequests) {
                         }
                     }
                 } catch (e) {}
-            }
-            completedRequests++;
-            if (completedRequests >= totalRequests) {
-                renderMatches();
+                finishOne(totalRequests);
+            } else if (!useProxy) {
+                // إذا فشل الاتصال المباشر داخل WebView، نعيد المحاولة عبر الوسيط تلقائياً
+                fetchWithFallback(league, dateApi, todayStr, tomorrowStr, totalRequests, true);
+            } else {
+                finishOne(totalRequests);
             }
         }
     };
     xhr.send();
+}
+
+function finishOne(totalRequests) {
+    completedRequests++;
+    if (completedRequests >= totalRequests) {
+        renderMatches();
+    }
 }
 
 function filterDay(day, btn) {
