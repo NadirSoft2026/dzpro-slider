@@ -2,24 +2,26 @@
 <html lang="ar">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
-    width: 100%; height: 100%;
+    width: 100vw;
+    height: 100vh;
     background-color: #000000;
     overflow: hidden;
   }
   .slider {
     position: relative;
-    width: 100%; height: 100%;
+    width: 100vw;
+    height: 100vh;
     border-radius: 12px;
     overflow: hidden;
-    border: 1.5px solid #d4af37;
+    border: 2px solid #d4af37;
   }
   .slide {
     position: absolute;
-    inset: 0;
+    top: 0; left: 0;
     width: 100%; height: 100%;
     object-fit: cover;
     opacity: 0;
@@ -30,10 +32,10 @@
 </head>
 <body>
   <div class="slider">
-    <img src="1.jpg" class="slide active">
-    <img src="2.jpg" class="slide">
-    <img src="3.jpg" class="slide">
-    <img src="4.jpg" class="slide">
+    <img src="https://github.io" class="slide active">
+    <img src="https://github.io" class="slide">
+    <img src="https://github.io" class="slide">
+    <img src="https://github.io" class="slide">
   </div>
 
   <script>
