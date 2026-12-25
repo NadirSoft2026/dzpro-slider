@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>جدول المباريات</title>
+    <title>جدول المباريات (GMT+1)</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
         body { background-color: #0b0f19; color: #ffffff; padding: 12px; }
@@ -16,7 +16,7 @@
         .tabs { display: flex; gap: 6px; }
         .tab-btn {
             background: #0f172a; color: #94a3b8; border: 2px solid #232d42;
-            padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 13px;
+            padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
         }
         .tab-btn.active, .tab-btn:focus {
             background: #e50914; color: #ffffff; border-color: #e50914; outline: none;
@@ -28,7 +28,7 @@
         .match-card {
             background: #151c2c; border: 2px solid #232d42; border-radius: 10px;
             padding: 12px 14px; margin-bottom: 8px; display: flex;
-            align-items: center; justify-content: space-between;
+            align-items: center; justify-content: space-between; cursor: pointer;
         }
         .match-card:focus, .match-card:hover {
             border-color: #e50914; background: #1e293b; outline: none;
@@ -70,22 +70,106 @@
 </div>
 
 <script>
-var allMatches = [];
-var currentFilter = 'all';
+var HOST = 'https://' + 'site.api.' + 'espn.com';
+var PATH = '/apis/site/v2/sports/soccer/';
 
-function loadLocalJson() {
+var LEAGUES = [
+    { code: 'alg.1', name: 'الرابطة الجزائرية', channel: 'ENTV' },
+    { code: 'eng.1', name: 'الدوري الإنجليزي', channel: 'beIN Sports 1' },
+    { code: 'esp.1', name: 'الدوري الإسباني', channel: 'beIN Sports 3' },
+    { code: 'ita.1', name: 'الدوري الإيطالي', channel: 'AD Sports' },
+    { code: 'fra.1', name: 'الدوري الفرنسي', channel: 'beIN Sports 4' },
+    { code: 'ger.1', name: 'الدوري الألماني', channel: 'beIN Sports 5' },
+    { code: 'uefa.champions', name: 'أبطال أوروبا', channel: 'beIN Sports 1' },
+    { code: 'caf.champions', name: 'أبطال أفريقيا', channel: 'beIN Sports 6' },
+    { code: 'ksa.1', name: 'الدوري السعودي', channel: 'SSC' },
+    { code: 'mar.1', name: 'الدوري المغربي', channel: 'Arryadia' },
+    { code: 'egy.1', name: 'الدوري المصري', channel: 'OnTime Sports' },
+    { code: 'all', name: 'بطولات عالمية', channel: 'beIN Sports' }
+];
+
+var allMatches = [];
+var seenIds = {};
+var currentFilter = 'all';
+var completedRequests = 0;
+
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function toGMT1(ms) { return new Date(ms + 3600000); }
+function getGMT1DateStr(d) { return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
+function getGMT1TimeStr(isoStr) {
+    var d = toGMT1(Date.parse(isoStr));
+    return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+}
+
+function startFetching() {
+    var nowMs = Date.now();
+    var todayStr = getGMT1DateStr(toGMT1(nowMs));
+    var tomorrowStr = getGMT1DateStr(toGMT1(nowMs + 86400000));
+
+    var dates = [todayStr.replace(/-/g, ''), tomorrowStr.replace(/-/g, '')];
+    var totalRequests = dates.length * LEAGUES.length;
+    completedRequests = 0;
+    allMatches = [];
+    seenIds = {};
+
+    for (var i = 0; i < dates.length; i++) {
+        for (var j = 0; j < LEAGUES.length; j++) {
+            fetchWithProxies(LEAGUES[j], dates[i], todayStr, tomorrowStr, totalRequests, 0);
+        }
+    }
+}
+
+function fetchWithProxies(league, dateApi, todayStr, tomorrowStr, totalRequests, step) {
+    var rawUrl = HOST + PATH + league.code + '/scoreboard?dates=' + dateApi;
+    var url = rawUrl;
+    if (step === 1) url = 'https://codetabs.com' + encodeURIComponent(rawUrl);
+    else if (step === 2) url = 'https://corsproxy.io?' + encodeURIComponent(rawUrl);
+
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', 'matches.json?t=' + Date.now(), true);
+    xhr.open('GET', url, true);
+    xhr.timeout = 9000;
+
     xhr.onreadystatechange = function() {
-        if (xhr.readyState === 4 && xhr.status === 200) {
-            try {
-                var data = JSON.parse(xhr.responseText);
-                allMatches = data.matches || [];
-                renderMatches();
-            } catch (e) {}
+        if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+                try {
+                    var data = JSON.parse(xhr.responseText);
+                    if (data && data.events) {
+                        for (var k = 0; k < data.events.length; k++) {
+                            var ev = data.events[k];
+                            if (!seenIds[ev.id]) {
+                                var evDateStr = getGMT1DateStr(toGMT1(Date.parse(ev.date)));
+                                var tag = '';
+                                if (evDateStr === todayStr || ev.status.type.state === 'in') tag = 'today';
+                                else if (evDateStr === tomorrowStr) tag = 'tomorrow';
+
+                                if (tag !== '') {
+                                    seenIds[ev.id] = true;
+                                    ev.dayTag = tag;
+                                    ev.customLeague = league.name;
+                                    ev.customChannel = league.channel;
+                                    allMatches.push(ev);
+                                }
+                            }
+                        }
+                    }
+                } catch (e) {}
+                finishOne(totalRequests);
+            } else if (step < 2) {
+                fetchWithProxies(league, dateApi, todayStr, tomorrowStr, totalRequests, step + 1);
+            } else {
+                finishOne(totalRequests);
+            }
         }
     };
     xhr.send();
+}
+
+function finishOne(totalRequests) {
+    completedRequests++;
+    if (completedRequests >= totalRequests) {
+        renderMatches();
+    }
 }
 
 function filterDay(day, btn) {
@@ -102,7 +186,7 @@ function renderMatches() {
 
     var filtered = [];
     for (var i = 0; i < allMatches.length; i++) {
-        if (currentFilter === 'all' || allMatches[i].day === currentFilter) {
+        if (currentFilter === 'all' || allMatches[i].dayTag === currentFilter) {
             filtered.push(allMatches[i]);
         }
     }
@@ -121,14 +205,14 @@ function renderMatches() {
         var group = groups[g];
         var list = [];
         for (var m = 0; m < filtered.length; m++) {
-            if (filtered[m].day === group.key) list.push(filtered[m]);
+            if (filtered[m].dayTag === group.key) list.push(filtered[m]);
         }
         if (list.length === 0) continue;
 
         list.sort(function(a, b) {
             var order = { 'in': 1, 'pre': 2, 'post': 3 };
-            var diff = (order[a.state] || 4) - (order[b.state] || 4);
-            return diff !== 0 ? diff : a.time.localeCompare(b.time);
+            var diff = (order[a.status.type.state] || 4) - (order[b.status.type.state] || 4);
+            return diff !== 0 ? diff : Date.parse(a.date) - Date.parse(b.date);
         });
 
         var titleDiv = document.createElement('div');
@@ -138,24 +222,36 @@ function renderMatches() {
 
         for (var idx = 0; idx < list.length; idx++) {
             var ev = list[idx];
-            var scoreText = (ev.state === 'in' || ev.state === 'post') ? (ev.home_score + ' - ' + ev.away_score) : ev.time;
+            var comp = ev.competitions[0];
+            var home = comp.competitors[0].homeAway === 'home' ? comp.competitors[0] : comp.competitors[1];
+            var away = comp.competitors[0].homeAway === 'away' ? comp.competitors[0] : comp.competitors[1];
+            var state = ev.status.type.state;
+
+            var timeStr = getGMT1TimeStr(ev.date);
+            var scoreText = (state === 'in' || state === 'post') ? (home.score + ' - ' + away.score) : timeStr;
 
             var statusHtml = '<div class="upcoming">قادمة</div>';
-            if (ev.state === 'in') statusHtml = '<div class="live">● مباشر (' + ev.clock + ')</div>';
-            else if (ev.state === 'post') statusHtml = '<div class="finished">انتهت</div>';
+            if (state === 'in') statusHtml = '<div class="live">● مباشر (' + ev.status.displayClock + ')</div>';
+            else if (state === 'post') statusHtml = '<div class="finished">انتهت</div>';
+
+            var defaultLogo = 'https://' + 'espncdn.com';
+            var homeLogo = (home.team && home.team.logo) ? home.team.logo : defaultLogo;
+            var awayLogo = (away.team && away.team.logo) ? away.team.logo : defaultLogo;
 
             var card = document.createElement('div');
             card.className = 'match-card';
             card.tabIndex = 0;
-            card.setAttribute('data-channel', ev.channel);
-            card.onclick = function() { searchInApp(this.getAttribute('data-channel')); };
+            card.setAttribute('data-channel', ev.customChannel);
+            card.onclick = function() {
+                searchInApp(this.getAttribute('data-channel'));
+            };
 
             card.innerHTML =
-                '<div class="meta"><div>🏆 ' + ev.league + '</div><div class="channel">📺 ' + ev.channel + '</div></div>' +
+                '<div class="meta"><div>🏆 ' + ev.customLeague + '</div><div class="channel">📺 ' + ev.customChannel + '</div></div>' +
                 '<div class="teams">' +
-                    '<div class="team home"><span>' + ev.home_name + '</span><img src="' + ev.home_logo + '"></div>' +
+                    '<div class="team home"><span>' + home.team.shortDisplayName + '</span><img src="' + homeLogo + '"></div>' +
                     '<div class="score-box"><div class="score">' + scoreText + '</div>' + statusHtml + '</div>' +
-                    '<div class="team away"><img src="' + ev.away_logo + '"><span>' + ev.away_name + '</span></div>' +
+                    '<div class="team away"><img src="' + awayLogo + '"><span>' + away.team.shortDisplayName + '</span></div>' +
                 '</div>' +
                 '<button class="btn-watch">مشاهدة ▶</button>';
 
@@ -176,7 +272,7 @@ function searchInApp(channelName) {
     }
 }
 
-loadLocalJson();
+startFetching();
 </script>
 </body>
 </html>
