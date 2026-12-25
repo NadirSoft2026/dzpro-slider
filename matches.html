@@ -3,66 +3,230 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>اختبار التطبيق</title>
+    <title>جدول المباريات (GMT+1)</title>
     <style>
-        body { background: #0b0f19; color: #fff; font-family: sans-serif; padding: 15px; }
-        .box { background: #151c2c; border: 2px solid #38bdf8; border-radius: 10px; padding: 15px; margin-bottom: 15px; }
-        .match { background: #1e293b; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
-        button { background: #e50914; color: #fff; border: none; padding: 10px 15px; border-radius: 6px; font-weight: bold; }
-        #log { background: #000; color: #0f0; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 13px; direction: ltr; text-align: left; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { background-color: #0b0f19; color: #ffffff; padding: 12px; }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #151c2c; padding: 12px 16px; border-radius: 10px;
+            margin-bottom: 12px; border: 1px solid #232d42;
+        }
+        .header h2 { font-size: 18px; color: #38bdf8; }
+        .tabs { display: flex; gap: 6px; }
+        .tab-btn {
+            background: #0f172a; color: #94a3b8; border: 2px solid #232d42;
+            padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
+        }
+        .tab-btn.active, .tab-btn:focus {
+            background: #e50914; color: #ffffff; border-color: #e50914; outline: none;
+        }
+        .match-card {
+            background: #151c2c; border: 2px solid #232d42; border-radius: 10px;
+            padding: 12px 14px; margin-bottom: 8px; display: flex;
+            align-items: center; justify-content: space-between; cursor: pointer;
+        }
+        .match-card:focus, .match-card:hover {
+            border-color: #e50914; background: #1e293b; outline: none;
+        }
+        .meta { width: 26%; font-size: 12px; color: #94a3b8; }
+        .channel {
+            display: inline-block; background: #0f172a; color: #38bdf8;
+            padding: 3px 8px; border-radius: 5px; margin-top: 5px; font-weight: bold;
+        }
+        .teams { width: 54%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .team { width: 42%; display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 14px; }
+        .team.home { justify-content: flex-end; text-align: left; }
+        .team.away { justify-content: flex-start; text-align: right; }
+        .team img { width: 28px; height: 28px; object-fit: contain; }
+        .score-box { background: #0b0f19; padding: 6px 10px; border-radius: 6px; text-align: center; min-width: 80px; }
+        .score { font-size: 15px; font-weight: bold; }
+        .date-tag { font-size: 10px; color: #94a3b8; margin-bottom: 2px; }
+        .live { color: #ef4444; font-size: 11px; font-weight: bold; }
+        .upcoming { color: #22c55e; font-size: 11px; }
+        .finished { color: #64748b; font-size: 11px; }
+        .btn-watch {
+            background: #e50914; color: #fff; border: none; padding: 8px 12px;
+            border-radius: 6px; font-weight: bold; font-size: 13px;
+        }
     </style>
 </head>
 <body>
 
-<div class="box">
-    <h3>1. اختبار التصميم وزر التطبيق (بدون إنترنت)</h3>
-    <div class="match">
-        <span>اتحاد العاصمة 2 - 0 مولودية الجزائر</span>
-        <button onclick="testBtn()">اضغط للتجربة ▶</button>
+<div class="header">
+    <h2>⚽ جدول المباريات (GMT+1)</h2>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="filterMatches('all', this)">الكل</button>
+        <button class="tab-btn" onclick="filterMatches('live', this)">مباشر</button>
+        <button class="tab-btn" onclick="filterMatches('pre', this)">القادمة</button>
     </div>
 </div>
 
-<div class="box">
-    <h3>2. نتيجة فحص الاتصال بالإنترنت داخل التطبيق:</h3>
-    <div id="log">جاري الفحص...</div>
+<div id="matches-container">
+    <p style="text-align:center; padding:30px; color:#94a3b8;">جاري جلب المباريات...</p>
 </div>
 
 <script>
-function testBtn() {
+var HOST = 'https://' + 'site.api.' + 'espn.com';
+var PATH = '/apis/site/v2/sports/soccer/';
+
+var LEAGUES = [
+    { code: 'alg.1', name: 'الرابطة الجزائرية', channel: 'ENTV' },
+    { code: 'eng.1', name: 'الدوري الإنجليزي', channel: 'beIN Sports 1' },
+    { code: 'esp.1', name: 'الدوري الإسباني', channel: 'beIN Sports 3' },
+    { code: 'ita.1', name: 'الدوري الإيطالي', channel: 'AD Sports' },
+    { code: 'fra.1', name: 'الدوري الفرنسي', channel: 'beIN Sports 4' },
+    { code: 'ger.1', name: 'الدوري الألماني', channel: 'beIN Sports 5' },
+    { code: 'uefa.champions', name: 'أبطال أوروبا', channel: 'beIN Sports 1' },
+    { code: 'caf.champions', name: 'أبطال أفريقيا', channel: 'beIN Sports 6' },
+    { code: 'ksa.1', name: 'الدوري السعودي', channel: 'SSC' },
+    { code: 'mar.1', name: 'الدوري المغربي', channel: 'Arryadia' },
+    { code: 'egy.1', name: 'الدوري المصري', channel: 'OnTime Sports' }
+];
+
+var allEvents = [];
+var seenIds = {};
+var currentFilter = 'all';
+var currentIndex = 0;
+
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+// تحويل الوقت إلى GMT+1 ثابت
+function formatGMT1(isoStr) {
+    var ms = Date.parse(isoStr) + 3600000;
+    var d = new Date(ms);
+    var datePart = pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1);
+    var timePart = pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+    return { date: datePart, time: timePart, ms: ms };
+}
+
+// جلب الدوريات واحداً تلو الآخر حتى لا يختنق WebView
+function fetchNextLeague() {
+    if (currentIndex >= LEAGUES.length) {
+        if (allEvents.length === 0) {
+            document.getElementById('matches-container').innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات حالياً.</p>';
+        }
+        return;
+    }
+
+    var league = LEAGUES[currentIndex];
+    currentIndex++;
+
+    var xhr = new XMLHttpRequest();
+    var url = HOST + PATH + league.code + '/scoreboard';
+    xhr.open('GET', url, true);
+    xhr.timeout = 8000;
+
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+                try {
+                    var data = JSON.parse(xhr.responseText);
+                    if (data && data.events) {
+                        for (var i = 0; i < data.events.length; i++) {
+                            var ev = data.events[i];
+                            if (!seenIds[ev.id]) {
+                                seenIds[ev.id] = true;
+                                ev.customLeague = league.name;
+                                ev.customChannel = league.channel;
+                                allEvents.push(ev);
+                            }
+                        }
+                        renderMatches();
+                    }
+                } catch (e) {}
+            }
+            fetchNextLeague();
+        }
+    };
+    xhr.send();
+}
+
+function filterMatches(type, btn) {
+    currentFilter = type;
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+    btn.classList.add('active');
+    renderMatches();
+}
+
+function renderMatches() {
+    var container = document.getElementById('matches-container');
+    var filtered = [];
+
+    for (var i = 0; i < allEvents.length; i++) {
+        var st = allEvents[i].status.type.state;
+        if (currentFilter === 'all') filtered.push(allEvents[i]);
+        else if (currentFilter === 'live' && st === 'in') filtered.push(allEvents[i]);
+        else if (currentFilter === 'pre' && st === 'pre') filtered.push(allEvents[i]);
+    }
+
+    if (filtered.length === 0) {
+        container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات في هذا القسم حالياً.</p>';
+        return;
+    }
+
+    // ترتيب: المباشر أولاً ثم حسب التوقيت
+    filtered.sort(function(a, b) {
+        var order = { 'in': 1, 'pre': 2, 'post': 3 };
+        var diff = (order[a.status.type.state] || 4) - (order[b.status.type.state] || 4);
+        return diff !== 0 ? diff : Date.parse(a.date) - Date.parse(b.date);
+    });
+
+    container.innerHTML = '';
+
+    for (var idx = 0; idx < filtered.length; idx++) {
+        var ev = filtered[idx];
+        var comp = ev.competitions[0];
+        var home = comp.competitors[0].homeAway === 'home' ? comp.competitors[0] : comp.competitors[1];
+        var away = comp.competitors[0].homeAway === 'away' ? comp.competitors[0] : comp.competitors[1];
+        var state = ev.status.type.state;
+
+        var dt = formatGMT1(ev.date);
+        var scoreText = (state === 'in' || state === 'post') ? (home.score + ' - ' + away.score) : dt.time;
+
+        var statusHtml = '<div class="upcoming">قادمة</div>';
+        if (state === 'in') statusHtml = '<div class="live">● مباشر (' + ev.status.displayClock + ')</div>';
+        else if (state === 'post') statusHtml = '<div class="finished">انتهت</div>';
+
+        var defaultLogo = 'https://' + 'espncdn.com' + '/i/teamlogos/soccer/500/default-team-logo-500.png';
+        var homeLogo = (home.team && home.team.logo) ? home.team.logo : defaultLogo;
+        var awayLogo = (away.team && away.team.logo) ? away.team.logo : defaultLogo;
+
+        var card = document.createElement('div');
+        card.className = 'match-card';
+        card.tabIndex = 0;
+        card.setAttribute('data-channel', ev.customChannel);
+        card.onclick = function() {
+            searchInApp(this.getAttribute('data-channel'));
+        };
+
+        card.innerHTML =
+            '<div class="meta"><div>🏆 ' + ev.customLeague + '</div><div class="channel">📺 ' + ev.customChannel + '</div></div>' +
+            '<div class="teams">' +
+                '<div class="team home"><span>' + home.team.shortDisplayName + '</span><img src="' + homeLogo + '"></div>' +
+                '<div class="score-box"><div class="date-tag">' + dt.date + '</div><div class="score">' + scoreText + '</div>' + statusHtml + '</div>' +
+                '<div class="team away"><img src="' + awayLogo + '"><span>' + away.team.shortDisplayName + '</span></div>' +
+            '</div>' +
+            '<button class="btn-watch">مشاهدة ▶</button>';
+
+        container.appendChild(card);
+    }
+}
+
+function searchInApp(channelName) {
+    var query = channelName.split(' ')[0];
     for (var key in window) {
         try {
             if (window[key] && typeof window[key].showToast === 'function') {
-                window[key].showToast('ENTV');
+                window[key].showToast(query);
                 return;
             }
         } catch (e) {}
     }
-    alert('الزر يعمل في المتصفح!');
 }
 
-var logBox = document.getElementById('log');
-logBox.innerHTML = 'JS Working: YES<br>Testing ESPN API...<br>';
-
-var xhr = new XMLHttpRequest();
-var url = 'https://' + 'site.api.' + 'espn.com' + '/apis/site/v2/sports/soccer/eng.1/scoreboard';
-xhr.open('GET', url, true);
-
-xhr.onreadystatechange = function() {
-    if (xhr.readyState === 4) {
-        logBox.innerHTML += 'Status Code: ' + xhr.status + '<br>';
-        if (xhr.status === 200) {
-            logBox.innerHTML += 'SUCCESS! Data Length: ' + xhr.responseText.length;
-        } else {
-            logBox.innerHTML += 'FAILED! Error or Blocked by WebView.';
-        }
-    }
-};
-
-xhr.onerror = function() {
-    logBox.innerHTML += 'NETWORK ERROR (onerror triggered)';
-};
-
-xhr.send();
+fetchNextLeague();
 </script>
 </body>
 </html>
