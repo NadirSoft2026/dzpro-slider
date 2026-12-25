@@ -16,7 +16,7 @@
         .tabs { display: flex; gap: 6px; }
         .tab-btn {
             background: #0f172a; color: #94a3b8; border: 2px solid #232d42;
-            padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 13px;
+            padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
         }
         .tab-btn.active, .tab-btn:focus {
             background: #e50914; color: #ffffff; border-color: #e50914; outline: none;
@@ -28,7 +28,7 @@
         .match-card {
             background: #151c2c; border: 2px solid #232d42; border-radius: 10px;
             padding: 12px 14px; margin-bottom: 8px; display: flex;
-            align-items: center; justify-content: space-between;
+            align-items: center; justify-content: space-between; cursor: pointer;
         }
         .match-card:focus, .match-card:hover {
             border-color: #e50914; background: #1e293b; outline: none;
@@ -70,6 +70,10 @@
 </div>
 
 <script>
+// تقسيم الرابط لمنع اختصاره أثناء النسخ
+var HOST = 'https://' + 'espn.com';
+var PATH = '/apis/site/v2/sports/soccer/';
+
 var LEAGUES = [
     { code: 'alg.1', name: 'الرابطة الجزائرية', channel: 'ENTV' },
     { code: 'eng.1', name: 'الدوري الإنجليزي', channel: 'beIN Sports 1' },
@@ -91,18 +95,11 @@ var currentFilter = 'all';
 var completedRequests = 0;
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
-
-function formatApiDate(d) {
-    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
-}
-
-function formatIsoDate(d) {
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-}
+function formatApiDate(d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
+function formatIsoDate(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
 function formatTimeAlgiers(isoStr) {
     var d = new Date(isoStr);
-    // تحويل إلى توقيت الجزائر (UTC+1)
     var utc = d.getTime() + (d.getTimezoneOffset() * 60000);
     var alg = new Date(utc + (3600000 * 1));
     return pad(alg.getHours()) + ':' + pad(alg.getMinutes());
@@ -121,12 +118,10 @@ function startFetching() {
     var todayObj = new Date(utc + (3600000 * 1));
     var tomorrowObj = new Date(todayObj.getTime() + 86400000);
 
-    var todayApi = formatApiDate(todayObj);
-    var tomorrowApi = formatApiDate(tomorrowObj);
+    var dates = [formatApiDate(todayObj), formatApiDate(tomorrowObj)];
     var todayIso = formatIsoDate(todayObj);
     var tomorrowIso = formatIsoDate(tomorrowObj);
 
-    var dates = [todayApi, tomorrowApi];
     var totalRequests = dates.length * LEAGUES.length;
     completedRequests = 0;
     allMatches = [];
@@ -141,7 +136,7 @@ function startFetching() {
 
 function fetchSingle(league, dateApi, todayIso, tomorrowIso, totalRequests) {
     var xhr = new XMLHttpRequest();
-    var url = 'https://espn.com' + league.code + '/scoreboard?dates=' + dateApi;
+    var url = HOST + PATH + league.code + '/scoreboard?dates=' + dateApi;
     xhr.open('GET', url, true);
     xhr.timeout = 8000;
 
@@ -242,7 +237,7 @@ function renderMatches() {
             if (state === 'in') statusHtml = '<div class="live">● مباشر (' + ev.status.displayClock + ')</div>';
             else if (state === 'post') statusHtml = '<div class="finished">انتهت</div>';
 
-            var defaultLogo = 'https://espncdn.com';
+            var defaultLogo = 'https://' + 'espncdn.com';
             var homeLogo = (home.team && home.team.logo) ? home.team.logo : defaultLogo;
             var awayLogo = (away.team && away.team.logo) ? away.team.logo : defaultLogo;
 
