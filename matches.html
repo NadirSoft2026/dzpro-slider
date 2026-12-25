@@ -3,19 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مباريات اليوم</title>
+    <title>جدول المباريات - اليوم والغد</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { background-color: #0b0f19; color: #ffffff; padding: 15px; }
         .header {
-            display: flex; justify-content: space-between; align-items: center;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
             background: #151c2c; padding: 14px 20px; border-radius: 12px;
-            margin-bottom: 15px; border: 1px solid #232d42;
+            margin-bottom: 15px; border: 1px solid #232d42; gap: 10px;
         }
         .header h2 { font-size: 20px; color: #38bdf8; }
+        .tabs { display: flex; gap: 8px; }
+        .tab-btn {
+            background: #0f172a; color: #94a3b8; border: 2px solid #232d42;
+            padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px;
+        }
+        .tab-btn.active, .tab-btn:focus {
+            background: #e50914; color: #ffffff; border-color: #e50914; outline: none;
+        }
+        .day-title {
+            background: #1e293b; color: #38bdf8; padding: 8px 15px; border-radius: 8px;
+            margin: 15px 0 10px 0; font-size: 15px; font-weight: bold; border-right: 4px solid #e50914;
+        }
         .match-card {
             background: #151c2c; border: 2px solid #232d42; border-radius: 12px;
-            padding: 14px 18px; margin-bottom: 12px; display: flex;
+            padding: 14px 18px; margin-bottom: 10px; display: flex;
             align-items: center; justify-content: space-between; cursor: pointer;
             transition: 0.2s;
         }
@@ -47,20 +59,21 @@
 <body>
 
 <div class="header">
-    <h2>⚽ مباريات اليوم المباشرة والقادمة</h2>
-    <span id="date-display" style="color:#94a3b8; font-size:14px;"></span>
+    <h2>⚽ جدول المباريات (اليوم والغد)</h2>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="filterDay('all', this)">الكل</button>
+        <button class="tab-btn" onclick="filterDay('today', this)">اليوم</button>
+        <button class="tab-btn" onclick="filterDay('tomorrow', this)">الغد</button>
+    </div>
 </div>
 
 <div id="matches-container">
-    <p style="text-align:center; padding:30px; color:#94a3b8;">جاري جلب مباريات اليوم...</p>
+    <p style="text-align:center; padding:30px; color:#94a3b8;">جاري جلب مباريات اليوم والغد...</p>
 </div>
 
 <script>
 const LEAGUES = [
     { code: 'alg.1', name: 'الرابطة الجزائرية الأولى', channel: 'ENTV' },
-    { code: 'mar.1', name: 'البطولة المغربية الاحترافية', channel: 'Arryadia' },
-    { code: 'egy.1', name: 'الدوري المصري الممتاز', channel: 'OnTime Sports' },
-    { code: 'ksa.1', name: 'دوري روشن السعودي', channel: 'SSC' },
     { code: 'eng.1', name: 'الدوري الإنجليزي الممتاز', channel: 'beIN Sports 1' },
     { code: 'esp.1', name: 'الدوري الإسباني', channel: 'beIN Sports 3' },
     { code: 'ita.1', name: 'الدوري الإيطالي', channel: 'AD Sports' },
@@ -68,86 +81,151 @@ const LEAGUES = [
     { code: 'ger.1', name: 'الدوري الألماني', channel: 'beIN Sports 5' },
     { code: 'uefa.champions', name: 'دوري أبطال أوروبا', channel: 'beIN Sports 1' },
     { code: 'caf.champions', name: 'دوري أبطال أفريقيا', channel: 'beIN Sports 6' },
+    { code: 'ksa.1', name: 'دوري روشن السعودي', channel: 'SSC' },
+    { code: 'mar.1', name: 'البطولة المغربية الاحترافية', channel: 'Arryadia' },
+    { code: 'egy.1', name: 'الدوري المصري الممتاز', channel: 'OnTime Sports' },
     { code: 'all', name: 'بطولات عالمية وعربية', channel: 'beIN Sports' }
 ];
 
-async function loadAllMatches() {
+let globalEvents = [];
+let currentFilter = 'all';
+
+function getFormattedDates() {
     const now = new Date();
-    const todayAlg = now.toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
-    document.getElementById('date-display').innerText = now.toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const todayAlg = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Algiers' }));
+    const tomorrowAlg = new Date(todayAlg);
+    tomorrowAlg.setDate(todayAlg.getDate() + 1);
 
-    const container = document.getElementById('matches-container');
-    let allEvents = [];
-    let seenIds = new Set();
+    const fmt = (d) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    const fmtIso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
-    const requests = LEAGUES.map(async (league) => {
-        try {
-            const url = 'https://espn.com' + league.code + '/scoreboard';
-            const res = await fetch(url);
-            const data = await res.json();
-            if (data.events) {
-                data.events.forEach(ev => {
-                    if (seenIds.has(ev.id)) return;
-                    const evDateAlg = new Date(ev.date).toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
-                    if (evDateAlg === todayAlg || ev.status.type.state === 'in') {
-                        seenIds.add(ev.id);
-                        ev.customLeagueName = (league.code === 'all' && ev.season && ev.season.slug) ? ev.season.slug.toUpperCase() : league.name;
-                        ev.customChannel = league.channel;
-                        allEvents.push(ev);
-                    }
-                });
-            }
-        } catch (e) {}
-    });
+    return {
+        todayApi: fmt(todayAlg),
+        tomorrowApi: fmt(tomorrowAlg),
+        todayIso: fmtIso(todayAlg),
+        tomorrowIso: fmtIso(tomorrowAlg)
+    };
+}
+
+async function loadMatches() {
+    const dates = getFormattedDates();
+    const targetDates = [dates.todayApi, dates.tomorrowApi];
+    let eventsMap = new Map();
+
+    const requests = [];
+    for (const dateStr of targetDates) {
+        for (const league of LEAGUES) {
+            const url = `https://espn.com{league.code}/scoreboard?dates=${dateStr}`;
+            requests.push(
+                fetch(url)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data && data.events) {
+                            data.events.forEach(ev => {
+                                if (!eventsMap.has(ev.id)) {
+                                    const evDateAlg = new Date(ev.date).toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
+                                    let dayTag = 'other';
+                                    if (evDateAlg === dates.todayIso || ev.status.type.state === 'in') dayTag = 'today';
+                                    else if (evDateAlg === dates.tomorrowIso) dayTag = 'tomorrow';
+
+                                    if (dayTag !== 'other') {
+                                        ev.dayTag = dayTag;
+                                        ev.customLeagueName = (league.code === 'all' && ev.season && ev.season.slug)
+                                            ? ev.season.slug.replace(/-/g, ' ').toUpperCase()
+                                            : league.name;
+                                        ev.customChannel = league.channel;
+                                        eventsMap.set(ev.id, ev);
+                                    }
+                                }
+                            });
+                        }
+                    })
+                    .catch(() => {})
+            );
+        }
+    }
 
     await Promise.all(requests);
+    globalEvents = Array.from(eventsMap.values());
+    renderMatches();
+}
+
+function filterDay(day, btn) {
+    currentFilter = day;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMatches();
+}
+
+function renderMatches() {
+    const container = document.getElementById('matches-container');
     container.innerHTML = '';
 
-    if (allEvents.length === 0) {
-        container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات مجدولة اليوم.</p>';
+    const filtered = globalEvents.filter(ev => currentFilter === 'all' || ev.dayTag === currentFilter);
+
+    if (filtered.length === 0) {
+        container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات مجدولة حالياً.</p>';
         return;
     }
 
-    allEvents.sort((a, b) => {
-        const order = { 'in': 1, 'pre': 2, 'post': 3 };
-        return (order[a.status.type.state] || 4) - (order[b.status.type.state] || 4);
-    });
+    // تقسيم العرض إلى اليوم والغد
+    const groups = [
+        { key: 'today', title: '📅 مباريات اليوم' },
+        { key: 'tomorrow', title: '📅 مباريات الغد' }
+    ];
 
-    allEvents.forEach(ev => {
-        const comp = ev.competitions[0];
-        const home = comp.competitors.find(c => c.homeAway === 'home');
-        const away = comp.competitors.find(c => c.homeAway === 'away');
-        const state = ev.status.type.state;
+    groups.forEach(group => {
+        const groupEvents = filtered.filter(ev => ev.dayTag === group.key);
+        if (groupEvents.length === 0) return;
 
-        const time = new Date(ev.date).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Algiers' });
-        const scoreText = (state === 'in' || state === 'post') ? `${home.score} - ${away.score}` : time;
+        // ترتيب: المباشر أولاً ثم حسب التوقيت
+        groupEvents.sort((a, b) => {
+            const order = { 'in': 1, 'pre': 2, 'post': 3 };
+            const diff = (order[a.status.type.state] || 4) - (order[b.status.type.state] || 4);
+            return diff !== 0 ? diff : new Date(a.date) - new Date(b.date);
+        });
 
-        let statusHtml = `<div class="upcoming">قادمة</div>`;
-        if (state === 'in') statusHtml = `<div class="live">● مباشر (${ev.status.displayClock})</div>`;
-        else if (state === 'post') statusHtml = `<div class="finished">انتهت</div>`;
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'day-title';
+        titleDiv.innerText = group.title;
+        container.appendChild(titleDiv);
 
-        const defaultLogo = 'https://espncdn.com';
-        const homeLogo = (home.team && home.team.logo) ? home.team.logo : defaultLogo;
-        const awayLogo = (away.team && away.team.logo) ? away.team.logo : defaultLogo;
+        groupEvents.forEach(ev => {
+            const comp = ev.competitions[0];
+            const home = comp.competitors.find(c => c.homeAway === 'home');
+            const away = comp.competitors.find(c => c.homeAway === 'away');
+            const state = ev.status.type.state;
 
-        const card = document.createElement('div');
-        card.className = 'match-card';
-        card.tabIndex = 0;
-        card.onclick = () => searchInApp(ev.customChannel);
+            const time = new Date(ev.date).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Algiers' });
+            const scoreText = (state === 'in' || state === 'post') ? `${home.score} - ${away.score}` : time;
 
-        card.innerHTML = `
-            <div class="meta">
-                <div>🏆 ${ev.customLeagueName}</div>
-                <div class="channel">📺 ${ev.customChannel}</div>
-            </div>
-            <div class="teams">
-                <div class="team home"><span>${home.team.shortDisplayName}</span><img src="${homeLogo}"></div>
-                <div class="score-box"><div class="score">${scoreText}</div>${statusHtml}</div>
-                <div class="team away"><img src="${awayLogo}"><span>${away.team.shortDisplayName}</span></div>
-            </div>
-            <button class="btn-watch">مشاهدة ▶</button>
-        `;
-        container.appendChild(card);
+            let statusHtml = `<div class="upcoming">قادمة</div>`;
+            if (state === 'in') statusHtml = `<div class="live">● مباشر (${ev.status.displayClock})</div>`;
+            else if (state === 'post') statusHtml = `<div class="finished">انتهت</div>`;
+
+            const defaultLogo = 'https://espncdn.com';
+            const homeLogo = (home.team && home.team.logo) ? home.team.logo : defaultLogo;
+            const awayLogo = (away.team && away.team.logo) ? away.team.logo : defaultLogo;
+
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            card.tabIndex = 0;
+            card.onclick = () => searchInApp(ev.customChannel);
+
+            card.innerHTML = `
+                <div class="meta">
+                    <div>🏆 ${ev.customLeagueName}</div>
+                    <div class="channel">📺 ${ev.customChannel}</div>
+                </div>
+                <div class="teams">
+                    <div class="team home"><span>${home.team.shortDisplayName}</span><img src="${homeLogo}"></div>
+                    <div class="score-box"><div class="score">${scoreText}</div>${statusHtml}</div>
+                    <div class="team away"><img src="${awayLogo}"><span>${away.team.shortDisplayName}</span></div>
+                </div>
+                <button class="btn-watch">مشاهدة ▶</button>
+            `;
+            container.appendChild(card);
+        });
     });
 }
 
@@ -163,8 +241,8 @@ function searchInApp(channelName) {
     }
 }
 
-loadAllMatches();
-setInterval(loadAllMatches, 60000);
+loadMatches();
+setInterval(loadMatches, 60000);
 </script>
 </body>
 </html>
