@@ -10,13 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Update every 30 seconds
+      - name: Update every 2 minutes
         run: |
           git config user.name "bot"
           git config user.email "bot@github.com"
-          for i in {1..9}; do
+          for i in {1..2}; do
             python3 update_matches.py
             git add matches.html
             git commit -m "update $i" && git push || true
-            sleep 30
+            sleep 120
           done
