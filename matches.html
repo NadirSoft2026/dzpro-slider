@@ -1,170 +1,40 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مباريات الدوري السعودي (GMT+1)</title>
+    <title>Test Text Only</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-        body { background-color: #0b0f19; color: #ffffff; padding: 12px; }
-        .header {
-            display: flex; justify-content: space-between; align-items: center;
-            background: #151c2c; padding: 12px 16px; border-radius: 10px;
-            margin-bottom: 12px; border: 1px solid #232d42;
-        }
-        .header h2 { font-size: 18px; color: #38bdf8; }
-        .tabs { display: flex; gap: 6px; }
-        .tab-btn {
-            background: #0f172a; color: #94a3b8; border: 2px solid #232d42;
-            padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
-        }
-        .tab-btn.active, .tab-btn:focus {
-            background: #e50914; color: #ffffff; border-color: #e50914; outline: none;
-        }
-        .match-card {
-            background: #151c2c; border: 2px solid #232d42; border-radius: 10px;
-            padding: 12px 14px; margin-bottom: 8px; display: flex;
-            align-items: center; justify-content: space-between; cursor: pointer;
-        }
-        .match-card:focus, .match-card:hover { border-color: #e50914; background: #1e293b; outline: none; }
-        .meta { width: 26%; font-size: 12px; color: #94a3b8; }
-        .channel { display: inline-block; background: #0f172a; color: #38bdf8; padding: 3px 8px; border-radius: 5px; margin-top: 5px; font-weight: bold; }
-        .teams { width: 54%; display: flex; align-items: center; justify-content: center; gap: 10px; }
-        .team { width: 42%; display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 14px; }
-        .team.home { justify-content: flex-end; text-align: left; }
-        .team.away { justify-content: flex-start; text-align: right; }
-        .team img { width: 28px; height: 28px; object-fit: contain; }
-        .score-box { background: #0b0f19; padding: 6px 10px; border-radius: 6px; text-align: center; min-width: 80px; }
-        .score { font-size: 15px; font-weight: bold; }
-        .date-tag { font-size: 10px; color: #94a3b8; margin-bottom: 2px; }
-        .live { color: #ef4444; font-size: 11px; font-weight: bold; }
-        .upcoming { color: #22c55e; font-size: 11px; }
-        .finished { color: #64748b; font-size: 11px; }
-        .btn-watch { background: #e50914; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; font-size: 13px; }
+        body { background: #111; color: #0f0; font-family: monospace; padding: 20px; font-size: 16px; }
+        .item { border-bottom: 1px solid #333; padding: 10px 0; }
     </style>
 </head>
 <body>
 
-<div class="header">
-    <h2>⚽ الدوري السعودي (GMT+1)</h2>
-    <div class="tabs">
-        <button class="tab-btn active" onclick="filterMatches('all', this)">الكل</button>
-        <button class="tab-btn" onclick="filterMatches('live', this)">مباشر</button>
-        <button class="tab-btn" onclick="filterMatches('pre', this)">القادمة</button>
-    </div>
-</div>
-
-<div id="matches-container">
-    <p style="text-align:center; padding:30px; color:#94a3b8;">جاري جلب مباريات الدوري السعودي...</p>
-</div>
+<h3>TEST: NO IMAGES - ENGLISH ONLY</h3>
+<div id="output">Loading...</div>
 
 <script>
-var allEvents = [];
-var currentFilter = 'all';
+var out = document.getElementById('output');
+var xhr = new XMLHttpRequest();
+var url = 'https://' + 'site.api.' + 'espn.com' + '/apis/site/v2/sports/soccer/eng.1/scoreboard';
 
-function pad(n) { return n < 10 ? '0' + n : '' + n; }
-
-function formatGMT1(isoStr) {
-    var d = new Date(Date.parse(isoStr) + 3600000);
-    return {
-        date: pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1),
-        time: pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes())
-    };
-}
-
-function loadSaudiLeague() {
-    var xhr = new XMLHttpRequest();
-    var url = 'https://' + 'site.api.' + 'espn.com' + '/apis/site/v2/sports/soccer/ksa.1/scoreboard';
-    xhr.open('GET', url, true);
-
-    xhr.onreadystatechange = function() {
-        if (xhr.readyState === 4) {
-            if (xhr.status === 200) {
-                try {
-                    var data = JSON.parse(xhr.responseText);
-                    allEvents = (data && data.events) ? data.events : [];
-                    render();
-                } catch (e) {
-                    document.getElementById('matches-container').innerHTML = '<p style="text-align:center; padding:30px; color:#ef4444;">خطأ في البيانات</p>';
-                }
-            } else {
-                document.getElementById('matches-container').innerHTML = '<p style="text-align:center; padding:30px; color:#ef4444;">رمز الخطأ: ' + xhr.status + '</p>';
+xhr.open('GET', url, true);
+xhr.onreadystatechange = function() {
+    if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+            var data = JSON.parse(xhr.responseText);
+            var events = data.events || [];
+            out.innerHTML = 'SUCCESS! Count: ' + events.length + '<br><br>';
+            for (var i = 0; i < events.length; i++) {
+                out.innerHTML += '<div class="item">' + events[i].name + '</div>';
             }
+        } else {
+            out.innerHTML = 'ERROR STATUS: ' + xhr.status;
         }
-    };
-
-    xhr.send();
-}
-
-function filterMatches(type, btn) {
-    currentFilter = type;
-    var btns = document.querySelectorAll('.tab-btn');
-    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-    btn.classList.add('active');
-    render();
-}
-
-function render() {
-    var container = document.getElementById('matches-container');
-    var filtered = [];
-
-    for (var i = 0; i < allEvents.length; i++) {
-        var st = allEvents[i].status.type.state;
-        if (currentFilter === 'all') filtered.push(allEvents[i]);
-        else if (currentFilter === 'live' && st === 'in') filtered.push(allEvents[i]);
-        else if (currentFilter === 'pre' && st === 'pre') filtered.push(allEvents[i]);
     }
-
-    if (filtered.length === 0) {
-        container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات في هذا القسم حالياً.</p>';
-        return;
-    }
-
-    container.innerHTML = '';
-
-    for (var i = 0; i < filtered.length; i++) {
-        var ev = filtered[i];
-        var comp = ev.competitions[0];
-        var home = comp.competitors[0].homeAway === 'home' ? comp.competitors[0] : comp.competitors[1];
-        var away = comp.competitors[0].homeAway === 'away' ? comp.competitors[0] : comp.competitors[1];
-        var state = ev.status.type.state;
-        var dt = formatGMT1(ev.date);
-        var scoreText = (state === 'in' || state === 'post') ? (home.score + ' - ' + away.score) : dt.time;
-
-        var statusHtml = '<div class="upcoming">قادمة</div>';
-        if (state === 'in') statusHtml = '<div class="live">● مباشر</div>';
-        else if (state === 'post') statusHtml = '<div class="finished">انتهت</div>';
-
-        var card = document.createElement('div');
-        card.className = 'match-card';
-        card.tabIndex = 0;
-        card.onclick = function() { searchInApp('SSC'); };
-
-        card.innerHTML =
-            '<div class="meta"><div>🏆 الدوري السعودي</div><div class="channel">📺 SSC</div></div>' +
-            '<div class="teams">' +
-                '<div class="team home"><span>' + home.team.shortDisplayName + '</span><img src="' + (home.team.logo || '') + '"></div>' +
-                '<div class="score-box"><div class="date-tag">' + dt.date + '</div><div class="score">' + scoreText + '</div>' + statusHtml + '</div>' +
-                '<div class="team away"><img src="' + (away.team.logo || '') + '"><span>' + away.team.shortDisplayName + '</span></div>' +
-            '</div>' +
-            '<button class="btn-watch">مشاهدة ▶</button>';
-
-        container.appendChild(card);
-    }
-}
-
-function searchInApp(q) {
-    for (var k in window) {
-        try {
-            if (window[k] && typeof window[k].showToast === 'function') {
-                window[k].showToast(q);
-                return;
-            }
-        } catch (e) {}
-    }
-}
-
-loadSaudiLeague();
+};
+xhr.send();
 </script>
+
 </body>
 </html>
