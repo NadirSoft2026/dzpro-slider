@@ -72,6 +72,8 @@
 </div>
 
 <script>
+const API_BASE = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
+
 const LEAGUES = [
     { code: 'alg.1', name: 'الرابطة الجزائرية الأولى', channel: 'ENTV' },
     { code: 'eng.1', name: 'الدوري الإنجليزي الممتاز', channel: 'beIN Sports 1' },
@@ -115,7 +117,7 @@ async function loadMatches() {
     const requests = [];
     for (const dateStr of targetDates) {
         for (const league of LEAGUES) {
-            const url = `https://espn.com{league.code}/scoreboard?dates=${dateStr}`;
+            const url = API_BASE + league.code + '/scoreboard?dates=' + dateStr;
             requests.push(
                 fetch(url)
                     .then(res => res.json())
@@ -168,7 +170,6 @@ function renderMatches() {
         return;
     }
 
-    // تقسيم العرض إلى اليوم والغد
     const groups = [
         { key: 'today', title: '📅 مباريات اليوم' },
         { key: 'tomorrow', title: '📅 مباريات الغد' }
@@ -178,7 +179,6 @@ function renderMatches() {
         const groupEvents = filtered.filter(ev => ev.dayTag === group.key);
         if (groupEvents.length === 0) return;
 
-        // ترتيب: المباشر أولاً ثم حسب التوقيت
         groupEvents.sort((a, b) => {
             const order = { 'in': 1, 'pre': 2, 'post': 3 };
             const diff = (order[a.status.type.state] || 4) - (order[b.status.type.state] || 4);
