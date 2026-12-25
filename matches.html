@@ -59,9 +59,9 @@
 <div class="header">
     <h2>⚽ جدول المباريات (GMT+1)</h2>
     <div class="tabs">
-        <button class="tab-btn active" onclick="filterDay('all', this)">الكل</button>
-        <button class="tab-btn" onclick="filterDay('today', this)">اليوم</button>
-        <button class="tab-btn" onclick="filterDay('tomorrow', this)">الغد</button>
+        <button id="btn-all" class="tab-btn active" onclick="filterDay('all', this)">الكل</button>
+        <button id="btn-today" class="tab-btn" onclick="filterDay('today', this)">اليوم</button>
+        <button id="btn-tomorrow" class="tab-btn" onclick="filterDay('tomorrow', this)">الغد</button>
     </div>
 </div>
 
@@ -72,6 +72,8 @@
 <script>
 var HOST = 'https://' + 'site.api.' + 'espn.com';
 var PATH = '/apis/site/v2/sports/soccer/';
+var PROXY1 = 'https://' + 'codetabs.com' + '/v1/proxy?quest=';
+var PROXY2 = 'https://' + 'api.allorigins.win' + '/raw?url=';
 
 var LEAGUES = [
     { code: 'alg.1', name: 'الرابطة الجزائرية', channel: 'ENTV' },
@@ -122,12 +124,12 @@ function startFetching() {
 function fetchWithProxies(league, dateApi, todayStr, tomorrowStr, totalRequests, step) {
     var rawUrl = HOST + PATH + league.code + '/scoreboard?dates=' + dateApi;
     var url = rawUrl;
-    if (step === 1) url = 'https://codetabs.com' + encodeURIComponent(rawUrl);
-    else if (step === 2) url = 'https://corsproxy.io?' + encodeURIComponent(rawUrl);
+    if (step === 1) url = PROXY1 + encodeURIComponent(rawUrl);
+    else if (step === 2) url = PROXY2 + encodeURIComponent(rawUrl);
 
     var xhr = new XMLHttpRequest();
     xhr.open('GET', url, true);
-    xhr.timeout = 9000;
+    xhr.timeout = 8000;
 
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4) {
@@ -167,7 +169,10 @@ function fetchWithProxies(league, dateApi, todayStr, tomorrowStr, totalRequests,
 
 function finishOne(totalRequests) {
     completedRequests++;
-    if (completedRequests >= totalRequests) {
+    // تحديث العرض تدريجياً كلما وصلت بيانات جديدة
+    if (allMatches.length > 0) {
+        renderMatches();
+    } else if (completedRequests >= totalRequests) {
         renderMatches();
     }
 }
@@ -175,8 +180,10 @@ function finishOne(totalRequests) {
 function filterDay(day, btn) {
     currentFilter = day;
     var btns = document.querySelectorAll('.tab-btn');
-    for (var i = 0; i < btns.length; i++) btns[i].className = 'tab-btn';
-    btn.className = 'tab-btn active';
+    for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.remove('active');
+    }
+    btn.classList.add('active');
     renderMatches();
 }
 
@@ -192,7 +199,7 @@ function renderMatches() {
     }
 
     if (filtered.length === 0) {
-        container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات متاحة حالياً.</p>';
+        container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات متاحة في هذا القسم حالياً.</p>';
         return;
     }
 
@@ -234,7 +241,7 @@ function renderMatches() {
             if (state === 'in') statusHtml = '<div class="live">● مباشر (' + ev.status.displayClock + ')</div>';
             else if (state === 'post') statusHtml = '<div class="finished">انتهت</div>';
 
-            var defaultLogo = 'https://' + 'espncdn.com';
+            var defaultLogo = 'https://' + 'espncdn.com' + '/i/teamlogos/soccer/500/default-team-logo-500.png';
             var homeLogo = (home.team && home.team.logo) ? home.team.logo : defaultLogo;
             var awayLogo = (away.team && away.team.logo) ? away.team.logo : defaultLogo;
 
