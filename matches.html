@@ -67,76 +67,54 @@
 </div>
 
 <script>
-var HOST = 'https://' + 'site.api.' + 'espn.com';
-var PATH = '/apis/site/v2/sports/soccer/';
-
-var LEAGUES = [
-    { code: 'alg.1', name: 'الرابطة الجزائرية', channel: 'ENTV' },
-    { code: 'eng.1', name: 'الدوري الإنجليزي', channel: 'beIN Sports 1' },
-    { code: 'esp.1', name: 'الدوري الإسباني', channel: 'beIN Sports 3' },
-    { code: 'ita.1', name: 'الدوري الإيطالي', channel: 'AD Sports' },
-    { code: 'fra.1', name: 'الدوري الفرنسي', channel: 'beIN Sports 4' },
-    { code: 'ger.1', name: 'الدوري الألماني', channel: 'beIN Sports 5' },
-    { code: 'uefa.champions', name: 'أبطال أوروبا', channel: 'beIN Sports 1' },
-    { code: 'caf.champions', name: 'أبطال أفريقيا', channel: 'beIN Sports 6' },
-    { code: 'ksa.1', name: 'الدوري السعودي', channel: 'SSC' },
-    { code: 'mar.1', name: 'الدوري المغربي', channel: 'Arryadia' },
-    { code: 'egy.1', name: 'الدوري المصري', channel: 'OnTime Sports' }
-];
-
 var allEvents = [];
-var seenIds = {};
 var currentFilter = 'all';
-var currentIndex = 0;
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
-// تحويل الوقت إلى GMT+1 ثابت
 function formatGMT1(isoStr) {
     var ms = Date.parse(isoStr) + 3600000;
     var d = new Date(ms);
-    var datePart = pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1);
-    var timePart = pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
-    return { date: datePart, time: timePart, ms: ms };
+    return {
+        date: pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1),
+        time: pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes())
+    };
 }
 
-// جلب الدوريات واحداً تلو الآخر حتى لا يختنق WebView
-function fetchNextLeague() {
-    if (currentIndex >= LEAGUES.length) {
-        if (allEvents.length === 0) {
-            document.getElementById('matches-container').innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات حالياً.</p>';
-        }
-        return;
-    }
+function getLeagueInfo(slug) {
+    slug = (slug || '').toLowerCase();
+    if (slug.indexOf('alg') !== -1) return { name: 'الرابطة الجزائرية', channel: 'ENTV' };
+    if (slug.indexOf('eng') !== -1) return { name: 'الدوري الإنجليزي', channel: 'beIN Sports 1' };
+    if (slug.indexOf('esp') !== -1) return { name: 'الدوري الإسباني', channel: 'beIN Sports 3' };
+    if (slug.indexOf('ita') !== -1) return { name: 'الدوري الإيطالي', channel: 'AD Sports' };
+    if (slug.indexOf('fra') !== -1) return { name: 'الدوري الفرنسي', channel: 'beIN Sports 4' };
+    if (slug.indexOf('ger') !== -1) return { name: 'الدوري الألماني', channel: 'beIN Sports 5' };
+    if (slug.indexOf('uefa.champions') !== -1) return { name: 'دوري أبطال أوروبا', channel: 'beIN Sports 1' };
+    if (slug.indexOf('caf') !== -1) return { name: 'دوري أبطال أفريقيا', channel: 'beIN Sports 6' };
+    if (slug.indexOf('ksa') !== -1) return { name: 'الدوري السعودي', channel: 'SSC' };
+    if (slug.indexOf('mar') !== -1) return { name: 'الدوري المغربي', channel: 'Arryadia' };
+    if (slug.indexOf('egy') !== -1) return { name: 'الدوري المصري', channel: 'OnTime Sports' };
+    return { name: slug.toUpperCase() || 'مباراة دولية', channel: 'beIN Sports' };
+}
 
-    var league = LEAGUES[currentIndex];
-    currentIndex++;
-
+function loadSingleRequest() {
     var xhr = new XMLHttpRequest();
-    var url = HOST + PATH + league.code + '/scoreboard';
+    var url = 'https://' + 'site.api.' + 'espn.com' + '/apis/site/v2/sports/soccer/all/scoreboard';
     xhr.open('GET', url, true);
-    xhr.timeout = 8000;
 
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4) {
             if (xhr.status === 200) {
                 try {
                     var data = JSON.parse(xhr.responseText);
-                    if (data && data.events) {
-                        for (var i = 0; i < data.events.length; i++) {
-                            var ev = data.events[i];
-                            if (!seenIds[ev.id]) {
-                                seenIds[ev.id] = true;
-                                ev.customLeague = league.name;
-                                ev.customChannel = league.channel;
-                                allEvents.push(ev);
-                            }
-                        }
-                        renderMatches();
-                    }
-                } catch (e) {}
+                    allEvents = (data && data.events) ? data.events : [];
+                    renderMatches();
+                } catch (e) {
+                    document.getElementById('matches-container').innerHTML = '<p style="text-align:center; padding:30px; color:#ef4444;">خطأ في قراءة البيانات</p>';
+                }
+            } else {
+                document.getElementById('matches-container').innerHTML = '<p style="text-align:center; padding:30px; color:#ef4444;">فشل الاتصال: ' + xhr.status + '</p>';
             }
-            fetchNextLeague();
         }
     };
     xhr.send();
@@ -166,7 +144,6 @@ function renderMatches() {
         return;
     }
 
-    // ترتيب: المباشر أولاً ثم حسب التوقيت
     filtered.sort(function(a, b) {
         var order = { 'in': 1, 'pre': 2, 'post': 3 };
         var diff = (order[a.status.type.state] || 4) - (order[b.status.type.state] || 4);
@@ -182,6 +159,8 @@ function renderMatches() {
         var away = comp.competitors[0].homeAway === 'away' ? comp.competitors[0] : comp.competitors[1];
         var state = ev.status.type.state;
 
+        var slug = (ev.season && ev.season.slug) ? ev.season.slug : '';
+        var info = getLeagueInfo(slug);
         var dt = formatGMT1(ev.date);
         var scoreText = (state === 'in' || state === 'post') ? (home.score + ' - ' + away.score) : dt.time;
 
@@ -196,13 +175,13 @@ function renderMatches() {
         var card = document.createElement('div');
         card.className = 'match-card';
         card.tabIndex = 0;
-        card.setAttribute('data-channel', ev.customChannel);
+        card.setAttribute('data-channel', info.channel);
         card.onclick = function() {
             searchInApp(this.getAttribute('data-channel'));
         };
 
         card.innerHTML =
-            '<div class="meta"><div>🏆 ' + ev.customLeague + '</div><div class="channel">📺 ' + ev.customChannel + '</div></div>' +
+            '<div class="meta"><div>🏆 ' + info.name + '</div><div class="channel">📺 ' + info.channel + '</div></div>' +
             '<div class="teams">' +
                 '<div class="team home"><span>' + home.team.shortDisplayName + '</span><img src="' + homeLogo + '"></div>' +
                 '<div class="score-box"><div class="date-tag">' + dt.date + '</div><div class="score">' + scoreText + '</div>' + statusHtml + '</div>' +
@@ -226,7 +205,7 @@ function searchInApp(channelName) {
     }
 }
 
-fetchNextLeague();
+loadSingleRequest();
 </script>
 </body>
 </html>
