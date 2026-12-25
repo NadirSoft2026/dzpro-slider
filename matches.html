@@ -1,3 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مباريات اليوم</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #0b0f19; color: #ffffff; padding: 15px; }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #151c2c; padding: 14px 20px; border-radius: 12px;
+            margin-bottom: 15px; border: 1px solid #232d42;
+        }
+        .header h2 { font-size: 20px; color: #38bdf8; }
+        .match-card {
+            background: #151c2c; border: 2px solid #232d42; border-radius: 12px;
+            padding: 14px 18px; margin-bottom: 12px; display: flex;
+            align-items: center; justify-content: space-between; cursor: pointer;
+            transition: 0.2s;
+        }
+        .match-card:focus, .match-card:hover {
+            border-color: #e50914; background: #1e293b; outline: none; transform: scale(1.01);
+        }
+        .meta { width: 25%; font-size: 13px; color: #94a3b8; }
+        .channel {
+            display: inline-block; background: #0f172a; color: #38bdf8;
+            padding: 4px 10px; border-radius: 6px; margin-top: 6px; font-weight: bold;
+        }
+        .teams { width: 55%; display: flex; align-items: center; justify-content: center; gap: 15px; }
+        .team { width: 42%; display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 16px; }
+        .team.home { justify-content: flex-end; text-align: left; }
+        .team.away { justify-content: flex-start; text-align: right; }
+        .team img { width: 34px; height: 34px; object-fit: contain; }
+        .score-box { background: #0b0f19; padding: 8px 14px; border-radius: 8px; text-align: center; min-width: 85px; }
+        .score { font-size: 18px; font-weight: bold; }
+        .live { color: #ef4444; font-size: 12px; font-weight: bold; animation: blink 1.5s infinite; }
+        .upcoming { color: #22c55e; font-size: 12px; }
+        .finished { color: #64748b; font-size: 12px; }
+        .btn-watch {
+            background: #e50914; color: #fff; border: none; padding: 10px 16px;
+            border-radius: 8px; font-weight: bold; font-size: 14px;
+        }
+        @keyframes blink { 50% { opacity: 0.4; } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2>⚽ مباريات اليوم المباشرة والقادمة</h2>
+    <span id="date-display" style="color:#94a3b8; font-size:14px;"></span>
+</div>
+
+<div id="matches-container">
+    <p style="text-align:center; padding:30px; color:#94a3b8;">جاري جلب مباريات اليوم...</p>
+</div>
+
 <script>
 const LEAGUES = [
     { code: 'alg.1', name: 'الرابطة الجزائرية الأولى', channel: 'ENTV' },
@@ -15,7 +72,7 @@ const LEAGUES = [
 
 async function loadAllMatches() {
     const now = new Date();
-    const todayAlg = now.toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' }); // مثال: 2026-12-25
+    const todayAlg = now.toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
     document.getElementById('date-display').innerText = now.toLocaleDateString('ar-DZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
     const container = document.getElementById('matches-container');
@@ -23,12 +80,11 @@ async function loadAllMatches() {
 
     const requests = LEAGUES.map(async (league) => {
         try {
-            // جلب الجدول الحالي بدون تقييد التاريخ الأمريكي
-            const res = await fetch(`https://espn.com{league.code}/scoreboard`);
+            const url = 'https://espn.com' + league.code + '/scoreboard';
+            const res = await fetch(url);
             const data = await res.json();
             if (data.events) {
                 data.events.forEach(ev => {
-                    // تحويل تاريخ المباراة إلى توقيت الجزائر للتحقق أنها تلعب اليوم أو جارية الآن
                     const evDateAlg = new Date(ev.date).toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
                     if (evDateAlg === todayAlg || ev.status.type.state === 'in') {
                         ev.customLeagueName = league.name;
@@ -48,7 +104,6 @@ async function loadAllMatches() {
         return;
     }
 
-    // ترتيب المباريات: المباشرة أولاً ثم القادمة ثم المنتهية
     allEvents.sort((a, b) => {
         const order = { 'in': 1, 'pre': 2, 'post': 3 };
         return (order[a.status.type.state] || 4) - (order[b.status.type.state] || 4);
@@ -67,8 +122,8 @@ async function loadAllMatches() {
         if (state === 'in') statusHtml = `<div class="live">● مباشر (${ev.status.displayClock})</div>`;
         else if (state === 'post') statusHtml = `<div class="finished">انتهت</div>`;
 
-        const homeLogo = home.team.logo || 'https://espncdn.com';
-        const awayLogo = away.team.logo || 'https://espncdn.com';
+        const homeLogo = (home.team && home.team.logo) ? home.team.logo : 'https://espncdn.com';
+        const awayLogo = (away.team && away.team.logo) ? away.team.logo : 'https://espncdn.com';
 
         const card = document.createElement('div');
         card.className = 'match-card';
@@ -106,3 +161,5 @@ function searchInApp(channelName) {
 loadAllMatches();
 setInterval(loadAllMatches, 60000);
 </script>
+</body>
+</html>
