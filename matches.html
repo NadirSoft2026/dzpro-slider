@@ -1,40 +1,182 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>Test Text Only</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جدول المباريات - في الجول (GMT+1)</title>
     <style>
-        body { background: #111; color: #0f0; font-family: monospace; padding: 20px; font-size: 16px; }
-        .item { border-bottom: 1px solid #333; padding: 10px 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { background-color: #0b0f19; color: #ffffff; padding: 12px; }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #151c2c; padding: 12px 16px; border-radius: 10px;
+            margin-bottom: 12px; border: 1px solid #232d42;
+        }
+        .header h2 { font-size: 18px; color: #38bdf8; }
+        .tabs { display: flex; gap: 6px; }
+        .tab-btn {
+            background: #0f172a; color: #94a3b8; border: 2px solid #232d42;
+            padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
+        }
+        .tab-btn.active, .tab-btn:focus {
+            background: #e50914; color: #ffffff; border-color: #e50914; outline: none;
+        }
+        .match-card {
+            background: #151c2c; border: 2px solid #232d42; border-radius: 10px;
+            padding: 12px 14px; margin-bottom: 8px; display: flex;
+            align-items: center; justify-content: space-between; cursor: pointer;
+        }
+        .match-card:focus, .match-card:hover { border-color: #e50914; background: #1e293b; outline: none; }
+        .meta { width: 26%; font-size: 12px; color: #94a3b8; }
+        .channel { display: inline-block; background: #0f172a; color: #38bdf8; padding: 3px 8px; border-radius: 5px; margin-top: 5px; font-weight: bold; }
+        .teams { width: 54%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .team { width: 42%; display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 14px; }
+        .team.home { justify-content: flex-end; text-align: left; }
+        .team.away { justify-content: flex-start; text-align: right; }
+        .team img { width: 28px; height: 28px; object-fit: contain; }
+        .score-box { background: #0b0f19; padding: 6px 10px; border-radius: 6px; text-align: center; min-width: 80px; }
+        .score { font-size: 15px; font-weight: bold; }
+        .live { color: #ef4444; font-size: 11px; font-weight: bold; }
+        .upcoming { color: #22c55e; font-size: 11px; }
+        .finished { color: #64748b; font-size: 11px; }
+        .btn-watch { background: #e50914; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; font-size: 13px; }
     </style>
 </head>
 <body>
 
-<h3>TEST: NO IMAGES - ENGLISH ONLY</h3>
-<div id="output">Loading...</div>
+<div class="header">
+    <h2>⚽ مباريات اليوم (عربي)</h2>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="loadFilgoal('today', this)">اليوم</button>
+        <button class="tab-btn" onclick="loadFilgoal('tomorrow', this)">الغد</button>
+    </div>
+</div>
+
+<div id="matches-container">
+    <p style="text-align:center; padding:30px; color:#94a3b8;">جاري جلب مباريات اليوم من في الجول...</p>
+</div>
 
 <script>
-var out = document.getElementById('output');
-var xhr = new XMLHttpRequest();
-var url = 'https://' + 'site.api.' + 'espn.com' + '/apis/site/v2/sports/soccer/eng.1/scoreboard';
+function getDateStr(offsetDays) {
+    var d = new Date(Date.now() + 3600000 + (offsetDays * 86400000));
+    var y = d.getUTCFullYear();
+    var m = d.getUTCMonth() + 1;
+    var day = d.getUTCDate();
+    return y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+}
 
-xhr.open('GET', url, true);
-xhr.onreadystatechange = function() {
-    if (xhr.readyState === 4) {
-        if (xhr.status === 200) {
-            var data = JSON.parse(xhr.responseText);
-            var events = data.events || [];
-            out.innerHTML = 'SUCCESS! Count: ' + events.length + '<br><br>';
-            for (var i = 0; i < events.length; i++) {
-                out.innerHTML += '<div class="item">' + events[i].name + '</div>';
-            }
-        } else {
-            out.innerHTML = 'ERROR STATUS: ' + xhr.status;
-        }
+function loadFilgoal(dayType, btn) {
+    if (btn) {
+        var btns = document.querySelectorAll('.tab-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+        btn.classList.add('active');
     }
-};
-xhr.send();
-</script>
 
+    var container = document.getElementById('matches-container');
+    container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">جاري التحميل...</p>';
+
+    var dateParam = (dayType === 'tomorrow') ? getDateStr(1) : getDateStr(0);
+    var targetUrl = 'https://filgoal.com' + dateParam;
+    var proxyUrl = 'https://allorigins.win' + encodeURIComponent(targetUrl);
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', proxyUrl, true);
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+                try {
+                    var res = JSON.parse(xhr.responseText);
+                    parseFilgoalHtml(res.contents);
+                } catch (e) {
+                    container.innerHTML = '<p style="text-align:center; padding:30px; color:#ef4444;">خطأ في تحليل الصفحة</p>';
+                }
+            } else {
+                container.innerHTML = '<p style="text-align:center; padding:30px; color:#ef4444;">فشل الاتصال: ' + xhr.status + '</p>';
+            }
+        }
+    };
+    xhr.send();
+}
+
+function parseFilgoalHtml(htmlText) {
+    var container = document.getElementById('matches-container');
+    var parser = new DOMParser();
+    var doc = parser.parseFromString(htmlText, 'text/html');
+
+    var matchBlocks = doc.querySelectorAll('.mc-block');
+    if (!matchBlocks || matchBlocks.length === 0) {
+        container.innerHTML = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات متاحة لهذا اليوم.</p>';
+        return;
+    }
+
+    container.innerHTML = '';
+
+    for (var i = 0; i < matchBlocks.length; i++) {
+        var block = matchBlocks[i];
+        var leagueEl = block.closest('.match-list-sec') ? block.closest('.match-list-sec').querySelector('h6') : null;
+        var leagueName = leagueEl ? leagueEl.innerText.trim() : 'بطولة';
+
+        var homeEl = block.querySelector('.f strong');
+        var awayEl = block.querySelector('.s strong');
+        var homeScoreEl = block.querySelector('.f b');
+        var awayScoreEl = block.querySelector('.s b');
+        var statusEl = block.querySelector('.m span');
+        var imgs = block.querySelectorAll('img');
+
+        if (!homeEl || !awayEl) continue;
+
+        var homeName = homeEl.innerText.trim();
+        var awayName = awayEl.innerText.trim();
+        var hScore = homeScoreEl ? homeScoreEl.innerText.trim() : '-';
+        var aScore = awayScoreEl ? awayScoreEl.innerText.trim() : '-';
+        var statusText = statusEl ? statusEl.innerText.trim() : '';
+
+        var homeLogo = (imgs[0] && imgs[0].getAttribute('data-src')) ? imgs[0].getAttribute('data-src') : (imgs[0] ? imgs[0].src : '');
+        var awayLogo = (imgs[1] && imgs[1].getAttribute('data-src')) ? imgs[1].getAttribute('data-src') : (imgs[1] ? imgs[1].src : '');
+
+        var channel = 'beIN Sports';
+        if (leagueName.indexOf('الجزائر') !== -1) channel = 'ENTV';
+        else if (leagueName.indexOf('المصر') !== -1) channel = 'OnTime Sports';
+        else if (leagueName.indexOf('المغرب') !== -1) channel = 'Arryadia';
+        else if (leagueName.indexOf('السعود') !== -1) channel = 'SSC';
+
+        var scoreDisplay = (hScore !== '-' && aScore !== '-') ? (hScore + ' - ' + aScore) : statusText;
+        var statusClass = 'upcoming';
+        if (statusText.indexOf('مباشر') !== -1 || statusText.indexOf('الشوط') !== -1) statusClass = 'live';
+        else if (statusText.indexOf('انتهت') !== -1) statusClass = 'finished';
+
+        var card = document.createElement('div');
+        card.className = 'match-card';
+        card.tabIndex = 0;
+        card.setAttribute('data-ch', channel);
+        card.onclick = function() { searchInApp(this.getAttribute('data-ch')); };
+
+        card.innerHTML =
+            '<div class="meta"><div>🏆 ' + leagueName + '</div><div class="channel">📺 ' + channel + '</div></div>' +
+            '<div class="teams">' +
+                '<div class="team home"><span>' + homeName + '</span><img src="' + homeLogo + '"></div>' +
+                '<div class="score-box"><div class="score">' + scoreDisplay + '</div><div class="' + statusClass + '">' + statusText + '</div></div>' +
+                '<div class="team away"><img src="' + awayLogo + '"><span>' + awayName + '</span></div>' +
+            '</div>' +
+            '<button class="btn-watch">مشاهدة ▶</button>';
+
+        container.appendChild(card);
+    }
+}
+
+function searchInApp(ch) {
+    var q = ch.split(' ')[0];
+    for (var k in window) {
+        try {
+            if (window[k] && typeof window[k].showToast === 'function') {
+                window[k].showToast(q);
+                return;
+            }
+        } catch (e) {}
+    }
+}
+
+loadFilgoal('today', null);
+</script>
 </body>
 </html>
