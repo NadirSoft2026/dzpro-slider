@@ -1,50 +1,46 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
-    width: 100vw;
-    height: 100vh;
-    background-color: #000000;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
     overflow: hidden;
   }
-  .slider {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 2px solid #d4af37;
-  }
-  .slide {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
+  img {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    opacity: 0;
-    transition: opacity 0.8s ease-in-out;
+    border-radius: 12px;
+    border: 2px solid #d4af37;
+    box-sizing: border-box;
+    display: none;
   }
-  .slide.active { opacity: 1; }
+  img.active {
+    display: block;
+  }
 </style>
 </head>
 <body>
-  <div class="slider">
-    <img src="1.jpg" class="slide active">
-    <img src="2.jpg" class="slide">
-    <img src="3.jpg" class="slide">
-    <img src="4.jpg" class="slide">
-  </div>
+  <img id="s0" src="1.jpg" class="active">
+  <img id="s1" src="2.jpg">
+  <img id="s2" src="3.jpg">
+  <img id="s3" src="4.jpg">
 
   <script>
-    const slides = document.querySelectorAll('.slide');
-    let index = 0;
-    setInterval(() => {
-      slides[index].classList.remove('active');
-      index = (index + 1) % slides.length;
-      slides[index].classList.add('active');
+    var i = 0;
+    setInterval(function() {
+      document.getElementById('s' + i).className = '';
+      i = (i + 1) % 4;
+      document.getElementById('s' + i).className = 'active';
     }, 4000);
   </script>
 </body>
