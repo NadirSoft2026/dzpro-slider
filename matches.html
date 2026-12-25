@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>جدول المباريات</title>
+    <title>جدول المباريات (GMT+1)</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
         body { background-color: #0b0f19; color: #ffffff; padding: 12px; }
@@ -57,7 +57,7 @@
 <body>
 
 <div class="header">
-    <h2>⚽ جدول المباريات</h2>
+    <h2>⚽ جدول المباريات (GMT+1)</h2>
     <div class="tabs">
         <button class="tab-btn active" onclick="filterDay('all', this)">الكل</button>
         <button class="tab-btn" onclick="filterDay('today', this)">اليوم</button>
@@ -94,33 +94,34 @@ var currentFilter = 'all';
 var completedRequests = 0;
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
-function formatApiDate(d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
-function formatIsoDate(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
-function formatTimeAlgiers(isoStr) {
-    var d = new Date(isoStr);
-    var utc = d.getTime() + (d.getTimezoneOffset() * 60000);
-    var alg = new Date(utc + (3600000 * 1));
-    return pad(alg.getHours()) + ':' + pad(alg.getMinutes());
+// تحويل أي وقت UTC إلى GMT+1 ثابت
+function toGMT1(ms) {
+    return new Date(ms + 3600000);
 }
 
-function getAlgiersIsoDate(isoStr) {
-    var d = new Date(isoStr);
-    var utc = d.getTime() + (d.getTimezoneOffset() * 60000);
-    var alg = new Date(utc + (3600000 * 1));
-    return formatIsoDate(alg);
+function getGMT1DateStr(d) {
+    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+}
+
+function getGMT1TimeStr(isoStr) {
+    var ms = Date.parse(isoStr);
+    var d = toGMT1(ms);
+    return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
 }
 
 function startFetching() {
-    var now = new Date();
-    var utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-    var todayObj = new Date(utc + (3600000 * 1));
-    var tomorrowObj = new Date(todayObj.getTime() + 86400000);
+    var nowMs = Date.now();
+    var todayGMT1 = toGMT1(nowMs);
+    var tomorrowGMT1 = toGMT1(nowMs + 86400000);
 
-    var dates = [formatApiDate(todayObj), formatApiDate(tomorrowObj)];
-    var todayIso = formatIsoDate(todayObj);
-    var tomorrowIso = formatIsoDate(tomorrowObj);
+    var todayStr = getGMT1DateStr(todayGMT1);
+    var tomorrowStr = getGMT1DateStr(tomorrowGMT1);
 
+    var todayApi = todayStr.replace(/-/g, '');
+    var tomorrowApi = tomorrowStr.replace(/-/g, '');
+
+    var dates = [todayApi, tomorrowApi];
     var totalRequests = dates.length * LEAGUES.length;
     completedRequests = 0;
     allMatches = [];
@@ -128,16 +129,16 @@ function startFetching() {
 
     for (var i = 0; i < dates.length; i++) {
         for (var j = 0; j < LEAGUES.length; j++) {
-            fetchSingle(LEAGUES[j], dates[i], todayIso, tomorrowIso, totalRequests);
+            fetchSingle(LEAGUES[j], dates[i], todayStr, tomorrowStr, totalRequests);
         }
     }
 }
 
-function fetchSingle(league, dateApi, todayIso, tomorrowIso, totalRequests) {
+function fetchSingle(league, dateApi, todayStr, tomorrowStr, totalRequests) {
     var xhr = new XMLHttpRequest();
     var url = HOST + PATH + league.code + '/scoreboard?dates=' + dateApi;
     xhr.open('GET', url, true);
-    xhr.timeout = 8000;
+    xhr.timeout = 10000;
 
     xhr.onreadystatechange = function() {
         if (xhr.readyState === 4) {
@@ -148,10 +149,11 @@ function fetchSingle(league, dateApi, todayIso, tomorrowIso, totalRequests) {
                         for (var k = 0; k < data.events.length; k++) {
                             var ev = data.events[k];
                             if (!seenIds[ev.id]) {
-                                var evIso = getAlgiersIsoDate(ev.date);
+                                var evGMT1 = toGMT1(Date.parse(ev.date));
+                                var evDateStr = getGMT1DateStr(evGMT1);
                                 var tag = '';
-                                if (evIso === todayIso || ev.status.type.state === 'in') tag = 'today';
-                                else if (evIso === tomorrowIso) tag = 'tomorrow';
+                                if (evDateStr === todayStr || ev.status.type.state === 'in') tag = 'today';
+                                else if (evDateStr === tomorrowStr) tag = 'tomorrow';
 
                                 if (tag !== '') {
                                     seenIds[ev.id] = true;
@@ -199,8 +201,8 @@ function renderMatches() {
     }
 
     var groups = [
-        { key: 'today', title: '📅 مباريات اليوم' },
-        { key: 'tomorrow', title: '📅 مباريات الغد' }
+        { key: 'today', title: '📅 مباريات اليوم (GMT+1)' },
+        { key: 'tomorrow', title: '📅 مباريات الغد (GMT+1)' }
     ];
 
     for (var g = 0; g < groups.length; g++) {
@@ -214,7 +216,7 @@ function renderMatches() {
         list.sort(function(a, b) {
             var order = { 'in': 1, 'pre': 2, 'post': 3 };
             var diff = (order[a.status.type.state] || 4) - (order[b.status.type.state] || 4);
-            return diff !== 0 ? diff : new Date(a.date) - new Date(b.date);
+            return diff !== 0 ? diff : Date.parse(a.date) - Date.parse(b.date);
         });
 
         var titleDiv = document.createElement('div');
@@ -229,7 +231,7 @@ function renderMatches() {
             var away = comp.competitors[0].homeAway === 'away' ? comp.competitors[0] : comp.competitors[1];
             var state = ev.status.type.state;
 
-            var timeStr = formatTimeAlgiers(ev.date);
+            var timeStr = getGMT1TimeStr(ev.date);
             var scoreText = (state === 'in' || state === 'post') ? (home.score + ' - ' + away.score) : timeStr;
 
             var statusHtml = '<div class="upcoming">قادمة</div>';
