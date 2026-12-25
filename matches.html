@@ -89,7 +89,7 @@ function loadDay(offset, btn) {
 
     var container = document.getElementById('matches-container');
     var dateStr = getGMT1Date(offset);
-    var url = 'https://' + 'thesportsdb.com' + '/api/v1/json/3/eventsday.php?d=' + dateStr + '&s=Soccer';
+    var url = 'https://' + 'www.' + 'thesportsdb.com' + '/api/v1/json/3/eventsday.php?d=' + dateStr + '&s=Soccer';
 
     var xhr = new XMLHttpRequest();
     xhr.open('GET', url, true);
@@ -122,7 +122,6 @@ function renderMatches(events) {
         var ev = events[i];
         var info = getLeagueChannel(ev.strLeague);
 
-        // تحويل الوقت إلى GMT+1
         var timeDisplay = (ev.strTime || '00:00').substring(0, 5);
         if (ev.strTimestamp) {
             var d = new Date(Date.parse(ev.strTimestamp) + 3600000);
@@ -168,7 +167,6 @@ function searchInApp(ch) {
 }
 
 loadDay(0, null);
-// تحديث تلقائي كل 30 ثانية
 setInterval(function() { loadDay(currentOffset, null); }, 30000);
 </script>
 </body>
