@@ -52,10 +52,10 @@ for code, league_name, channel in LEAGUES:
                     "state": state,
                     "clock": ev["status"].get("displayClock", ""),
                     "home_name": home["team"]["shortDisplayName"],
-                    "home_logo": home["team"].get("logo", ""),
+                    "home_logo": home["team"].get("logo", "").replace("https://", "http://"),
                     "home_score": home.get("score", "0"),
                     "away_name": away["team"]["shortDisplayName"],
-                    "away_logo": away["team"].get("logo", ""),
+                    "away_logo": away["team"].get("logo", "").replace("https://", "http://"),
                     "away_score": away.get("score", "0")
                 })
     except Exception:
@@ -100,7 +100,7 @@ html_template = f'''<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="60">
+    <meta http-equiv="refresh" content="120">
     <title>جدول المباريات (GMT+1)</title>
     <style>
         * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }}
