@@ -24,7 +24,7 @@
         .tab-btn {
             background: #1e293b; color: #e2e8f0; border: 3px solid transparent;
             padding: 10px 18px; border-radius: 10px; font-weight: bold;
-            font-size: 17px; cursor: pointer; transition: 0.15s;
+            font-size: 18px; cursor: pointer; transition: 0.15s;
         }
         .tab-btn.live-tab { color: #fca5a5; }
         .tab-btn.active {
@@ -34,43 +34,70 @@
             border-color: #38bdf8; transform: scale(1.05); outline: none;
         }
 
+        /* بطاقة المباراة كاملة بدون زر جانبي لتعطي مساحة أكبر للأسماء والشعارات */
         .match-card {
-            background: #131b2e; border: 3px solid #1e293b; border-radius: 14px;
-            padding: 18px 22px; margin-bottom: 14px;
+            background: #131b2e; border: 4px solid #1e293b; border-radius: 14px;
+            padding: 20px 26px; margin-bottom: 14px;
             align-items: center; justify-content: space-between; cursor: pointer;
             transition: 0.15s;
         }
+        /* التظليل بالأحمر الواضح عند التنقل بالريموت */
         .match-card:focus, .match-card:hover {
-            border-color: #ff2e3b; background: #1b2640; outline: none; transform: scale(1.015);
+            border-color: #ff1e2d; background: #26121b; outline: none; transform: scale(1.015);
+            box-shadow: 0 0 18px rgba(255, 30, 45, 0.45);
         }
 
-        .meta { width: 25%; display: flex; flex-direction: column; gap: 8px; }
-        .league-badge { font-size: 16px; color: #cbd5e1; font-weight: bold; }
+        .meta { width: 28%; display: flex; flex-direction: column; gap: 8px; }
+        .league-badge { font-size: 17px; color: #cbd5e1; font-weight: bold; }
         .channel {
             display: inline-block; background: #090d16; color: #38bdf8;
-            padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 16px;
+            padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 17px;
             border: 1px solid #1e293b; width: fit-content;
         }
 
-        .teams { width: 57%; display: flex; align-items: center; justify-content: center; gap: 18px; }
-        .team { width: 42%; display: flex; align-items: center; gap: 14px; font-weight: bold; font-size: 20px; }
+        .teams { width: 72%; display: flex; align-items: center; justify-content: center; gap: 22px; }
+        .team { width: 42%; display: flex; align-items: center; gap: 16px; font-weight: bold; font-size: 23px; }
         .team.home { justify-content: flex-end; text-align: left; }
         .team.away { justify-content: flex-start; text-align: right; }
-        .team img { width: 54px; height: 54px; object-fit: contain; }
+        .team img { width: 60px; height: 60px; object-fit: contain; }
 
         .score-box {
-            background: #080b12; padding: 10px 18px; border-radius: 12px;
-            text-align: center; min-width: 125px; border: 1px solid #1e293b;
+            background: #080b12; padding: 12px 22px; border-radius: 12px;
+            text-align: center; min-width: 135px; border: 2px solid #1e293b;
         }
-        .date-tag { font-size: 13px; color: #94a3b8; margin-bottom: 4px; }
-        .score { font-size: 24px; font-weight: bold; color: #ffffff; letter-spacing: 1px; }
-        .live { color: #ff4757; font-size: 15px; font-weight: bold; margin-top: 4px; }
-        .upcoming { color: #2ed573; font-size: 15px; font-weight: bold; margin-top: 4px; }
-        .finished { color: #94a3b8; font-size: 15px; margin-top: 4px; }
+        .date-tag { font-size: 14px; color: #94a3b8; margin-bottom: 4px; }
+        .score { font-size: 26px; font-weight: bold; color: #ffffff; letter-spacing: 1px; }
+        .live { color: #ff4757; font-size: 16px; font-weight: bold; margin-top: 4px; }
+        .upcoming { color: #2ed573; font-size: 16px; font-weight: bold; margin-top: 4px; }
+        .finished { color: #94a3b8; font-size: 16px; margin-top: 4px; }
 
-        .btn-watch {
-            background: #e50914; color: #ffffff; border: none; padding: 14px 20px;
-            border-radius: 10px; font-weight: bold; font-size: 18px;
+        /* نافذة قائمة القنوات المنبثقة عند الضغط على OK */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); z-index: 999;
+            align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-box {
+            background: #131b2e; border: 3px solid #38bdf8; border-radius: 16px;
+            width: 100%; max-width: 520px; padding: 24px; text-align: center;
+        }
+        .modal-title { font-size: 22px; color: #ffffff; margin-bottom: 6px; font-weight: bold; }
+        .modal-sub { font-size: 16px; color: #94a3b8; margin-bottom: 18px; }
+        .channels-list { display: flex; flex-direction: column; gap: 12px; max-height: 55vh; overflow-y: auto; }
+        .ch-option {
+            background: #1e293b; color: #ffffff; border: 3px solid #334155;
+            padding: 15px 20px; border-radius: 12px; font-size: 20px; font-weight: bold;
+            cursor: pointer; text-align: center; transition: 0.15s;
+        }
+        .ch-option:focus, .ch-option:hover {
+            background: #e50914; border-color: #ff4d57; outline: none; transform: scale(1.03);
+        }
+        .close-btn {
+            margin-top: 18px; background: #0f172a; color: #cbd5e1; border: 2px solid #475569;
+            padding: 12px 24px; border-radius: 10px; font-size: 18px; font-weight: bold; width: 100%; cursor: pointer;
+        }
+        .close-btn:focus, .close-btn:hover {
+            border-color: #38bdf8; color: #ffffff; outline: none;
         }
     </style>
 </head>
@@ -78,7 +105,7 @@
 
 <div class="top-header">
     <h1>⚽ جدول المباريات المباشرة والقادمة</h1>
-    <div class="update-time">تحديث: 11:32 (GMT+1)</div>
+    <div class="update-time">تحديث: 11:41 (GMT+1)</div>
 </div>
 
 <div class="leagues-bar" id="leagues-bar">
@@ -99,10 +126,10 @@
 <div id="matches-container">
     <p id="empty-msg" style="display:none; text-align:center; padding:40px; font-size:20px; color:#94a3b8;">لا توجد مباريات في هذا القسم حالياً.</p>
     
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Aston Villa × Leeds" data-channels="[&quot;beIN Sports 1&quot;, &quot;Universo&quot;, &quot;USA Net&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports 1 / Universo</div>
+                <div class="channel">📺 beIN Sports 1 (+2)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -119,12 +146,11 @@
                     <span>Leeds</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Everton × Sunderland" data-channels="[&quot;beIN Sports 1&quot;, &quot;USA Net&quot;, &quot;Universo&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports 1 / USA Net</div>
+                <div class="channel">📺 beIN Sports 1 (+2)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -141,12 +167,11 @@
                     <span>Sunderland</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Fulham × Brighton" data-channels="[&quot;beIN Sports 1&quot;, &quot;Peacock&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports 1 / Peacock</div>
+                <div class="channel">📺 beIN Sports 1 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -163,12 +188,11 @@
                     <span>Brighton</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Ipswich × Brentford" data-channels="[&quot;beIN Sports 1&quot;, &quot;Peacock&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports 1 / Peacock</div>
+                <div class="channel">📺 beIN Sports 1 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -185,12 +209,11 @@
                     <span>Brentford</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Spurs × Bournemouth" data-channels="[&quot;beIN Sports 1&quot;, &quot;Peacock&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports 1 / Peacock</div>
+                <div class="channel">📺 beIN Sports 1 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -207,12 +230,11 @@
                     <span>Bournemouth</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Hull × Liverpool" data-channels="[&quot;beIN Sports 1&quot;, &quot;NBC&quot;, &quot;Universo&quot;, &quot;Tele&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports 1 / NBC</div>
+                <div class="channel">📺 beIN Sports 1 (+3)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -229,12 +251,11 @@
                     <span>Liverpool</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Newcastle × Man City" data-channels="[&quot;beIN Sports 1&quot;, &quot;NBC&quot;, &quot;Tele&quot;, &quot;Universo&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports 1 / NBC</div>
+                <div class="channel">📺 beIN Sports 1 (+3)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -251,9 +272,8 @@
                     <span>Man City</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ksa.1" data-state="pre" tabindex="0" onclick="searchInApp('SSC')">
+        <div class="match-card" style="display:none;" data-league="ksa.1" data-state="pre" data-title="Al Ettifaq × Al Fayha" data-channels="[&quot;SSC&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 السعودي</div>
                 <div class="channel">📺 SSC</div>
@@ -273,9 +293,8 @@
                     <span>Al Fayha</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ksa.1" data-state="pre" tabindex="0" onclick="searchInApp('SSC')">
+        <div class="match-card" style="display:none;" data-league="ksa.1" data-state="pre" data-title="Al Kholood × Al Hazem" data-channels="[&quot;SSC&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 السعودي</div>
                 <div class="channel">📺 SSC</div>
@@ -295,9 +314,8 @@
                     <span>Al Hazem</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ksa.1" data-state="pre" tabindex="0" onclick="searchInApp('SSC')">
+        <div class="match-card" style="display:none;" data-league="ksa.1" data-state="pre" data-title="Al Ittihad × Al Taawoun" data-channels="[&quot;SSC&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 السعودي</div>
                 <div class="channel">📺 SSC</div>
@@ -317,9 +335,8 @@
                     <span>Al Taawoun</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
+        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" data-title="Brest × Marseille" data-channels="[&quot;beIN Sports 4&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الفرنسي</div>
                 <div class="channel">📺 beIN Sports 4</div>
@@ -339,9 +356,8 @@
                     <span>Marseille</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
+        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" data-title="Monaco × Nice" data-channels="[&quot;beIN Sports 4&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الفرنسي</div>
                 <div class="channel">📺 beIN Sports 4</div>
@@ -361,9 +377,8 @@
                     <span>Nice</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
+        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" data-title="Lorient × Auxerre" data-channels="[&quot;beIN Sports 4&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الفرنسي</div>
                 <div class="channel">📺 beIN Sports 4</div>
@@ -383,9 +398,8 @@
                     <span>Auxerre</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
+        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" data-title="Toulouse × Angers" data-channels="[&quot;beIN Sports 4&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الفرنسي</div>
                 <div class="channel">📺 beIN Sports 4</div>
@@ -405,9 +419,8 @@
                     <span>Angers</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
+        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" data-title="Troyes × Rennes" data-channels="[&quot;beIN Sports 4&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الفرنسي</div>
                 <div class="channel">📺 beIN Sports 4</div>
@@ -427,12 +440,11 @@
                     <span>Rennes</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="Betis × Como" data-channels="[&quot;beIN Sports 1&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -449,12 +461,11 @@
                     <span>Como</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="S Bratislava × Shakhtar" data-channels="[&quot;beIN Sports 1&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -471,12 +482,11 @@
                     <span>Shakhtar</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="Arsenal × Real Madrid" data-channels="[&quot;beIN Sports 1&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -493,12 +503,11 @@
                     <span>Real Madrid</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="Dortmund × Inter Milan" data-channels="[&quot;beIN Sports 1&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -515,12 +524,11 @@
                     <span>Inter Milan</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="LASK Linz × Fenerbahce" data-channels="[&quot;beIN Sports 1&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -537,12 +545,11 @@
                     <span>Fenerbahce</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="Lens × Bodo/Glimt" data-channels="[&quot;beIN Sports 1&quot;, &quot;CBSSN&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports 1 / CBSSN</div>
+                <div class="channel">📺 beIN Sports 1 (+2)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -559,12 +566,11 @@
                     <span>Bodo/Glimt</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="Liverpool × FC Porto" data-channels="[&quot;beIN Sports 1&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -581,12 +587,11 @@
                     <span>FC Porto</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="PSV × Atlético" data-channels="[&quot;beIN Sports 1&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -603,12 +608,11 @@
                     <span>Atlético</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="Stuttgart × Lille" data-channels="[&quot;beIN Sports 1&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -625,12 +629,11 @@
                     <span>Lille</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Anderlecht × Hoffenheim" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -647,12 +650,11 @@
                     <span>Hoffenheim</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Ararat-Armenia × NEC" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -669,12 +671,11 @@
                     <span>NEC</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="AZ Alkmaar × Sturm Graz" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -691,12 +692,11 @@
                     <span>Sturm Graz</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Hapoel Be&#x27;er × Juventus" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -713,12 +713,11 @@
                     <span>Juventus</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Jagiellonia  × C Palace" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -735,12 +734,11 @@
                     <span>C Palace</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Marseille × Celta Vigo" data-channels="[&quot;beIN Sports 2&quot;, &quot;CBSSN&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / CBSSN</div>
+                <div class="channel">📺 beIN Sports 2 (+2)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -757,12 +755,11 @@
                     <span>Celta Vigo</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="NK Celje × Olympiacos" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -779,12 +776,11 @@
                     <span>Olympiacos</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Omonia × Celtic" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -801,12 +797,11 @@
                     <span>Celtic</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Rennes × Dinamo Zagreb" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -823,12 +818,11 @@
                     <span>Dinamo Zagreb</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Milan × Sunderland" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -845,12 +839,11 @@
                     <span>Sunderland</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Bournemouth × Viktoria Plzen" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -867,12 +860,11 @@
                     <span>Viktoria Plzen</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Leverkusen × Besiktas" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -889,12 +881,11 @@
                     <span>Besiktas</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Benfica × OFI Crete" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -911,12 +902,11 @@
                     <span>OFI Crete</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Lech Poznan × Ferencvaros" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -933,12 +923,11 @@
                     <span>Ferencvaros</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Levski Sofia × Lillestrom" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -955,12 +944,11 @@
                     <span>Lillestrom</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Lyon × Union SG" data-channels="[&quot;beIN Sports 2&quot;, &quot;CBSSN&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / CBSSN</div>
+                <div class="channel">📺 beIN Sports 2 (+2)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -977,12 +965,11 @@
                     <span>Union SG</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="RB Salzburg × Sparta" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -999,12 +986,11 @@
                     <span>Sparta</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Real Sociedad × Torreense" data-channels="[&quot;beIN Sports 2&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+                <div class="channel">📺 beIN Sports 2 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1021,9 +1007,8 @@
                     <span>Torreense</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports')">
+        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" data-title="NEC × ADO Den Haag" data-channels="[&quot;beIN Sports&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الهولندي</div>
                 <div class="channel">📺 beIN Sports</div>
@@ -1043,12 +1028,11 @@
                     <span>ADO Den Haag</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('AD Sports')">
+        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" data-title="Fiorentina × Bologna" data-channels="[&quot;AD Sports&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 AD Sports / Paramount+</div>
+                <div class="channel">📺 AD Sports (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1065,12 +1049,11 @@
                     <span>Bologna</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports')">
+        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" data-title="Feyenoord × FC Twente" data-channels="[&quot;beIN Sports&quot;, &quot;ESPN+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الهولندي</div>
-                <div class="channel">📺 beIN Sports / ESPN+</div>
+                <div class="channel">📺 beIN Sports (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1087,9 +1070,8 @@
                     <span>FC Twente</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports')">
+        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" data-title="Cambuur × FC Groningen" data-channels="[&quot;beIN Sports&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الهولندي</div>
                 <div class="channel">📺 beIN Sports</div>
@@ -1109,12 +1091,11 @@
                     <span>FC Groningen</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('AD Sports')">
+        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" data-title="Torino × Cagliari" data-channels="[&quot;AD Sports&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 AD Sports / Paramount+</div>
+                <div class="channel">📺 AD Sports (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1131,12 +1112,11 @@
                     <span>Cagliari</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('AD Sports')">
+        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" data-title="Venezia × Monza" data-channels="[&quot;AD Sports&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 AD Sports / Paramount+</div>
+                <div class="channel">📺 AD Sports (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1153,12 +1133,11 @@
                     <span>Monza</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ger.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 5')">
+        <div class="match-card" style="display:none;" data-league="ger.1" data-state="post" data-title="Freiburg × Stuttgart" data-channels="[&quot;beIN Sports 5&quot;, &quot;Fandango&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الألماني</div>
-                <div class="channel">📺 beIN Sports 5 / Fandango</div>
+                <div class="channel">📺 beIN Sports 5 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1175,12 +1154,11 @@
                     <span>Stuttgart</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports')">
+        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" data-title="Go Ahead Eagles × Ajax" data-channels="[&quot;beIN Sports&quot;, &quot;ESPN+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الهولندي</div>
-                <div class="channel">📺 beIN Sports / ESPN+</div>
+                <div class="channel">📺 beIN Sports (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1197,9 +1175,8 @@
                     <span>Ajax</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="caf.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 6')">
+        <div class="match-card" style="display:none;" data-league="caf.champions" data-state="post" data-title="Colombe × O Pirates" data-channels="[&quot;beIN Sports 6&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أفريقيا</div>
                 <div class="channel">📺 beIN Sports 6</div>
@@ -1219,9 +1196,8 @@
                     <span>O Pirates</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="caf.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 6')">
+        <div class="match-card" style="display:none;" data-league="caf.champions" data-state="post" data-title="Wiliete × FC Nouadhibo" data-channels="[&quot;beIN Sports 6&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أفريقيا</div>
                 <div class="channel">📺 beIN Sports 6</div>
@@ -1241,12 +1217,11 @@
                     <span>FC Nouadhibo</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ger.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 5')">
+        <div class="match-card" style="display:none;" data-league="ger.1" data-state="post" data-title="Union Berlin × Hoffenheim" data-channels="[&quot;beIN Sports 5&quot;, &quot;Fandango&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الألماني</div>
-                <div class="channel">📺 beIN Sports 5 / Fandango</div>
+                <div class="channel">📺 beIN Sports 5 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1263,12 +1238,11 @@
                     <span>Hoffenheim</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('AD Sports')">
+        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" data-title="Genoa × Udinese" data-channels="[&quot;AD Sports&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 AD Sports / Paramount+</div>
+                <div class="channel">📺 AD Sports (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1285,12 +1259,11 @@
                     <span>Udinese</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ger.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 5')">
+        <div class="match-card" style="display:none;" data-league="ger.1" data-state="post" data-title="Schalke × Gladbach" data-channels="[&quot;beIN Sports 5&quot;, &quot;Fandango&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الألماني</div>
-                <div class="channel">📺 beIN Sports 5 / Fandango</div>
+                <div class="channel">📺 beIN Sports 5 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1307,12 +1280,11 @@
                     <span>Gladbach</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports')">
+        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" data-title="PSV × PEC Zwolle" data-channels="[&quot;beIN Sports&quot;, &quot;ESPN+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الهولندي</div>
-                <div class="channel">📺 beIN Sports / ESPN+</div>
+                <div class="channel">📺 beIN Sports (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1329,12 +1301,11 @@
                     <span>PEC Zwolle</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('AD Sports')">
+        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" data-title="Atalanta × Napoli" data-channels="[&quot;AD Sports&quot;, &quot;Paramount+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 AD Sports / Paramount+</div>
+                <div class="channel">📺 AD Sports (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1351,12 +1322,11 @@
                     <span>Napoli</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" style="display:none;" data-league="esp.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 3')">
+        <div class="match-card" style="display:none;" data-league="esp.1" data-state="post" data-title="Athletic × Betis" data-channels="[&quot;beIN Sports 3&quot;, &quot;ESPN+&quot;]" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 الإسباني</div>
-                <div class="channel">📺 beIN Sports 3 / ESPN+</div>
+                <div class="channel">📺 beIN Sports 3 (+1)</div>
             </div>
             <div class="teams">
                 <div class="team home">
@@ -1373,11 +1343,22 @@
                     <span>Betis</span>
                 </div>
             </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
 </div>
 
+<!-- نافذة اختيار القناة عند الضغط على OK -->
+<div class="modal-overlay" id="channels-modal">
+    <div class="modal-box">
+        <div class="modal-title" id="modal-match-title"></div>
+        <div class="modal-sub">اختر القناة الناقلة للمشاهدة:</div>
+        <div class="channels-list" id="modal-channels-list"></div>
+        <button class="close-btn" tabindex="0" onclick="closeChannelsModal()">إغلاق ✖</button>
+    </div>
+</div>
+
 <script>
+var lastFocusedCard = null;
+
 function filterLeague(filterKey, btn) {
     var btns = document.querySelectorAll('.tab-btn');
     for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
@@ -1396,6 +1377,41 @@ function filterLeague(filterKey, btn) {
     }
     var emptyMsg = document.getElementById('empty-msg');
     if (emptyMsg) emptyMsg.style.display = (visibleCount === 0) ? 'block' : 'none';
+}
+
+function openChannelsModal(cardEl) {
+    lastFocusedCard = cardEl;
+    var title = cardEl.getAttribute('data-title');
+    var channels = JSON.parse(cardEl.getAttribute('data-channels') || '[]');
+
+    document.getElementById('modal-match-title').innerText = title;
+    var listContainer = document.getElementById('modal-channels-list');
+    listContainer.innerHTML = '';
+
+    for (var i = 0; i < channels.length; i++) {
+        var chName = channels[i];
+        var btn = document.createElement('button');
+        btn.className = 'ch-option';
+        btn.tabIndex = 0;
+        btn.innerText = '📺 ' + chName;
+        btn.setAttribute('data-ch', chName);
+        btn.onclick = function() {
+            searchInApp(this.getAttribute('data-ch'));
+        };
+        listContainer.appendChild(btn);
+    }
+
+    var modal = document.getElementById('channels-modal');
+    modal.style.display = 'flex';
+
+    // وضع التركيز مباشرة على أول قناة لتسهيل الاختيار بالريموت
+    var firstOption = listContainer.querySelector('.ch-option');
+    if (firstOption) firstOption.focus();
+}
+
+function closeChannelsModal() {
+    document.getElementById('channels-modal').style.display = 'none';
+    if (lastFocusedCard) lastFocusedCard.focus();
 }
 
 function searchInApp(ch) {
