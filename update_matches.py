@@ -7,23 +7,23 @@ HOST = "https://" + "site.api." + "espn.com"
 PATH = "/apis/site/v2/sports/soccer/"
 
 LEAGUES = [
-    ("alg.1", "الرابطة الجزائرية", "ENTV"),
-    ("eng.1", "الإنجليزي", "beIN Sports 1"),
-    ("esp.1", "الإسباني", "beIN Sports 3"),
-    ("ita.1", "الإيطالي", "AD Sports"),
-    ("fra.1", "الفرنسي", "beIN Sports 4"),
-    ("ger.1", "الألماني", "beIN Sports 5"),
-    ("ned.1", "الهولندي", "beIN Sports"),
-    ("uefa.champions", "أبطال أوروبا", "beIN Sports 1"),
-    ("uefa.europa", "الدوري الأوروبي", "beIN Sports 2"),
-    ("caf.champions", "أبطال أفريقيا", "beIN Sports 6"),
-    ("ksa.1", "السعودي", "SSC"),
-    ("qat.1", "القطري", "Alkass"),
-    ("mar.1", "المغربي", "Arryadia"),
-    ("egy.1", "المصري", "OnTime Sports")
+    ("alg.1", "الرابطة الجزائرية", ["ENTV الأرضية (نايل سات)", "القناة الشبابية TV6 (نايل سات)"]),
+    ("eng.1", "الدوري الإنجليزي", ["beIN Sports HD 1 (نايل سات / سهيل سات)", "Sky Sports / TNT (أسترا / IPTV)"]),
+    ("esp.1", "الدوري الإسباني", ["beIN Sports HD 3 (نايل سات / سهيل سات)", "DAZN LaLiga (أسترا / IPTV)"]),
+    ("ita.1", "الدوري الإيطالي", ["AD Sports Premium 1 (نايل سات / IPTV)", "DAZN Serie A (هوت بيرد / IPTV)"]),
+    ("fra.1", "الدوري الفرنسي", ["beIN Sports HD 4 (نايل سات / سهيل سات)", "Canal+ / DAZN (أسترا / IPTV)"]),
+    ("ger.1", "الدوري الألماني", ["beIN Sports HD 5 (نايل سات / سهيل سات)", "Sky Bundesliga (أسترا / IPTV)"]),
+    ("ned.1", "الدوري الهولندي", ["beIN Sports (نايل سات / سهيل سات)", "ESPN NL (أسترا / IPTV)"]),
+    ("uefa.champions", "أبطال أوروبا", ["beIN Sports HD 1 / 2 (نايل سات / سهيل سات)", "Canal+ / TNT / DAZN (أسترا / هوت بيرد)"]),
+    ("uefa.europa", "الدوري الأوروبي", ["beIN Sports HD 1 / 2 (نايل سات / سهيل سات)", "Canal+ / Sky Sport (أسترا / هوت بيرد)"]),
+    ("caf.champions", "أبطال أفريقيا", ["beIN Sports HD 6 (نايل سات / سهيل سات)", "قنوات IPTV الرياضية"]),
+    ("ksa.1", "الدوري السعودي", ["SSC 1 HD (عرب سات / IPTV)", "قنوات شاهد / IPTV"]),
+    ("qat.1", "الدوري القطري", ["الكأس Alkass One (نايل سات / سهيل سات)", "beIN Sports (نايل سات / سهيل سات)"]),
+    ("mar.1", "الدوري المغربي", ["الرياضية Arryadia (نايل سات / هوت بيرد)"]),
+    ("egy.1", "الدوري المصري", ["OnTime Sports 1 (نايل سات)"])
 ]
 
-ARABIC_IPTV_KEYWORDS = ["bein", "ssc", "alkass", "kass", "ad sports", "abu dhabi", "entv", "arryadia", "ontime", "on time", "dubai", "sharjah"]
+ARABIC_KEYWORDS = ["bein", "ssc", "alkass", "kass", "ad sports", "abu dhabi", "entv", "arryadia", "ontime", "on time", "dubai", "sharjah"]
 
 gmt1 = timezone(timedelta(hours=1))
 now_gmt1 = datetime.now(gmt1)
@@ -31,29 +31,39 @@ seen_ids = set()
 matches = []
 active_leagues = {}
 
-def sort_channels(official_list, fallback_channel):
+def build_channels_guide(official_list, default_list):
     arabic_chs = []
-    other_chs = []
+    global_chs = []
+
     for ch in official_list:
         ch_clean = ch.strip()
         if not ch_clean:
             continue
-        is_ar = any(kw in ch_clean.lower() for kw in ARABIC_IPTV_KEYWORDS)
-        if is_ar and ch_clean not in arabic_chs:
-            arabic_chs.append(ch_clean)
-        elif not is_ar and ch_clean not in other_chs:
-            other_chs.append(ch_clean)
+        is_ar = any(kw in ch_clean.lower() for kw in ARABIC_KEYWORDS)
+        if is_ar:
+            label = f"🇸🇦 {ch_clean} (نايل سات / سهيل سات / IPTV)"
+            if label not in arabic_chs:
+                arabic_chs.append(label)
+        else:
+            label = f"🌍 {ch_clean} (أقمار أوروبية / IPTV)"
+            if label not in global_chs:
+                global_chs.append(label)
 
-    # دمج القنوات العربية أولاً ثم العالمية
-    ordered = arabic_chs + other_chs
-    if not ordered:
-        ordered = [fallback_channel] if fallback_channel else ["قنوات IPTV"]
-    elif fallback_channel and not arabic_chs:
-        # إضافة القناة العربية الافتراضية في الأعلى بجانب القنوات العالمية
-        ordered.insert(0, fallback_channel)
-    return ordered
+    # دمج القنوات العربية الرسمية + الافتراضية + القنوات العالمية الرسمية
+    final_list = []
+    if arabic_chs:
+        final_list.extend(arabic_chs)
+    else:
+        for d in default_list:
+            final_list.append(f"🛰️ {d}")
 
-for code, league_name, fallback_channel in LEAGUES:
+    for g in global_chs:
+        if len(final_list) < 6:  # عرض حتى 6 قنوات كحد أقصى لكل مباراة
+            final_list.append(g)
+
+    return final_list
+
+for code, league_name, default_channels in LEAGUES:
     try:
         url = f"{HOST}{PATH}{code}/scoreboard"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -83,14 +93,18 @@ for code, league_name, fallback_channel in LEAGUES:
                     if media_name and media_name not in official_channels:
                         official_channels.append(media_name)
 
-                channels_list = sort_channels(official_channels, fallback_channel)
+                channels_guide = build_channels_guide(official_channels, default_channels)
+                # اسم مختصر للبطاقة الخارجية
+                short_badge = default_channels[0].split("(")[0].strip()
+                if official_channels:
+                    short_badge = official_channels[0]
 
                 matches.append({
                     "ts": ev_dt.timestamp(),
                     "code": code,
                     "league": league_name,
-                    "channels": channels_list,
-                    "main_channel": channels_list[0],
+                    "short_badge": short_badge,
+                    "channels": channels_guide,
                     "date": ev_dt.strftime("%d/%m"),
                     "time": ev_dt.strftime("%H:%M"),
                     "state": state,
@@ -144,7 +158,7 @@ else:
         h_logo = html.escape(ev["home_logo"]) if ev["home_logo"] else FALLBACK_SVG
         a_logo = html.escape(ev["away_logo"]) if ev["away_logo"] else FALLBACK_SVG
         extra_count = len(ev["channels"]) - 1
-        ch_badge_text = ev["main_channel"] + (f" (+{extra_count})" if extra_count > 0 else "")
+        ch_badge_text = ev["short_badge"] + (f" (+{extra_count})" if extra_count > 0 else "")
 
         cards_html += f'''
         <div class="match-card" style="display:{display_style};" data-league="{ev['code']}" data-state="{ev['state']}" data-title="{match_title}" data-channels="{channels_json}" tabindex="0" onclick="openChannelsModal(this)">
@@ -205,14 +219,12 @@ html_template = f'''<!DOCTYPE html>
             border-color: #38bdf8; transform: scale(1.05); outline: none;
         }}
 
-        /* بطاقة المباراة كاملة بدون زر جانبي لتعطي مساحة أكبر للأسماء والشعارات */
         .match-card {{
             background: #131b2e; border: 4px solid #1e293b; border-radius: 14px;
             padding: 20px 26px; margin-bottom: 14px;
             align-items: center; justify-content: space-between; cursor: pointer;
             transition: 0.15s;
         }}
-        /* التظليل بالأحمر الواضح عند التنقل بالريموت */
         .match-card:focus, .match-card:hover {{
             border-color: #ff1e2d; background: #26121b; outline: none; transform: scale(1.015);
             box-shadow: 0 0 18px rgba(255, 30, 45, 0.45);
@@ -242,40 +254,37 @@ html_template = f'''<!DOCTYPE html>
         .upcoming {{ color: #2ed573; font-size: 16px; font-weight: bold; margin-top: 4px; }}
         .finished {{ color: #94a3b8; font-size: 16px; margin-top: 4px; }}
 
-        /* نافذة قائمة القنوات المنبثقة عند الضغط على OK */
+        /* نافذة دليل القنوات والأقمار المنبثقة */
         .modal-overlay {{
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.85); z-index: 999;
+            background: rgba(0, 0, 0, 0.88); z-index: 999;
             align-items: center; justify-content: center; padding: 20px;
         }}
         .modal-box {{
             background: #131b2e; border: 3px solid #38bdf8; border-radius: 16px;
-            width: 100%; max-width: 520px; padding: 24px; text-align: center;
+            width: 100%; max-width: 620px; padding: 24px; text-align: center;
         }}
-        .modal-title {{ font-size: 22px; color: #ffffff; margin-bottom: 6px; font-weight: bold; }}
-        .modal-sub {{ font-size: 16px; color: #94a3b8; margin-bottom: 18px; }}
+        .modal-title {{ font-size: 24px; color: #ffffff; margin-bottom: 6px; font-weight: bold; }}
+        .modal-sub {{ font-size: 17px; color: #38bdf8; margin-bottom: 18px; font-weight: bold; }}
         .channels-list {{ display: flex; flex-direction: column; gap: 12px; max-height: 55vh; overflow-y: auto; }}
-        .ch-option {{
-            background: #1e293b; color: #ffffff; border: 3px solid #334155;
-            padding: 15px 20px; border-radius: 12px; font-size: 20px; font-weight: bold;
-            cursor: pointer; text-align: center; transition: 0.15s;
-        }}
-        .ch-option:focus, .ch-option:hover {{
-            background: #e50914; border-color: #ff4d57; outline: none; transform: scale(1.03);
+        .ch-item {{
+            background: #1e293b; color: #ffffff; border: 2px solid #334155;
+            padding: 14px 18px; border-radius: 12px; font-size: 19px; font-weight: bold;
+            text-align: right;
         }}
         .close-btn {{
-            margin-top: 18px; background: #0f172a; color: #cbd5e1; border: 2px solid #475569;
-            padding: 12px 24px; border-radius: 10px; font-size: 18px; font-weight: bold; width: 100%; cursor: pointer;
+            margin-top: 20px; background: #e50914; color: #ffffff; border: 3px solid #ff4d57;
+            padding: 12px 24px; border-radius: 10px; font-size: 19px; font-weight: bold; width: 100%; cursor: pointer;
         }}
         .close-btn:focus, .close-btn:hover {{
-            border-color: #38bdf8; color: #ffffff; outline: none;
+            background: #ff1e2d; outline: none; transform: scale(1.02);
         }}
     </style>
 </head>
 <body>
 
 <div class="top-header">
-    <h1>⚽ جدول المباريات المباشرة والقادمة</h1>
+    <h1>⚽ دليل المباريات والقنوات الناقلة</h1>
     <div class="update-time">تحديث: {now_gmt1.strftime('%H:%M')} (GMT+1)</div>
 </div>
 
@@ -288,13 +297,13 @@ html_template = f'''<!DOCTYPE html>
     {cards_html}
 </div>
 
-<!-- نافذة اختيار القناة عند الضغط على OK -->
-<div class="modal-overlay" id="channels-modal">
-    <div class="modal-box">
+<!-- نافذة دليل القنوات والأقمار الناقلة -->
+<div class="modal-overlay" id="channels-modal" onclick="closeChannelsModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
         <div class="modal-title" id="modal-match-title"></div>
-        <div class="modal-sub">اختر القناة الناقلة للمشاهدة:</div>
+        <div class="modal-sub">📡 القنوات الناقلة والأقمار / IPTV:</div>
         <div class="channels-list" id="modal-channels-list"></div>
-        <button class="close-btn" tabindex="0" onclick="closeChannelsModal()">إغلاق ✖</button>
+        <button class="close-btn" id="modal-close-btn" tabindex="0" onclick="closeChannelsModal()">إغلاق والعودة للمباريات ✖</button>
     </div>
 </div>
 
@@ -331,41 +340,20 @@ function openChannelsModal(cardEl) {{
     listContainer.innerHTML = '';
 
     for (var i = 0; i < channels.length; i++) {{
-        var chName = channels[i];
-        var btn = document.createElement('button');
-        btn.className = 'ch-option';
-        btn.tabIndex = 0;
-        btn.innerText = '📺 ' + chName;
-        btn.setAttribute('data-ch', chName);
-        btn.onclick = function() {{
-            searchInApp(this.getAttribute('data-ch'));
-        }};
-        listContainer.appendChild(btn);
+        var div = document.createElement('div');
+        div.className = 'ch-item';
+        div.innerText = channels[i];
+        listContainer.appendChild(div);
     }}
 
-    var modal = document.getElementById('channels-modal');
-    modal.style.display = 'flex';
-
-    // وضع التركيز مباشرة على أول قناة لتسهيل الاختيار بالريموت
-    var firstOption = listContainer.querySelector('.ch-option');
-    if (firstOption) firstOption.focus();
+    document.getElementById('channels-modal').style.display = 'flex';
+    // وضع التركيز على زر الإغلاق ليتمكن المستخدم من إغلاق النافذة بضغطة OK واحدة
+    document.getElementById('modal-close-btn').focus();
 }}
 
 function closeChannelsModal() {{
     document.getElementById('channels-modal').style.display = 'none';
     if (lastFocusedCard) lastFocusedCard.focus();
-}}
-
-function searchInApp(ch) {{
-    var q = ch.split(' ')[0];
-    for (var k in window) {{
-        try {{
-            if (window[k] && typeof window[k].showToast === 'function') {{
-                window[k].showToast(q);
-                return;
-            }}
-        }} catch (e) {{}}
-    }}
 }}
 </script>
 </body>
