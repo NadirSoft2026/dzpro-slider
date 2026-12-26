@@ -16,7 +16,6 @@
         .top-header h1 { font-size: 24px; color: #38bdf8; }
         .update-time { font-size: 16px; color: #94a3b8; background: #151c2c; padding: 6px 14px; border-radius: 8px; }
 
-        /* شريط أزرار الدوريات الكبير */
         .leagues-bar {
             display: flex; flex-wrap: wrap; gap: 10px;
             background: #111827; padding: 14px; border-radius: 14px;
@@ -35,10 +34,9 @@
             border-color: #38bdf8; transform: scale(1.05); outline: none;
         }
 
-        /* بطاقة المباراة بحجم تلفزيوني واضح عن بعد */
         .match-card {
             background: #131b2e; border: 3px solid #1e293b; border-radius: 14px;
-            padding: 18px 22px; margin-bottom: 14px; display: flex;
+            padding: 18px 22px; margin-bottom: 14px;
             align-items: center; justify-content: space-between; cursor: pointer;
             transition: 0.15s;
         }
@@ -46,7 +44,7 @@
             border-color: #ff2e3b; background: #1b2640; outline: none; transform: scale(1.015);
         }
 
-        .meta { width: 24%; display: flex; flex-direction: column; gap: 8px; }
+        .meta { width: 25%; display: flex; flex-direction: column; gap: 8px; }
         .league-badge { font-size: 16px; color: #cbd5e1; font-weight: bold; }
         .channel {
             display: inline-block; background: #090d16; color: #38bdf8;
@@ -54,15 +52,15 @@
             border: 1px solid #1e293b; width: fit-content;
         }
 
-        .teams { width: 58%; display: flex; align-items: center; justify-content: center; gap: 18px; }
+        .teams { width: 57%; display: flex; align-items: center; justify-content: center; gap: 18px; }
         .team { width: 42%; display: flex; align-items: center; gap: 14px; font-weight: bold; font-size: 20px; }
         .team.home { justify-content: flex-end; text-align: left; }
         .team.away { justify-content: flex-start; text-align: right; }
-        .team img { width: 52px; height: 52px; object-fit: contain; }
+        .team img { width: 54px; height: 54px; object-fit: contain; }
 
         .score-box {
             background: #080b12; padding: 10px 18px; border-radius: 12px;
-            text-align: center; min-width: 120px; border: 1px solid #1e293b;
+            text-align: center; min-width: 125px; border: 1px solid #1e293b;
         }
         .date-tag { font-size: 13px; color: #94a3b8; margin-bottom: 4px; }
         .score { font-size: 24px; font-weight: bold; color: #ffffff; letter-spacing: 1px; }
@@ -80,35 +78,36 @@
 
 <div class="top-header">
     <h1>⚽ جدول المباريات المباشرة والقادمة</h1>
-    <div class="update-time">تحديث: 11:11 (GMT+1)</div>
+    <div class="update-time">تحديث: 11:24 (GMT+1)</div>
 </div>
 
 <div class="leagues-bar" id="leagues-bar">
-    
-    <button class="tab-btn active" tabindex="0" onclick="filterLeague('all', this)">الكل</button>
     <button class="tab-btn live-tab" tabindex="0" onclick="filterLeague('live', this)">● مباشر</button>
-<button class="tab-btn" tabindex="0" onclick="filterLeague('eng.1', this)">الإنجليزي</button>
+<button class="tab-btn active" tabindex="0" onclick="filterLeague('eng.1', this)">الإنجليزي</button>
 <button class="tab-btn" tabindex="0" onclick="filterLeague('esp.1', this)">الإسباني</button>
 <button class="tab-btn" tabindex="0" onclick="filterLeague('ita.1', this)">الإيطالي</button>
 <button class="tab-btn" tabindex="0" onclick="filterLeague('fra.1', this)">الفرنسي</button>
 <button class="tab-btn" tabindex="0" onclick="filterLeague('ger.1', this)">الألماني</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('ned.1', this)">الهولندي</button>
 <button class="tab-btn" tabindex="0" onclick="filterLeague('uefa.champions', this)">أبطال أوروبا</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('uefa.europa', this)">الدوري الأوروبي</button>
 <button class="tab-btn" tabindex="0" onclick="filterLeague('caf.champions', this)">أبطال أفريقيا</button>
 <button class="tab-btn" tabindex="0" onclick="filterLeague('ksa.1', this)">السعودي</button>
 
 </div>
 
 <div id="matches-container">
+    <p id="empty-msg" style="display:none; text-align:center; padding:40px; font-size:20px; color:#94a3b8;">لا توجد مباريات في هذا القسم حالياً.</p>
     
-        <div class="match-card" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('Universo / USA Net')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 Universo / USA Net</div>
+                <div class="channel">📺 beIN Sports 1 / Universo</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Aston Villa</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/362.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/362.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">26/12</div>
@@ -116,21 +115,21 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/357.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/357.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Leeds</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('USA Net / Universo')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 USA Net / Universo</div>
+                <div class="channel">📺 beIN Sports 1 / USA Net</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Everton</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/368.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/368.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">26/12</div>
@@ -138,21 +137,21 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/366.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/366.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Sunderland</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('Peacock')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 Peacock</div>
+                <div class="channel">📺 beIN Sports 1 / Peacock</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Fulham</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/370.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/370.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">26/12</div>
@@ -160,21 +159,21 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/331.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/331.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Brighton</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('Peacock')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 Peacock</div>
+                <div class="channel">📺 beIN Sports 1 / Peacock</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Ipswich</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/373.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/373.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">26/12</div>
@@ -182,21 +181,21 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/337.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/337.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Brentford</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('Peacock')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 Peacock</div>
+                <div class="channel">📺 beIN Sports 1 / Peacock</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Spurs</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/367.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/367.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">26/12</div>
@@ -204,21 +203,21 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/349.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/349.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Bournemouth</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('NBC / Universo')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 NBC / Universo</div>
+                <div class="channel">📺 beIN Sports 1 / NBC</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Hull</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/306.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/306.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">26/12</div>
@@ -226,21 +225,21 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/364.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/364.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Liverpool</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('NBC / Tele')">
+        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 NBC / Tele</div>
+                <div class="channel">📺 beIN Sports 1 / NBC</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Newcastle</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/361.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/361.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">26/12</div>
@@ -248,13 +247,13 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/382.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/382.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Man City</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="ksa.1" data-state="pre" tabindex="0" onclick="searchInApp('SSC')">
+        <div class="match-card" style="display:none;" data-league="ksa.1" data-state="pre" tabindex="0" onclick="searchInApp('SSC')">
             <div class="meta">
                 <div class="league-badge">🏆 السعودي</div>
                 <div class="channel">📺 SSC</div>
@@ -262,7 +261,7 @@
             <div class="teams">
                 <div class="team home">
                     <span>Al Ettifaq</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/8363.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/8363.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">31/12</div>
@@ -270,13 +269,13 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/21827.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/21827.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Al Fayha</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="ksa.1" data-state="pre" tabindex="0" onclick="searchInApp('SSC')">
+        <div class="match-card" style="display:none;" data-league="ksa.1" data-state="pre" tabindex="0" onclick="searchInApp('SSC')">
             <div class="meta">
                 <div class="league-badge">🏆 السعودي</div>
                 <div class="channel">📺 SSC</div>
@@ -284,7 +283,7 @@
             <div class="teams">
                 <div class="team home">
                     <span>Al Kholood</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/22028.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/22028.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">31/12</div>
@@ -292,13 +291,13 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/21964.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/21964.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Al Hazem</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="ksa.1" data-state="pre" tabindex="0" onclick="searchInApp('SSC')">
+        <div class="match-card" style="display:none;" data-league="ksa.1" data-state="pre" tabindex="0" onclick="searchInApp('SSC')">
             <div class="meta">
                 <div class="league-badge">🏆 السعودي</div>
                 <div class="channel">📺 SSC</div>
@@ -306,7 +305,7 @@
             <div class="teams">
                 <div class="team home">
                     <span>Al Ittihad</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2276.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2276.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">31/12</div>
@@ -314,13 +313,13 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/18459.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/18459.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Al Taawoun</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
+        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
             <div class="meta">
                 <div class="league-badge">🏆 الفرنسي</div>
                 <div class="channel">📺 beIN Sports 4</div>
@@ -328,7 +327,7 @@
             <div class="teams">
                 <div class="team home">
                     <span>Brest</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/6997.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/6997.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">02/01</div>
@@ -336,13 +335,13 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/176.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/176.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Marseille</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
+        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
             <div class="meta">
                 <div class="league-badge">🏆 الفرنسي</div>
                 <div class="channel">📺 beIN Sports 4</div>
@@ -350,7 +349,7 @@
             <div class="teams">
                 <div class="team home">
                     <span>Monaco</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/174.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/174.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">02/01</div>
@@ -358,13 +357,13 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2502.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2502.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Nice</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
+        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
             <div class="meta">
                 <div class="league-badge">🏆 الفرنسي</div>
                 <div class="channel">📺 beIN Sports 4</div>
@@ -372,7 +371,7 @@
             <div class="teams">
                 <div class="team home">
                     <span>Lorient</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/273.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/273.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">02/01</div>
@@ -380,13 +379,13 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/172.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/172.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Auxerre</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
+        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
             <div class="meta">
                 <div class="league-badge">🏆 الفرنسي</div>
                 <div class="channel">📺 beIN Sports 4</div>
@@ -394,7 +393,7 @@
             <div class="teams">
                 <div class="team home">
                     <span>Toulouse</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/179.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/179.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">02/01</div>
@@ -402,13 +401,13 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/7868.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/7868.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Angers</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
+        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" tabindex="0" onclick="searchInApp('beIN Sports 4')">
             <div class="meta">
                 <div class="league-badge">🏆 الفرنسي</div>
                 <div class="channel">📺 beIN Sports 4</div>
@@ -416,7 +415,7 @@
             <div class="teams">
                 <div class="team home">
                     <span>Troyes</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/170.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/170.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">02/01</div>
@@ -424,21 +423,21 @@
                     <div class="upcoming">قادمة</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/169.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/169.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Rennes</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Betis</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/244.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/244.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">09/12</div>
@@ -446,21 +445,21 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2572.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2572.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Como</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>S Bratislava</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/521.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/521.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">09/12</div>
@@ -468,21 +467,21 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/493.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/493.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Shakhtar</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Arsenal</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/359.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/359.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">09/12</div>
@@ -490,21 +489,21 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/86.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/86.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Real Madrid</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Dortmund</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/124.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/124.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">09/12</div>
@@ -512,21 +511,21 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/110.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/110.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Inter Milan</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>LASK Linz</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/4411.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/4411.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">09/12</div>
@@ -534,21 +533,21 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/436.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/436.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Fenerbahce</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('CBSSN / Paramount+')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 CBSSN / Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 / CBSSN</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Lens</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/175.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/175.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">09/12</div>
@@ -556,21 +555,21 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2980.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2980.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Bodo/Glimt</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Liverpool</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/364.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/364.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">09/12</div>
@@ -578,21 +577,21 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/437.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/437.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>FC Porto</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>PSV</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/148.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/148.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">09/12</div>
@@ -600,21 +599,21 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/1068.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/1068.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Atlético</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 1')">
             <div class="meta">
                 <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="channel">📺 beIN Sports 1 / Paramount+</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Stuttgart</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/134.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/134.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">09/12</div>
@@ -622,21 +621,439 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/166.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/166.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Lille</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Anderlecht</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/441.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">1 - 4</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/7911.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Hoffenheim</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Ararat-Armenia</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/20024.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">2 - 3</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/147.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>NEC</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>AZ Alkmaar</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/140.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">1 - 0</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/3746.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Sturm Graz</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Hapoel Be&#x27;er</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/13083.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">1 - 5</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/111.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Juventus</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Jagiellonia </span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/11505.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">2 - 2</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/384.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>C Palace</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / CBSSN</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Marseille</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/176.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">1 - 1</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/85.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Celta Vigo</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>NK Celje</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/3362.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">1 - 1</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/435.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Olympiacos</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Omonia</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/617.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">2 - 3</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/256.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Celtic</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Rennes</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/169.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">2 - 1</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/597.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Dinamo Zagreb</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Milan</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/103.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">3 - 0</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/366.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Sunderland</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Bournemouth</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/349.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">2 - 3</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/11706.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Viktoria Plzen</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Leverkusen</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/131.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">4 - 0</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/1895.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Besiktas</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Benfica</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/1929.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">6 - 1</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/1010.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>OFI Crete</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Lech Poznan</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2990.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">2 - 1</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/622.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Ferencvaros</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Levski Sofia</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/490.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">3 - 3</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/987.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Lillestrom</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / CBSSN</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Lyon</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/167.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">2 - 2</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/5807.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Union SG</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>RB Salzburg</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2790.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">1 - 0</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/433.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Sparta</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 2')">
+            <div class="meta">
+                <div class="league-badge">🏆 الدوري الأوروبي</div>
+                <div class="channel">📺 beIN Sports 2 / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Real Sociedad</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/89.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">10/12</div>
+                    <div class="score">3 - 2</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/21615.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Torreense</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports')">
+            <div class="meta">
+                <div class="league-badge">🏆 الهولندي</div>
+                <div class="channel">📺 beIN Sports</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>NEC</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/147.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">20/12</div>
+                    <div class="score">3 - 0</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2726.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>ADO Den Haag</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('AD Sports')">
             <div class="meta">
                 <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="channel">📺 AD Sports / Paramount+</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Fiorentina</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/109.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/109.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">20/12</div>
@@ -644,43 +1061,43 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/107.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/107.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Bologna</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports')">
             <div class="meta">
-                <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="league-badge">🏆 الهولندي</div>
+                <div class="channel">📺 beIN Sports / ESPN+</div>
             </div>
             <div class="teams">
                 <div class="team home">
-                    <span>Torino</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/239.png" alt="">
+                    <span>Feyenoord</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/142.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">20/12</div>
-                    <div class="score">1 - 0</div>
+                    <div class="score">1 - 4</div>
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2925.png" alt="">
-                    <span>Cagliari</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/152.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>FC Twente</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports')">
             <div class="meta">
-                <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="league-badge">🏆 الهولندي</div>
+                <div class="channel">📺 beIN Sports</div>
             </div>
             <div class="teams">
                 <div class="team home">
-                    <span>Venezia</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/17530.png" alt="">
+                    <span>Cambuur</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/3736.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">20/12</div>
@@ -688,65 +1105,21 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/4007.png" alt="">
-                    <span>Monza</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/145.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>FC Groningen</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="ger.1" data-state="post" tabindex="0" onclick="searchInApp('Fandango')">
+        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('AD Sports')">
             <div class="meta">
-                <div class="league-badge">🏆 الألماني</div>
-                <div class="channel">📺 Fandango</div>
+                <div class="league-badge">🏆 الإيطالي</div>
+                <div class="channel">📺 AD Sports / Paramount+</div>
             </div>
             <div class="teams">
                 <div class="team home">
-                    <span>Freiburg</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/126.png" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">2 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/134.png" alt="">
-                    <span>Stuttgart</span>
-                </div>
-            </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
-        </div>
-        <div class="match-card" data-league="caf.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 6')">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أفريقيا</div>
-                <div class="channel">📺 beIN Sports 6</div>
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Colombe</span>
-                    <img src="" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">0 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/7085.png" alt="">
-                    <span>O Pirates</span>
-                </div>
-            </div>
-            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
-        </div>
-        <div class="match-card" data-league="caf.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 6')">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أفريقيا</div>
-                <div class="channel">📺 beIN Sports 6</div>
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Wiliete</span>
-                    <img src="" alt="">
+                    <span>Torino</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/239.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">20/12</div>
@@ -754,21 +1127,131 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2925.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Cagliari</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('AD Sports')">
+            <div class="meta">
+                <div class="league-badge">🏆 الإيطالي</div>
+                <div class="channel">📺 AD Sports / Paramount+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Venezia</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/17530.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">20/12</div>
+                    <div class="score">1 - 2</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/4007.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Monza</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="ger.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 5')">
+            <div class="meta">
+                <div class="league-badge">🏆 الألماني</div>
+                <div class="channel">📺 beIN Sports 5 / Fandango</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Freiburg</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/126.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">20/12</div>
+                    <div class="score">2 - 1</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/134.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Stuttgart</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports')">
+            <div class="meta">
+                <div class="league-badge">🏆 الهولندي</div>
+                <div class="channel">📺 beIN Sports / ESPN+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Go Ahead Eagles</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/3706.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">20/12</div>
+                    <div class="score">0 - 0</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/139.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>Ajax</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="caf.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 6')">
+            <div class="meta">
+                <div class="league-badge">🏆 أبطال أفريقيا</div>
+                <div class="channel">📺 beIN Sports 6</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Colombe</span>
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">20/12</div>
+                    <div class="score">0 - 1</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/7085.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>O Pirates</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="caf.champions" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 6')">
+            <div class="meta">
+                <div class="league-badge">🏆 أبطال أفريقيا</div>
+                <div class="channel">📺 beIN Sports 6</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>Wiliete</span>
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">20/12</div>
+                    <div class="score">1 - 0</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>FC Nouadhibo</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="ger.1" data-state="post" tabindex="0" onclick="searchInApp('Fandango')">
+        <div class="match-card" style="display:none;" data-league="ger.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 5')">
             <div class="meta">
                 <div class="league-badge">🏆 الألماني</div>
-                <div class="channel">📺 Fandango</div>
+                <div class="channel">📺 beIN Sports 5 / Fandango</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Union Berlin</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/598.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/598.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">20/12</div>
@@ -776,21 +1259,21 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/7911.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/7911.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Hoffenheim</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('AD Sports')">
             <div class="meta">
                 <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="channel">📺 AD Sports / Paramount+</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Genoa</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/3263.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/3263.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">20/12</div>
@@ -798,21 +1281,21 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/118.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/118.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Udinese</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="ger.1" data-state="post" tabindex="0" onclick="searchInApp('Fandango')">
+        <div class="match-card" style="display:none;" data-league="ger.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 5')">
             <div class="meta">
                 <div class="league-badge">🏆 الألماني</div>
-                <div class="channel">📺 Fandango</div>
+                <div class="channel">📺 beIN Sports 5 / Fandango</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Schalke</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/133.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/133.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">20/12</div>
@@ -820,21 +1303,43 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/268.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/268.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Gladbach</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('Paramount+')">
+        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports')">
+            <div class="meta">
+                <div class="league-badge">🏆 الهولندي</div>
+                <div class="channel">📺 beIN Sports / ESPN+</div>
+            </div>
+            <div class="teams">
+                <div class="team home">
+                    <span>PSV</span>
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/148.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">20/12</div>
+                    <div class="score">1 - 0</div>
+                    <div class="finished">انتهت</div>
+                </div>
+                <div class="team away">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2565.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
+                    <span>PEC Zwolle</span>
+                </div>
+            </div>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
+        </div>
+        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" tabindex="0" onclick="searchInApp('AD Sports')">
             <div class="meta">
                 <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 Paramount+</div>
+                <div class="channel">📺 AD Sports / Paramount+</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Atalanta</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/105.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/105.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">20/12</div>
@@ -842,21 +1347,21 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/114.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/114.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Napoli</span>
                 </div>
             </div>
             <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>
-        <div class="match-card" data-league="esp.1" data-state="post" tabindex="0" onclick="searchInApp('ESPN+')">
+        <div class="match-card" style="display:none;" data-league="esp.1" data-state="post" tabindex="0" onclick="searchInApp('beIN Sports 3')">
             <div class="meta">
                 <div class="league-badge">🏆 الإسباني</div>
-                <div class="channel">📺 ESPN+</div>
+                <div class="channel">📺 beIN Sports 3 / ESPN+</div>
             </div>
             <div class="teams">
                 <div class="team home">
                     <span>Athletic</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/93.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/93.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">21/12</div>
@@ -864,7 +1369,7 @@
                     <div class="finished">انتهت</div>
                 </div>
                 <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/244.png" alt="">
+                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/244.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
                     <span>Betis</span>
                 </div>
             </div>
@@ -879,25 +1384,22 @@ function filterLeague(filterKey, btn) {
     btn.classList.add('active');
 
     var cards = document.querySelectorAll('.match-card');
+    var visibleCount = 0;
     for (var i = 0; i < cards.length; i++) {
         var card = cards[i];
         var lg = card.getAttribute('data-league');
         var st = card.getAttribute('data-state');
+        var show = (filterKey === 'live') ? (st === 'in') : (lg === filterKey);
 
-        if (filterKey === 'all') {
-            card.style.display = 'flex';
-        } else if (filterKey === 'live') {
-            card.style.display = (st === 'in') ? 'flex' : 'none';
-        } else {
-            card.style.display = (lg === filterKey) ? 'flex' : 'none';
-        }
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visibleCount++;
     }
+    var emptyMsg = document.getElementById('empty-msg');
+    if (emptyMsg) emptyMsg.style.display = (visibleCount === 0) ? 'block' : 'none';
 }
 
 function searchInApp(ch) {
-    // أخذ اسم القناة الأولى قبل علامة / وتنظيفه للبحث في التطبيق
-    var firstChannel = ch.split('/')[0].trim();
-    var q = firstChannel.split(' ')[0];
+    var q = ch.split(' ')[0];
     for (var k in window) {
         try {
             if (window[k] && typeof window[k].showToast === 'function') {
