@@ -7,20 +7,20 @@ HOST = "https://" + "site.api." + "espn.com"
 PATH = "/apis/site/v2/sports/soccer/"
 
 LEAGUES = [
-    ("alg.1", "الرابطة الجزائرية", ["ENTV الأرضية (نايل سات)", "القناة الشبابية TV6 (نايل سات)"]),
-    ("eng.1", "الدوري الإنجليزي", ["beIN Sports HD 1 (نايل سات / سهيل سات)", "Sky Sports / TNT (أسترا / IPTV)"]),
-    ("esp.1", "الدوري الإسباني", ["beIN Sports HD 3 (نايل سات / سهيل سات)", "DAZN LaLiga (أسترا / IPTV)"]),
-    ("ita.1", "الدوري الإيطالي", ["AD Sports Premium 1 (نايل سات / IPTV)", "DAZN Serie A (هوت بيرد / IPTV)"]),
-    ("fra.1", "الدوري الفرنسي", ["beIN Sports HD 4 (نايل سات / سهيل سات)", "Canal+ / DAZN (أسترا / IPTV)"]),
-    ("ger.1", "الدوري الألماني", ["beIN Sports HD 5 (نايل سات / سهيل سات)", "Sky Bundesliga (أسترا / IPTV)"]),
-    ("ned.1", "الدوري الهولندي", ["beIN Sports (نايل سات / سهيل سات)", "ESPN NL (أسترا / IPTV)"]),
-    ("uefa.champions", "أبطال أوروبا", ["beIN Sports HD 1 / 2 (نايل سات / سهيل سات)", "Canal+ / TNT / DAZN (أسترا / هوت بيرد)"]),
-    ("uefa.europa", "الدوري الأوروبي", ["beIN Sports HD 1 / 2 (نايل سات / سهيل سات)", "Canal+ / Sky Sport (أسترا / هوت بيرد)"]),
-    ("caf.champions", "أبطال أفريقيا", ["beIN Sports HD 6 (نايل سات / سهيل سات)", "قنوات IPTV الرياضية"]),
-    ("ksa.1", "الدوري السعودي", ["SSC 1 HD (عرب سات / IPTV)", "قنوات شاهد / IPTV"]),
-    ("qat.1", "الدوري القطري", ["الكأس Alkass One (نايل سات / سهيل سات)", "beIN Sports (نايل سات / سهيل سات)"]),
-    ("mar.1", "الدوري المغربي", ["الرياضية Arryadia (نايل سات / هوت بيرد)"]),
-    ("egy.1", "الدوري المصري", ["OnTime Sports 1 (نايل سات)"])
+    ("alg.1", "الرابطة الجزائرية", ["ENTV الأرضية (Nilesat 7°W / IPTV)", "القناة الشبابية TV6 (Nilesat 7°W / IPTV)"]),
+    ("eng.1", "الإنجليزي", ["beIN Sports HD 1 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "Sky Sports / TNT (Astra 28.2°E / IPTV)"]),
+    ("esp.1", "الإسباني", ["beIN Sports HD 3 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "Movistar / DAZN LaLiga (Astra 19.2°E / IPTV)"]),
+    ("ita.1", "الإيطالي", ["AD Sports Premium 1 (Nilesat 7°W / IPTV)", "DAZN / Sky Calcio (Hotbird 13°E / IPTV)"]),
+    ("fra.1", "الفرنسي", ["beIN Sports HD 4 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "Canal+ / DAZN FR (Astra 19.2°E / IPTV)"]),
+    ("ger.1", "الألماني", ["beIN Sports HD 5 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "Sky Bundesliga (Astra 19.2°E / IPTV)"]),
+    ("ned.1", "الهولندي", ["beIN Sports (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "ESPN NL (Astra 23.5°E / IPTV)"]),
+    ("uefa.champions", "أبطال أوروبا", ["beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "Canal+ / DAZN (Astra 19.2°E / Hotbird 13°E)"]),
+    ("uefa.europa", "الدوري الأوروبي", ["beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "Canal+ / Sky Sport (Astra 19.2°E / Hotbird 13°E)"]),
+    ("caf.champions", "أبطال أفريقيا", ["beIN Sports HD 6 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "قنوات IPTV الرياضية"]),
+    ("ksa.1", "السعودي", ["SSC 1 HD (Badr 26°E عرب سات / IPTV)", "قنوات شاهد / IPTV"]),
+    ("qat.1", "القطري", ["الكأس Alkass One (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "beIN Sports (Nilesat 7°W / Es'hailSat 26°E)"]),
+    ("mar.1", "المغربي", ["الرياضية Arryadia (Nilesat 7°W / Hotbird 13°E / IPTV)"]),
+    ("egy.1", "المصري", ["OnTime Sports 1 (Nilesat 7°W / IPTV)"])
 ]
 
 ARABIC_KEYWORDS = ["bein", "ssc", "alkass", "kass", "ad sports", "abu dhabi", "entv", "arryadia", "ontime", "on time", "dubai", "sharjah"]
@@ -31,6 +31,26 @@ seen_ids = set()
 matches = []
 active_leagues = {}
 
+def detect_satellite(channel_name):
+    c = channel_name.lower()
+    if any(x in c for x in ["bein", "alkass", "kass"]):
+        return "Nilesat 7°W / Es'hailSat 26°E / IPTV"
+    if any(x in c for x in ["entv", "ontime", "on time", "ad sports", "abu dhabi"]):
+        return "Nilesat 7°W / IPTV"
+    if "arryadia" in c:
+        return "Nilesat 7°W / Hotbird 13°E / IPTV"
+    if "ssc" in c:
+        return "Badr 26°E (عرب سات) / IPTV"
+    if any(x in c for x in ["canal+", "dazn", "sky sport", "bundesliga", "movistar"]):
+        return "Astra 19.2°E / IPTV"
+    if any(x in c for x in ["espn nl", "ziggo"]):
+        return "Astra 23.5°E / IPTV"
+    if any(x in c for x in ["sky sports", "tnt sports"]):
+        return "Astra 28.2°E / IPTV"
+    if any(x in c for x in ["eleven", "polsat", "rai", "canale", "sky calcio"]):
+        return "Hotbird 13°E / IPTV"
+    return "IPTV / بث مباشر"
+
 def build_channels_guide(official_list, default_list):
     arabic_chs = []
     global_chs = []
@@ -39,17 +59,17 @@ def build_channels_guide(official_list, default_list):
         ch_clean = ch.strip()
         if not ch_clean:
             continue
+        sat_info = detect_satellite(ch_clean)
         is_ar = any(kw in ch_clean.lower() for kw in ARABIC_KEYWORDS)
         if is_ar:
-            label = f"🇸🇦 {ch_clean} (نايل سات / سهيل سات / IPTV)"
+            label = f"🇸🇦 {ch_clean} ({sat_info})"
             if label not in arabic_chs:
                 arabic_chs.append(label)
         else:
-            label = f"🌍 {ch_clean} (أقمار أوروبية / IPTV)"
+            label = f"🌍 {ch_clean} ({sat_info})"
             if label not in global_chs:
                 global_chs.append(label)
 
-    # دمج القنوات العربية الرسمية + الافتراضية + القنوات العالمية الرسمية
     final_list = []
     if arabic_chs:
         final_list.extend(arabic_chs)
@@ -58,7 +78,7 @@ def build_channels_guide(official_list, default_list):
             final_list.append(f"🛰️ {d}")
 
     for g in global_chs:
-        if len(final_list) < 6:  # عرض حتى 6 قنوات كحد أقصى لكل مباراة
+        if len(final_list) < 6:
             final_list.append(g)
 
     return final_list
@@ -94,7 +114,6 @@ for code, league_name, default_channels in LEAGUES:
                         official_channels.append(media_name)
 
                 channels_guide = build_channels_guide(official_channels, default_channels)
-                # اسم مختصر للبطاقة الخارجية
                 short_badge = default_channels[0].split("(")[0].strip()
                 if official_channels:
                     short_badge = official_channels[0]
@@ -254,7 +273,6 @@ html_template = f'''<!DOCTYPE html>
         .upcoming {{ color: #2ed573; font-size: 16px; font-weight: bold; margin-top: 4px; }}
         .finished {{ color: #94a3b8; font-size: 16px; margin-top: 4px; }}
 
-        /* نافذة دليل القنوات والأقمار المنبثقة */
         .modal-overlay {{
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0, 0, 0, 0.88); z-index: 999;
@@ -262,7 +280,7 @@ html_template = f'''<!DOCTYPE html>
         }}
         .modal-box {{
             background: #131b2e; border: 3px solid #38bdf8; border-radius: 16px;
-            width: 100%; max-width: 620px; padding: 24px; text-align: center;
+            width: 100%; max-width: 650px; padding: 24px; text-align: center;
         }}
         .modal-title {{ font-size: 24px; color: #ffffff; margin-bottom: 6px; font-weight: bold; }}
         .modal-sub {{ font-size: 17px; color: #38bdf8; margin-bottom: 18px; font-weight: bold; }}
@@ -284,7 +302,7 @@ html_template = f'''<!DOCTYPE html>
 <body>
 
 <div class="top-header">
-    <h1>⚽ دليل المباريات والقنوات الناقلة</h1>
+    <h1>⚽ دليل المباريات والقنوات والأقمار</h1>
     <div class="update-time">تحديث: {now_gmt1.strftime('%H:%M')} (GMT+1)</div>
 </div>
 
@@ -297,11 +315,10 @@ html_template = f'''<!DOCTYPE html>
     {cards_html}
 </div>
 
-<!-- نافذة دليل القنوات والأقمار الناقلة -->
 <div class="modal-overlay" id="channels-modal" onclick="closeChannelsModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
         <div class="modal-title" id="modal-match-title"></div>
-        <div class="modal-sub">📡 القنوات الناقلة والأقمار / IPTV:</div>
+        <div class="modal-sub">📡 القنوات الناقلة والأقمار الصناعية / IPTV:</div>
         <div class="channels-list" id="modal-channels-list"></div>
         <button class="close-btn" id="modal-close-btn" tabindex="0" onclick="closeChannelsModal()">إغلاق والعودة للمباريات ✖</button>
     </div>
@@ -347,7 +364,6 @@ function openChannelsModal(cardEl) {{
     }}
 
     document.getElementById('channels-modal').style.display = 'flex';
-    // وضع التركيز على زر الإغلاق ليتمكن المستخدم من إغلاق النافذة بضغطة OK واحدة
     document.getElementById('modal-close-btn').focus();
 }}
 
