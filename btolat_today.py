@@ -37,10 +37,15 @@ def scrape_day(sc, d_param, day_key, lbl):
         r = sc.get(f"{SEC}/match-score?d={d_param}", headers=HEADERS, timeout=15)
         if r.status_code != 200: return items
         soup = BeautifulSoup(r.text, "html.parser")
-        for li in soup.find_all("li", class_="item"):
-            tms = li.find_all("a", class_="team")
+        
+        # العودة لنفس طريقة البحث الناجحة (match-footer)
+        for ft in soup.find_all("div", class_="match-footer"):
+            box = ft.parent
+            if not box: continue
+            tms = box.find_all("a", class_="team")
             if len(tms) < 2: continue
-            h2 = li.find_previous("h2")
+            
+            h2 = box.find_previous("h2")
             lg = h2.get_text(strip=True) if h2 else "مباراة"
             hn = (tms[0].find("span") or tms[0]).get_text(strip=True)
             an = (tms[1].find("span") or tms[1]).get_text(strip=True)
@@ -49,27 +54,29 @@ def scrape_day(sc, d_param, day_key, lbl):
             if hi.startswith("/"): hi = BASE + hi
             if ai.startswith("/"): ai = BASE + ai
 
-            cls = li.get("class", [])
-            s1 = li.find("div", class_="team1Score").get_text(strip=True) if li.find("div", class_="team1Score") else ""
-            s2 = li.find("div", class_="team2Score").get_text(strip=True) if li.find("div", class_="team2Score") else ""
-            bdg = li.find("span", class_="status-badge").get_text(strip=True) if li.find("span", class_="status-badge") else ""
-            if "Finished" in cls or "انتهت" in bdg:
-                st, clk, score = "post", "انتهت", f"{s1} - {s2}" if s1 and s2 else "انتهت"
-            elif "Playing" in cls or "مباشر" in bdg or "'" in bdg:
-                st, clk, score = "in", bdg or "مباشر", f"{s1} - {s2}" if s1 and s2 else "0 - 0"
+            txt = box.get_text(" ", strip=True)
+            s1_el = box.find("div", class_="team1Score")
+            s2_el = box.find("div", class_="team2Score")
+            s1 = s1_el.get_text(strip=True) if s1_el else ""
+            s2 = s2_el.get_text(strip=True) if s2_el else ""
+            bdg_el = box.find("span", class_="status-badge")
+            bdg = bdg_el.get_text(strip=True) if bdg_el else ""
+
+            if "انتهت" in bdg or "انتهت" in txt:
+                st, clk, score = "post", "انتهت", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "انتهت"
+            elif "مباشر" in bdg or "'" in bdg or "مباشر" in txt or "'" in txt:
+                st, clk, score = "in", bdg or "مباشر", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
             else:
-                st, clk, score = "pre", "", to_gmt1(li.get_text(" ", strip=True))
+                st, clk, score = "pre", "", to_gmt1(txt)
 
             ch, comm = "", "غير محدد"
-            ft = li.find("div", class_="match-footer")
-            if ft:
-                interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
-                if len(interps) >= 1: ch = interps[0]
-                if len(interps) >= 2: comm = interps[1]
-                else:
-                    pts = [p.strip() for p in ft.get_text("|", strip=True).split("|") if p.strip()]
-                    if len(pts) >= 1: ch = pts[0]
-                    if len(pts) >= 2: comm = pts[1]
+            interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
+            if len(interps) >= 1: ch = interps[0]
+            if len(interps) >= 2: comm = interps[1]
+            else:
+                pts = [p.strip() for p in ft.get_text("|", strip=True).split("|") if p.strip()]
+                if len(pts) >= 1: ch = pts[0]
+                if len(pts) >= 2: comm = pts[1]
 
             chs = [f"🎙️ المعلق العربي: {comm}"] + get_sats(lg, ch)
             items.append({"day": day_key, "league": lg, "state": st, "date": lbl, "score": score, "clock": clk, "h_name": hn, "h_logo": hi.replace("https://", "http://"), "a_name": an, "a_logo": ai.replace("https://", "http://"), "channels": chs})
