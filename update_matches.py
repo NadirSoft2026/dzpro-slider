@@ -1,16 +1,21 @@
+import urllib.request
 import json
 import html
 import re
 from datetime import datetime, timedelta, timezone
-import cloudscraper
-from bs4 import BeautifulSoup
+
+try:
+    import cloudscraper
+    from bs4 import BeautifulSoup
+    HAS_SCRAPER = True
+except ImportError:
+    HAS_SCRAPER = False
 
 gmt1 = timezone(timedelta(hours=1))
 now_gmt1 = datetime.now(gmt1)
 today_str = now_gmt1.strftime("%Y-%m-%d")
 tomorrow_str = (now_gmt1 + timedelta(days=1)).strftime("%Y-%m-%d")
 
-# قائمة البطولات الرئيسية التي تظهر كأزرار ثابتة في الأعلى
 MAIN_TABS = [
     ("alg", "الرابطة الجزائرية"),
     ("eng", "الدوري الإنجليزي"),
@@ -22,6 +27,7 @@ MAIN_TABS = [
     ("ucl", "دوري أبطال أوروبا"),
     ("uel", "الدوري الأوروبي"),
     ("caf", "دوري أبطال أفريقيا"),
+    ("afc", "دوري أبطال آسيا"),
     ("ksa", "الدوري السعودي"),
     ("qat", "الدوري القطري"),
     ("mar", "الدوري المغربي"),
@@ -43,6 +49,7 @@ def map_league_code(ar_league):
     if "أبطال أوروبا" in t or "ابطال اوروبا" in t: return "ucl"
     if "الأوروبي" in t or "الاوروبي" in t: return "uel"
     if "أبطال أفريقيا" in t or "ابطال افريقيا" in t: return "caf"
+    if "أبطال آسيا" in t or "ابطال اسيا" in t: return "afc"
     if "السعودي" in t: return "ksa"
     if "القطري" in t: return "qat"
     if "المغربي" in t: return "mar"
@@ -80,7 +87,6 @@ def get_satellites_for_league(code, official_channel):
     return sats
 
 def convert_gmt2_to_gmt1(time_text):
-    """تحويل الوقت من صيغة بطولات (05:00 م / GMT+2) إلى توقيت الجزائر GMT+1 (24 ساعة)"""
     m = re.search(r'(\d{1,2}):(\d{2})\s*([مص]?)', time_text)
     if not m:
         return time_text
@@ -91,113 +97,168 @@ def convert_gmt2_to_gmt1(time_text):
         h += 12
     elif period == "ص" and h == 12:
         h = 0
-    # طرح ساعة واحدة للتحويل من GMT+2 إلى GMT+1
     h = (h - 1) % 24
     return f"{h:02d}:{mins:02d}"
 
-def scrape_btolat_day(scraper, date_param, date_label):
+def scrape_btolat(date_str, date_label):
     results = []
-    url = f"https://btolat.com{date_param}"
+    if not HAS_SCRAPER:
+        return results
     try:
+        scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
+        # الرابط الصحيح لصفحة جدول المباريات في بطولات
+        url = "https://" + "btolat.com" + "/matches?date=" + date_str
         resp = scraper.get(url, timeout=15)
         if resp.status_code != 200:
             return results
         soup = BeautifulSoup(resp.text, "html.parser")
         
-        # في بطولات: كل قسم دوري يبدأ بعنوان h2 يليه قائمة ul للمباريات
-        for h2 in soup.find_all("h2"):
-            league_title = h2.get_text(strip=True)
-            if not league_title or len(league_title) > 60:
+        for footer in soup.find_all("div", class_="match-footer"):
+            card_box = footer.parent
+            if not card_box:
                 continue
+            teams = card_box.find_all("a", class_="team")
+            if len(teams) < 2:
+                continue
+
+            # البحث عن عنوان الدوري السابق لهذه البطاقة
+            prev_h2 = card_box.find_previous("h2")
+            league_title = prev_h2.get_text(strip=True) if prev_h2 else "بطولات"
             code = map_league_code(league_title)
-            
-            # البحث عن أقرب قائمة مباريات بعد عنوان الدوري
-            ul = h2.find_next("ul")
-            if not ul:
+
+            home_span = teams[0].find("span")
+            away_span = teams[1].find("span")
+            home_name = home_span.get_text(strip=True) if home_span else teams[0].get_text(strip=True)
+            away_name = away_span.get_text(strip=True) if away_span else teams[1].get_text(strip=True)
+
+            home_img = teams[0].find("img")
+            away_img = teams[1].find("img")
+            home_logo = (home_img.get("data-src") or home_img.get("src") or "") if home_img else ""
+            away_logo = (away_img.get("data-src") or away_img.get("src") or "") if away_img else ""
+            if home_logo.startswith("/"): home_logo = "http://btolat.com" + home_logo
+            if away_logo.startswith("/"): away_logo = "http://btolat.com" + away_logo
+            home_logo = home_logo.replace("https://", "http://")
+            away_logo = away_logo.replace("https://", "http://")
+
+            full_text = card_box.get_text(" | ", strip=True)
+            if "انتهت" in full_text:
                 continue
 
-            for li in ul.find_all("li", recursive=False):
-                teams = li.find_all("a", class_="team")
-                if len(teams) < 2:
-                    continue
+            is_live = ("مباشر" in full_text or "'" in full_text or "الشوط" in full_text)
+            state = "in" if is_live else "pre"
 
-                home_span = teams[0].find("span")
-                away_span = teams[1].find("span")
-                home_name = home_span.get_text(strip=True) if home_span else teams[0].get_text(strip=True)
-                away_name = away_span.get_text(strip=True) if away_span else teams[1].get_text(strip=True)
-
-                home_img = teams[0].find("img")
-                away_img = teams[1].find("img")
-                home_logo = (home_img.get("data-src") or home_img.get("src") or "") if home_img else ""
-                away_logo = (away_img.get("data-src") or away_img.get("src") or "") if away_img else ""
-                if home_logo.startswith("/"): home_logo = "https://btolat.com" + home_logo
-                if away_logo.startswith("/"): away_logo = "https://btolat.com" + away_logo
-                home_logo = home_logo.replace("https://", "http://")
-                away_logo = away_logo.replace("https://", "http://")
-
-                full_li_text = li.get_text(" | ", strip=True)
-                if "انتهت" in full_li_text:
-                    continue  # استبعاد المباريات المنتهية
-
-                # تحديد الحالة (مباشر أو قادمة)
-                is_live = ("مباشر" in full_li_text or "'" in full_li_text or "الشوط" in full_li_text)
-                state = "in" if is_live else "pre"
-
-                # استخراج النتيجة أو الوقت
-                score_text = ""
+            if is_live:
+                nums = re.findall(r'\b\d+\b', full_text)
+                min_match = re.search(r"(\d+['\+]\d*)", full_text)
+                clock_text = min_match.group(1) if min_match else "مباشر"
+                score_text = f"{nums[-2]} - {nums[-1]}" if len(nums) >= 2 else "0 - 0"
+            else:
                 clock_text = ""
-                if is_live:
-                    # البحث عن أرقام النتيجة والدقيقة
-                    nums = re.findall(r'\b\d+\b', full_li_text)
-                    min_match = re.search(r"(\d+['\+]\d*)", full_li_text)
-                    clock_text = min_match.group(1) if min_match else "مباشر"
-                    if len(nums) >= 2:
-                        score_text = f"{nums[-2]} - {nums[-1]}"
-                    else:
-                        score_text = "0 - 0"
-                else:
-                    score_text = convert_gmt2_to_gmt1(full_li_text)
+                score_text = convert_gmt2_to_gmt1(full_text)
 
-                # استخراج القناة والمعلق من match-footer -> sc-interp
-                channel_ar = ""
-                commentator_ar = "غير محدد بعد"
-                footer = li.find("div", class_="match-footer")
-                if footer:
-                    interps = [s.get_text(strip=True) for s in footer.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
-                    if len(interps) >= 1:
-                        channel_ar = interps[0]
-                    if len(interps) >= 2:
-                        commentator_ar = interps[1]
+            channel_ar = ""
+            commentator_ar = "غير محدد بعد"
+            interps = [s.get_text(strip=True) for s in footer.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
+            if len(interps) >= 1:
+                channel_ar = interps[0]
+            if len(interps) >= 2:
+                commentator_ar = interps[1]
 
-                guide_list = [f"🎙️ المعلق العربي: {commentator_ar}"] + get_satellites_for_league(code, channel_ar)
+            guide_list = [f"🎙️ المعلق العربي: {commentator_ar}"] + get_satellites_for_league(code, channel_ar)
 
-                results.append({
-                    "code": code,
-                    "league": league_title,
-                    "state": state,
-                    "date": date_label,
-                    "score_or_time": score_text,
-                    "clock": clock_text,
-                    "home_name": home_name,
-                    "home_logo": home_logo,
-                    "away_name": away_name,
-                    "away_logo": away_logo,
-                    "channels": guide_list
-                })
+            results.append({
+                "code": code,
+                "league": league_title,
+                "state": state,
+                "date": date_label,
+                "score_or_time": score_text,
+                "clock": clock_text,
+                "home_name": home_name,
+                "home_logo": home_logo,
+                "away_name": away_name,
+                "away_logo": away_logo,
+                "channels": guide_list
+            })
     except Exception as e:
-        print("Error scraping btolat:", e)
+        print("Btolat error:", e)
     return results
 
-scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-all_matches = []
-all_matches.extend(scrape_btolat_day(scraper, today_str, now_gmt1.strftime("%d/%m")))
-all_matches.extend(scrape_btolat_day(scraper, tomorrow_str, (now_gmt1 + timedelta(days=1)).strftime("%d/%m")))
+def fetch_espn_fallback():
+    """مصدر احتياطي سريع إذا حظر موقع بطولات خادم GitHub"""
+    espn_leagues = [
+        ("alg.1", "alg", "الرابطة الجزائرية"),
+        ("eng.1", "eng", "الدوري الإنجليزي"),
+        ("esp.1", "esp", "الدوري الإسباني"),
+        ("ita.1", "ita", "الدوري الإيطالي"),
+        ("fra.1", "fra", "الدوري الفرنسي"),
+        ("ger.1", "ger", "الدوري الألماني"),
+        ("ned.1", "ned", "الدوري الهولندي"),
+        ("uefa.champions", "ucl", "دوري أبطال أوروبا"),
+        ("uefa.europa", "uel", "الدوري الأوروبي"),
+        ("caf.champions", "caf", "دوري أبطال أفريقيا"),
+        ("ksa.1", "ksa", "الدوري السعودي"),
+        ("qat.1", "qat", "الدوري القطري"),
+        ("mar.1", "mar", "الدوري المغربي"),
+        ("egy.1", "egy", "الدوري المصري")
+    ]
+    results = []
+    seen = set()
+    dates_param = f"{today_str.replace('-', '')}-{tomorrow_str.replace('-', '')}"
+    host = "https://" + "site.api." + "espn.com"
+    for espn_code, tab_code, title in espn_leagues:
+        try:
+            url = f"{host}/apis/site/v2/sports/soccer/{espn_code}/scoreboard?dates={dates_param}"
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                for ev in data.get("events", []):
+                    if ev["id"] in seen: continue
+                    st = ev["status"]["type"]["state"]
+                    if st == "post": continue
+                    seen.add(ev["id"])
+                    dt = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(gmt1)
+                    comp = ev["competitions"][0]
+                    c0, c1 = comp["competitors"][0], comp["competitors"][1]
+                    home = c0 if c0["homeAway"] == "home" else c1
+                    away = c0 if c0["homeAway"] == "away" else c1
+                    score_txt = f"{home.get('score','0')} - {away.get('score','0')}" if st == "in" else dt.strftime("%H:%M")
+                    guide = ["🎙️ المعلق العربي: يُحدد قبل المباراة"] + get_satellites_for_league(tab_code, "")
+                    results.append({
+                        "code": tab_code,
+                        "league": title,
+                        "state": st,
+                        "date": dt.strftime("%d/%m"),
+                        "score_or_time": score_txt,
+                        "clock": ev["status"].get("displayClock", ""),
+                        "home_name": home["team"]["shortDisplayName"],
+                        "home_logo": home["team"].get("logo", "").replace("https://", "http://"),
+                        "away_name": away["team"]["shortDisplayName"],
+                        "away_logo": away["team"].get("logo", "").replace("https://", "http://"),
+                        "channels": guide
+                    })
+        except Exception:
+            pass
+    return results
 
-# ترتيب: المباشر أولاً ثم القادمة
+all_matches = []
+all_matches.extend(scrape_btolat(today_str, now_gmt1.strftime("%d/%m")))
+all_matches.extend(scrape_btolat(tomorrow_str, (now_gmt1 + timedelta(days=1)).strftime("%d/%m")))
+
+# إذا حظر موقع بطولات السيرفر السحابي، نفعّل المصدر الاحتياطي تلقائياً
+if len(all_matches) == 0:
+    print("Switching to ESPN fallback...")
+    all_matches = fetch_espn_fallback()
+
 all_matches.sort(key=lambda x: 1 if x["state"] == "in" else 2)
 
-# بناء أزرار جميع الدوريات دائماً (بدون إخفاء أي دوري)
+# اختيار أول تبويب يحتوي على مباريات ليُفتح تلقائياً، مع إبقاء جميع الأزرار ظاهرة
+available_codes = {m["code"] for m in all_matches}
 first_tab = MAIN_TABS[0][0]
+for code, _ in MAIN_TABS:
+    if code in available_codes:
+        first_tab = code
+        break
+
 league_buttons_html = '<button class="tab-btn live-tab" tabindex="0" onclick="filterLeague(\'live\', this)">● مباشر</button>\n'
 for code, name in MAIN_TABS:
     active_cls = " active" if code == first_tab else ""
@@ -343,7 +404,7 @@ html_template = f'''<!DOCTYPE html>
 <body>
 
 <div class="top-header">
-    <h1>⚽ دليل المباريات والمعلقين والأقمار</h1>
+    <h1>⚽ دليل المباريات المباشرة والقادمة</h1>
     <div class="update-time">تحديث: {now_gmt1.strftime('%H:%M')} (GMT+1)</div>
 </div>
 
@@ -413,7 +474,6 @@ function closeChannelsModal() {{
     if (lastFocusedCard) lastFocusedCard.focus();
 }}
 
-// فحص مبدئي لعرض رسالة في حال عدم وجود مباريات في القسم الافتراضي
 window.onload = function() {{
     var activeBtn = document.querySelector('.tab-btn.active');
     if (activeBtn) activeBtn.click();
