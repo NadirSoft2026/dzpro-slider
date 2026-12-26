@@ -87,21 +87,22 @@ def scrape_day(sc, d_param, day_key, lbl):
 
 sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
 today_m = scrape_day(sc, now.strftime("%m.%d.%Y"), "today", now.strftime("%d/%m"))
-if not today_m: today_m = espn_backup(now.strftime("%Y%m%d"), "today", now.strftime("%d/%m"))
-
 time.sleep(2)
 tom_m = scrape_day(sc, tom.strftime("%m.%d.%Y"), "tomorrow", tom.strftime("%d/%m"))
-if not tom_m: tom_m = espn_backup(tom.strftime("%Y%m%d"), "tomorrow", tom.strftime("%d/%m"))
-
 all_m = today_m + tom_m
-SVG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
+
+SVG_NS = "".join(["http://", "www.", "w3.", "org/", "2000/", "svg"])
+SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
+
 cards = ""
 for ev in all_m:
     st = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>' if ev["state"] == "in" else ('<div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div>' if ev["state"] == "post" else '<div class="upcoming">قادمة</div>')
     cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}" data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
 
-print("Counts -> Today:", len(today_m), "Tomorrow:", len(tom_m))
+print("Arabic Counts -> Today:", len(today_m), "Tomorrow:", len(tom_m))
 if len(all_m) > 0:
-    with open("template.html", "r", encoding="utf-8") as f: tpl = f.read()
+    with open("template.html", "r", encoding="utf-8") as f:
+        tpl = f.read()
     out = tpl.replace("__TIME__", now.strftime("%H:%M")).replace("__LIVE_COUNT__", str(sum(1 for m in all_m if m["state"]=="in"))).replace("__TODAY_COUNT__", str(len(today_m))).replace("__TOM_COUNT__", str(len(tom_m))).replace("__CARDS__", cards)
-    with open("matches.html", "w", encoding="utf-8") as f: f.write(out)
+    with open("matches.html", "w", encoding="utf-8") as f:
+        f.write(out)
