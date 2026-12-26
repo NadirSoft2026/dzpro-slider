@@ -48,45 +48,24 @@ def to_gmt1(txt):
     return f"{(h - 1) % 24:02d}:{mins:02d}"
 
 
-def translate_espn_slug(ev):
-    raw = str(ev.get("links", [{}])[0].get("href", "")) + " " + str(ev.get("season", {}).get("slug", ""))
-    r = raw.lower()
-    if "premier-league" in r or "eng.1" in r: return "الدوري الإنجليزي", "eng"
-    if "championship" in r or "eng.2" in r: return "دوري الدرجة الأولى الإنجليزي", "eng"
-    if "laliga" in r or "esp.1" in r: return "الدوري الإسباني", "esp"
-    if "serie-a" in r or "ita.1" in r: return "الدوري الإيطالي", "ita"
-    if "serie-b" in r or "ita.2" in r: return "الدوري الإيطالي B", "ita"
-    if "bundesliga" in r or "ger.1" in r: return "الدوري الألماني", "ger"
-    if "ligue-1" in r or "fra.1" in r: return "الدوري الفرنسي", "fra"
-    if "primeira-liga" in r or "por.1" in r: return "الدوري البرتغالي", "por"
-    if "scottish" in r or "sco.1" in r: return "الدوري الأسكتلندي", "sco"
-    if "belgian" in r or "bel.1" in r: return "الدوري البلجيكي", "bel"
-    if "afc-champions" in r or "afc" in r: return "دوري أبطال آسيا", "afc"
-    if "champions-league" in r or "uefa.champions" in r: return "دوري أبطال أوروبا", "ucl"
-    if "saudi" in r or "ksa.1" in r: return "الدوري السعودي", "ksa"
-    if "algeria" in r or "alg.1" in r: return "الرابطة الجزائرية", "alg"
-    if "friendly" in r: return "مباراة ودية دولية", "other"
-    return "بطولة دولية", "other"
-
-def parse_btolat_today(scraper, date_param, date_label):
+def parse_btolat_day(scraper, date_param, day_key, date_label):
     items = []
     try:
         domain = "".join(["https://", "www.", "btolat", ".com"])
         url = f"{domain}/match-score?d={date_param}"
         resp = scraper.get(url, timeout=15)
         if resp.status_code != 200:
-            print("Btolat status:", resp.status_code)
             return items
         soup = BeautifulSoup(resp.text, "html.parser")
-        for footer in soup.find_all("div", class_="match-footer"):
-            box = footer.parent
-            if not box: continue
-            teams = box.find_all("a", class_="team")
+        
+        for li in soup.find_all("li", class_="item"):
+            teams = li.find_all("a", class_="team")
             if len(teams) < 2: continue
-            txt = box.get_text(" | ", strip=True)
-            h2 = box.find_previous("h2")
+            
+            h2 = li.find_previous("h2")
             league = h2.get_text(strip=True) if h2 else "مباراة"
             code = map_code(league)
+            
             hn = (teams[0].find("span") or teams[0]).get_text(strip=True)
             an = (teams[1].find("span") or teams[1]).get_text(strip=True)
             hi = (teams[0].find("img").get("data-src") or teams[0].find("img").get("src") or "") if teams[0].find("img") else ""
@@ -94,73 +73,53 @@ def parse_btolat_today(scraper, date_param, date_label):
             if hi.startswith("/"): hi = "http://btolat.com" + hi
             if ai.startswith("/"): ai = "http://btolat.com" + ai
 
-            is_finished = ("انتهت" in txt)
-            is_live = (not is_finished) and ("مباشر" in txt or "'" in txt or "الشوط" in txt)
-            if is_finished:
+            classes = li.get("class", [])
+            t1_el = li.find("div", class_="team1Score")
+            t2_el = li.find("div", class_="team2Score")
+            s1 = t1_el.get_text(strip=True) if t1_el else ""
+            s2 = t2_el.get_text(strip=True) if t2_el else ""
+            badge_el = li.find("span", class_="status-badge")
+            badge_txt = badge_el.get_text(strip=True) if badge_el else ""
+
+            if "Finished" in classes or "انتهت" in badge_txt:
                 state = "post"
-                nums = re.findall(r'\b\d+\b', txt)
-                clock, sc = "انتهت", f"{nums[-2]} - {nums[-1]}" if len(nums) >= 2 else "انتهت"
-            elif is_live:
+                clock = "انتهت"
+                sc = f"{s1} - {s2}" if (s1 != "" and s2 != "") else "انتهت"
+            elif "Playing" in classes or "مباشر" in badge_txt or "'" in badge_txt:
                 state = "in"
-                nums = re.findall(r'\b\d+\b', txt)
-                clk = re.search(r"(\d+['\+]\d*)", txt)
-                clock = clk.group(1) if clk else "مباشر"
-                sc = f"{nums[-2]} - {nums[-1]}" if len(nums) >= 2 else "0 - 0"
+                clock = badge_txt if badge_txt else "مباشر"
+                sc = f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
             else:
                 state = "pre"
-                clock, sc = "", to_gmt1(txt)
+                clock = ""
+                sc = to_gmt1(li.get_text(" ", strip=True))
 
-            footer_parts = [p.strip() for p in footer.get_text(" | ", strip=True).split("|") if p.strip()]
-            ch = footer_parts[0] if len(footer_parts) >= 1 else ""
-            comm = footer_parts[1] if len(footer_parts) >= 2 else "غير محدد بعد"
+            ch, comm = "", "غير محدد بعد"
+            footer = li.find("div", class_="match-footer")
+            if footer:
+                interps = [s.get_text(strip=True) for s in footer.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
+                if len(interps) >= 1: ch = interps[0]
+                if len(interps) >= 2: comm = interps[1]
+                else:
+                    f_parts = [p.strip() for p in footer.get_text("|", strip=True).split("|") if p.strip()]
+                    if len(f_parts) >= 1: ch = f_parts[0]
+                    if len(f_parts) >= 2: comm = f_parts[1]
 
             items.append({
-                "day": "today", "league": league, "state": state,
+                "day": day_key, "league": league, "state": state,
                 "date": date_label, "score": sc, "clock": clock,
                 "h_name": hn, "h_logo": hi.replace("https://", "http://"),
                 "a_name": an, "a_logo": ai.replace("https://", "http://"),
                 "channels": [f"🎙️ المعلق العربي: {comm}"] + get_sats(code, ch)
             })
     except Exception as e:
-        print("Btolat error:", e)
-    return items
-
-def fetch_espn_tomorrow_all(tom_yyyymmdd, date_label):
-    import urllib.request
-    items = []
-    seen = set()
-    try:
-        host = "https://site.api." + "espn" + ".com"
-        url = f"{host}/apis/site/v2/sports/soccer/all/scoreboard?dates={tom_yyyymmdd}&limit=100"
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            for ev in data.get("events", []):
-                ev_id = ev.get("id")
-                if ev_id in seen: continue
-                seen.add(ev_id)
-                dt = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(gmt1)
-                league_ar, code = translate_espn_slug(ev)
-                comp = ev["competitions"][0]
-                c0, c1 = comp["competitors"][0], comp["competitors"][1]
-                home = c0 if c0["homeAway"] == "home" else c1
-                away = c0 if c0["homeAway"] == "away" else c1
-                items.append({
-                    "day": "tomorrow", "league": league_ar, "state": "pre",
-                    "date": date_label, "score": dt.strftime("%H:%M"), "clock": "",
-                    "h_name": home["team"]["shortDisplayName"],
-                    "h_logo": home["team"].get("logo", "").replace("https://", "http://"),
-                    "a_name": away["team"]["shortDisplayName"],
-                    "a_logo": away["team"].get("logo", "").replace("https://", "http://"),
-                    "channels": ["🎙️ المعلق العربي: يُحدد يوم المباراة"] + get_sats(code, "")
-                })
-    except Exception as e:
-        print("ESPN tomorrow error:", e)
+        print("Btolat error:", date_param, e)
     return items
 
 scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-today_items = parse_btolat_today(scraper, today_param, today_label)
-tom_items = fetch_espn_tomorrow_all(tom_dt.strftime("%Y%m%d"), tom_label)
+today_items = parse_btolat_day(scraper, today_param, "today", today_label)
+time.sleep(2)
+tom_items = parse_btolat_day(scraper, tom_param, "tomorrow", tom_label)
 
 all_matches = today_items + tom_items
 
