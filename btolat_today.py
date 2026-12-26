@@ -99,7 +99,7 @@ espn_list = [
 seen = set()
 for e_code, t_code, title in espn_list:
     try:
-        url = f"https://espn.com{e_code}/scoreboard?dates={tom_str}"
+       url = f"https://espn.com{e_code}/scoreboard?dates={tom_str}"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=8) as resp:
             data = json.loads(resp.read().decode("utf-8"))
