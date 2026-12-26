@@ -89,21 +89,25 @@ LEAGUES = [
     ])
 ]
 
-# قاموس لربط أسماء الأندية الإنجليزية بالعربية لمطابقة المعلقين بدقة
+# قاموس شامل لربط أسماء الأندية في ESPN بأسمائها في موقع بطولات
 TEAM_AR_KEYWORDS = {
     "liverpool": "ليفربول", "arsenal": "أرسنال", "man city": "مانشستر سيتي",
     "man united": "مانشستر يونايتد", "chelsea": "تشيلسي", "tottenham": "توتنهام",
     "newcastle": "نيوكاسل", "aston villa": "أستون فيلا", "west ham": "وست هام",
     "brighton": "برايتون", "everton": "إيفرتون", "fulham": "فولهام",
+    "leeds": "ليدز", "sunderland": "سندرلاند", "bournemouth": "بورنموث",
+    "brentford": "برينتفورد", "ipswich": "إبسويتش", "hull": "هال سيتي",
+    "wolves": "ولفرهامبتون", "wolverhampton": "ولفرهامبتون", "southampton": "ساوثهامبتون",
+    "burnley": "بيرنلي", "sheffield": "شيفيلد", "norwich": "نورويتش",
     "real madrid": "ريال مدريد", "barcelona": "برشلونة", "atletico": "أتلتيكو مدريد",
     "sevilla": "إشبيلية", "valencia": "فالنسيا", "villarreal": "فياريال",
     "real sociedad": "ريال سوسيداد", "athletic club": "أتلتيك بلباو", "betis": "ريال بيتيس",
-    "inter": "إنتر ميلان", "milan": "ميلان", "juventus": "يوفنتوس", "napoli": "نابولي",
+    "inter": "إنتر", "milan": "ميلان", "juventus": "يوفنتوس", "napoli": "نابولي",
     "roma": "روما", "lazio": "لاتسيو", "atalanta": "أتالانتا", "fiorentina": "فيورنتينا",
-    "psg": "باريس سان جيرمان", "paris": "باريس", "marseille": "مارسيليا", "lyon": "ليون",
+    "psg": "باريس", "paris": "باريس", "marseille": "مارسيليا", "lyon": "ليون",
     "monaco": "موناكو", "lille": "ليل", "nice": "نيس",
-    "bayern": "بايرن ميونخ", "dortmund": "بوروسيا دورتموند", "leverkusen": "باير ليفركوزن",
-    "leipzig": "لايبزيج", "stuttgart": "شتوتغارت", "frankfurt": "آينتراخت فرانكفورت",
+    "bayern": "بايرن", "dortmund": "دورتموند", "leverkusen": "ليفركوزن",
+    "leipzig": "لايبزيج", "stuttgart": "شتوتغارت", "frankfurt": "فرانكفورت",
     "al hilal": "الهلال", "al nassr": "النصر", "al ittihad": "الاتحاد", "al ahli": "الأهلي",
     "al shabab": "الشباب", "al ettifaq": "الاتفاق", "al taawoun": "التعاون",
     "ajax": "أياكس", "psv": "آيندهوفن", "feyenoord": "فينورد",
@@ -114,37 +118,40 @@ TEAM_AR_KEYWORDS = {
     "al sadd": "السد", "al duhail": "الدحيل", "al rayyan": "الريان", "al gharafa": "الغرافة"
 }
 
-def fetch_arabic_commentators():
-    """جلب قائمة المعلقين من صفحات المباريات العربية ومطابقتها"""
+def fetch_btolat_commentators():
+    """جلب أسماء المعلقين من موقع بطولات btolat.com"""
     comm_map = {}
-    sources = [
-        "https://btolat.com",
-        "https://yalla-shoot.com"
-    ]
-    for src in sources:
-        try:
-            req = urllib.request.Request(src, headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-            })
-            with urllib.request.urlopen(req, timeout=8) as resp:
-                page = resp.read().decode("utf-8", errors="ignore")
-                # استخراج كتل النصوص التي تحتوي على أسماء المعلقين
-                clean_text = re.sub(r'<[^>]+>', ' | ', page)
-                clean_text = re.sub(r'\s+', ' ', clean_text)
-                
-                # البحث عن كل فريق عربي معروف وما يليه من اسم معلق
-                for eng_key, ar_name in TEAM_AR_KEYWORDS.items():
-                    if ar_name in clean_text and eng_key not in comm_map:
-                        idx = clean_text.find(ar_name)
-                        snippet = clean_text[max(0, idx - 80):min(len(clean_text), idx + 250)]
-                        # البحث عن نمط اسم المعلق في المقطع المحيط بالمباراة
-                        m = re.search(r'(?:المعلق|معلق المباراة|بصوت)\s*[:\-|]*\s*([\u0600-\u06FF\s]{4,30})', snippet)
-                        if m:
-                            comm_name = m.group(1).split('|')[0].strip()
-                            if len(comm_name) >= 4 and "غير" not in comm_name and "لم" not in comm_name:
-                                comm_map[eng_key] = comm_name
-        except Exception:
-            pass
+    url = "https://" + "btolat.com" + "/match-score"
+    try:
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml"
+        })
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            page = resp.read().decode("utf-8", errors="ignore")
+            # تنظيف الوسوم وترك النصوص مفصولة بـ |
+            clean_text = re.sub(r'<[^>]+>', ' | ', page)
+            clean_text = re.sub(r'(\s*\|\s*)+', ' | ', clean_text)
+
+            # البحث عن كل فريق عربي في الصفحة واستخراج القناة والمعلق الذي يليه
+            for eng_key, ar_name in TEAM_AR_KEYWORDS.items():
+                if ar_name in clean_text and eng_key not in comm_map:
+                    idx = clean_text.find(ar_name)
+                    # أخذ النص بعد اسم الفريق مباشرة (حيث تظهر القناة ثم اسم المعلق)
+                    after_team = clean_text[idx:min(len(clean_text), idx + 180)]
+                    parts = [p.strip() for p in after_team.split('|') if p.strip()]
+                    
+                    # البحث في الأجزاء التالية عن اسم المعلق (يكون بعد اسم القناة مثل BEIN SPORTS 1)
+                    for i, part in enumerate(parts):
+                        if any(ch_kw in part.upper() for ch_kw in ["BEIN", "SSC", "ALKASS", "الرياضية", "الوطنية", "العراقية", "الشارقة"]):
+                            if i + 1 < len(parts):
+                                candidate = parts[i + 1]
+                                # التأكد أن النص عربي ويمثل اسم شخص (من كلمتين أو ثلاث)
+                                if re.match(r'^[\u0600-\u06FF\s]{4,30}$', candidate) and "لم تبدأ" not in candidate and "انتهت" not in candidate:
+                                    comm_map[eng_key] = candidate
+                                    break
+    except Exception:
+        pass
     return comm_map
 
 gmt1 = timezone(timedelta(hours=1))
@@ -153,8 +160,7 @@ seen_ids = set()
 matches = []
 active_leagues = {}
 
-# جلب المعلقين العرب مرة واحدة في بداية التحديث
-commentators_dict = fetch_arabic_commentators()
+commentators_dict = fetch_btolat_commentators()
 
 def find_commentator(home_name, away_name):
     h_low = home_name.lower()
@@ -166,14 +172,11 @@ def find_commentator(home_name, away_name):
 
 def build_channels_guide(official_list, default_list, commentator):
     final_list = []
-    # 1. وضع اسم المعلق العربي في مقدمة القائمة المنبثقة
     final_list.append(f"🎙️ المعلق العربي: {commentator}")
 
-    # 2. إضافة الباقات والأقمار المخصصة للوطن العربي وأوروبا
     for d in default_list:
         final_list.append(f"🛰️ {d}")
 
-    # 3. إضافة القنوات الرسمية الإضافية من المصدر إن وجدت
     for ch in official_list:
         ch_clean = ch.strip()
         if not ch_clean:
