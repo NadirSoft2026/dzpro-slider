@@ -1,152 +1,72 @@
-import json, html, re, time
+import urllib.request, json, html, re, time
 from datetime import datetime, timedelta, timezone
 import cloudscraper
 from bs4 import BeautifulSoup
 
 gmt1 = timezone(timedelta(hours=1))
-now_gmt1 = datetime.now(gmt1)
-today_param = now_gmt1.strftime("%m.%d.%Y")
-today_label = now_gmt1.strftime("%d/%m")
+now = datetime.now(gmt1)
+tom = now + timedelta(days=1)
 
-tom_dt = now_gmt1 + timedelta(days=1)
-tom_param = tom_dt.strftime("%m.%d.%Y")
-tom_label = tom_dt.strftime("%d/%m")
-
-def map_code(t):
-    if "الجزائر" in t: return "alg"
-    if "الإنجليزي" in t and "الدرجة" not in t: return "eng"
-    if "الإسباني" in t or "الاسباني" in t: return "esp"
-    if "الإيطالي" in t or "الايطالي" in t: return "ita"
-    if "الفرنسي" in t: return "fra"
-    if "الألماني" in t or "الالماني" in t: return "ger"
-    if "أبطال أوروبا" in t or "ابطال اوروبا" in t: return "ucl"
-    if "السعودي" in t: return "ksa"
-    return "other"
-
-def get_sats(code, ch):
-    sats = [f"🇸🇦 {ch} (Nilesat 7°W / Es'hailSat 26°E / IPTV)"] if ch else []
-    m = {
-        "alg": ["ENTV الأرضية / السادسة (Nilesat 7°W / IPTV)"],
-        "eng": ["Sport 1 / Sport 2 (Amos 4°W / IPTV)", "Canal+ PL / Viaplay (Hotbird 13°E)", "DAZN 1 PT (Hispasat 30°W)", "Spiler TV (Thor 0.8°W)"],
-        "esp": ["ONE Sport (Amos 4°W / IPTV)", "Eleven Sports 1 (Hotbird 13°E)", "Movistar / DAZN (Astra 19.2°E / Hispasat 30°W)"],
-        "ita": ["ONE 2 Sport (Amos 4°W / IPTV)", "Sky Calcio / Eleven (Hotbird 13°E)", "Sport TV (Hispasat 30°W)"],
-        "fra": ["5 Sport (Amos 4°W / IPTV)", "Canal+ / DAZN FR (Astra 19.2°E)"],
-        "ger": ["Sport 1 / Sport 2 (Amos 4°W / IPTV)", "Sky Bundesliga (Astra 19.2°E / Thor 0.8°W)"],
-        "ucl": ["5 Sport (Amos 4°W / IPTV)", "Canal+ / Polsat (Hotbird 13°E / Astra 19.2°E)", "Sport TV 1 (Hispasat 30°W)"],
-        "ksa": ["SSC 1 HD (Badr 26°E عرب سات / IPTV)", "Sport 1 (Amos 4°W)"]
-    }
-    for x in m.get(code, ["قنوات IPTV الرياضية المتنوعة"]):
-        sats.append(f"🛰️ {x}")
-    return sats
-
-def to_gmt1(txt):
-    m = re.search(r'(\d{1,2}):(\d{2})\s*([مص]?)', txt)
-    if not m: return txt
-    h, mins, p = int(m.group(1)), int(m.group(2)), m.group(3)
+def to_gmt1(t):
+    m = re.search(r'(\d{1,2}):(\d{2})\s*([مص]?)', t)
+    if not m: return t
+    h, mn, p = int(m.group(1)), int(m.group(2)), m.group(3)
     if p == "م" and h < 12: h += 12
     elif p == "ص" and h == 12: h = 0
-    return f"{(h - 1) % 24:02d}:{mins:02d}"
+    return f"{(h - 1) % 24:02d}:{mn:02d}"
 
-
-def parse_btolat_day(scraper, date_param, day_key, date_label):
+def scrape_day(sc, d_param, day_key, lbl):
     items = []
     try:
-        domain = "".join(["https://", "www.", "btolat", ".com"])
-        url = f"{domain}/match-score?d={date_param}"
-        resp = scraper.get(url, timeout=15)
-        if resp.status_code != 200:
-            return items
-        soup = BeautifulSoup(resp.text, "html.parser")
-        
+        r = sc.get("https://btolat.com" + d_param, timeout=15)
+        if r.status_code != 200: return items
+        soup = BeautifulSoup(r.text, "html.parser")
         for li in soup.find_all("li", class_="item"):
-            teams = li.find_all("a", class_="team")
-            if len(teams) < 2: continue
-            
+            tms = li.find_all("a", class_="team")
+            if len(tms) < 2: continue
             h2 = li.find_previous("h2")
-            league = h2.get_text(strip=True) if h2 else "مباراة"
-            code = map_code(league)
-            
-            hn = (teams[0].find("span") or teams[0]).get_text(strip=True)
-            an = (teams[1].find("span") or teams[1]).get_text(strip=True)
-            hi = (teams[0].find("img").get("data-src") or teams[0].find("img").get("src") or "") if teams[0].find("img") else ""
-            ai = (teams[1].find("img").get("data-src") or teams[1].find("img").get("src") or "") if teams[1].find("img") else ""
+            lg = h2.get_text(strip=True) if h2 else "مباراة"
+            hn = (tms[0].find("span") or tms[0]).get_text(strip=True)
+            an = (tms[1].find("span") or tms[1]).get_text(strip=True)
+            hi = (tms[0].find("img").get("data-src") or tms[0].find("img").get("src") or "") if tms[0].find("img") else ""
+            ai = (tms[1].find("img").get("data-src") or tms[1].find("img").get("src") or "") if tms[1].find("img") else ""
             if hi.startswith("/"): hi = "http://btolat.com" + hi
             if ai.startswith("/"): ai = "http://btolat.com" + ai
-
-            classes = li.get("class", [])
-            t1_el = li.find("div", class_="team1Score")
-            t2_el = li.find("div", class_="team2Score")
-            s1 = t1_el.get_text(strip=True) if t1_el else ""
-            s2 = t2_el.get_text(strip=True) if t2_el else ""
-            badge_el = li.find("span", class_="status-badge")
-            badge_txt = badge_el.get_text(strip=True) if badge_el else ""
-
-            if "Finished" in classes or "انتهت" in badge_txt:
-                state = "post"
-                clock = "انتهت"
-                sc = f"{s1} - {s2}" if (s1 != "" and s2 != "") else "انتهت"
-            elif "Playing" in classes or "مباشر" in badge_txt or "'" in badge_txt:
-                state = "in"
-                clock = badge_txt if badge_txt else "مباشر"
-                sc = f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
+            cls = li.get("class", [])
+            s1 = li.find("div", class_="team1Score").get_text(strip=True) if li.find("div", class_="team1Score") else ""
+            s2 = li.find("div", class_="team2Score").get_text(strip=True) if li.find("div", class_="team2Score") else ""
+            bdg = li.find("span", class_="status-badge").get_text(strip=True) if li.find("span", class_="status-badge") else ""
+            if "Finished" in cls or "انتهت" in bdg:
+                st, clk, score = "post", "انتهت", f"{s1} - {s2}" if s1 and s2 else "انتهت"
+            elif "Playing" in cls or "مباشر" in bdg or "'" in bdg:
+                st, clk, score = "in", bdg or "مباشر", f"{s1} - {s2}" if s1 and s2 else "0 - 0"
             else:
-                state = "pre"
-                clock = ""
-                sc = to_gmt1(li.get_text(" ", strip=True))
-
-            ch, comm = "", "غير محدد بعد"
-            footer = li.find("div", class_="match-footer")
-            if footer:
-                interps = [s.get_text(strip=True) for s in footer.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
-                if len(interps) >= 1: ch = interps[0]
-                if len(interps) >= 2: comm = interps[1]
-                else:
-                    f_parts = [p.strip() for p in footer.get_text("|", strip=True).split("|") if p.strip()]
-                    if len(f_parts) >= 1: ch = f_parts[0]
-                    if len(f_parts) >= 2: comm = f_parts[1]
-
-            items.append({
-                "day": day_key, "league": league, "state": state,
-                "date": date_label, "score": sc, "clock": clock,
-                "h_name": hn, "h_logo": hi.replace("https://", "http://"),
-                "a_name": an, "a_logo": ai.replace("https://", "http://"),
-                "channels": [f"🎙️ المعلق العربي: {comm}"] + get_sats(code, ch)
-            })
+                st, clk, score = "pre", "", to_gmt1(li.get_text(" ", strip=True))
+            ch, comm = "", "غير محدد"
+            ft = li.find("div", class_="match-footer")
+            if ft:
+                pts = [p.strip() for p in ft.get_text("|", strip=True).split("|") if p.strip()]
+                if len(pts) >= 1: ch = pts[0]
+                if len(pts) >= 2: comm = pts[1]
+            chs = [f"🎙️ المعلق: {comm}"] + ([f"📺 {ch}"] if ch else []) + ["🛰️ Nilesat 7°W / Astra 19.2°E / Hotbird 13°E / IPTV"]
+            items.append({"day": day_key, "league": lg, "state": st, "date": lbl, "score": score, "clock": clk, "h_name": hn, "h_logo": hi.replace("https://", "http://"), "a_name": an, "a_logo": ai.replace("https://", "http://"), "channels": chs})
     except Exception as e:
-        print("Btolat error:", date_param, e)
+        print("Err:", e)
     return items
 
-scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-today_items = parse_btolat_day(scraper, today_param, "today", today_label)
+sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
+all_m = scrape_day(sc, now.strftime("%m.%d.%Y"), "today", now.strftime("%d/%m"))
 time.sleep(2)
-tom_items = parse_btolat_day(scraper, tom_param, "tomorrow", tom_label)
-
-all_matches = today_items + tom_items
-
-live_count = sum(1 for m in all_matches if m["state"] == "in")
-today_count = sum(1 for m in all_matches if m["day"] == "today")
-tom_count = sum(1 for m in all_matches if m["day"] == "tomorrow")
+all_m += scrape_day(sc, tom.strftime("%m.%d.%Y"), "tomorrow", tom.strftime("%d/%m"))
 
 SVG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
 cards = ""
-for ev in all_matches:
-    if ev["state"] == "in":
-        st = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>'
-    elif ev["state"] == "post":
-        st = '<div style="color:#94a3b8; font-size:16px; margin-top:4px;">انتهت</div>'
-    else:
-        st = '<div class="upcoming">قادمة</div>'
+for ev in all_m:
+    st = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>' if ev["state"] == "in" else ('<div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div>' if ev["state"] == "post" else '<div class="upcoming">قادمة</div>')
+    cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}" data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
 
-    cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}" data-title="{html.escape(ev['h_name'] + ' × ' + ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
-
-if len(all_matches) > 0:
-    with open("template.html", "r", encoding="utf-8") as f:
-        tpl = f.read()
-    out = (tpl.replace("__TIME__", now_gmt1.strftime("%H:%M"))
-              .replace("__LIVE_COUNT__", str(live_count))
-              .replace("__TODAY_COUNT__", str(today_count))
-              .replace("__TOM_COUNT__", str(tom_count))
-              .replace("__CARDS__", cards))
-    with open("matches.html", "w", encoding="utf-8") as f:
-        f.write(out)
-    print(f"Success -> Live: {live_count}, Today: {today_count}, Tomorrow: {tom_count}")
+if len(all_m) > 0:
+    with open("template.html", "r", encoding="utf-8") as f: tpl = f.read()
+    out = tpl.replace("__TIME__", now.strftime("%H:%M")).replace("__LIVE_COUNT__", str(sum(1 for m in all_m if m["state"]=="in"))).replace("__TODAY_COUNT__", str(sum(1 for m in all_m if m["day"]=="today"))).replace("__TOM_COUNT__", str(sum(1 for m in all_m if m["day"]=="tomorrow"))).replace("__CARDS__", cards)
+    with open("matches.html", "w", encoding="utf-8") as f: f.write(out)
+    print("Saved:", len(all_m))
