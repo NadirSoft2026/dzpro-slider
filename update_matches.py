@@ -3,7 +3,7 @@ import json
 import html
 from datetime import datetime, timedelta, timezone
 
-HOST = "https://site.api." + "espn" + ".com"
+HOST = "https://espn.com"
 PATH = "/apis/site/v2/sports/soccer/"
 
 LEAGUES = [
@@ -25,16 +25,12 @@ LEAGUES = [
 
 gmt1 = timezone(timedelta(hours=1))
 now_gmt1 = datetime.now(gmt1)
-today_fmt = now_gmt1.strftime("%Y%m%d")
-tomorrow_fmt = (now_gmt1 + timedelta(days=1)).strftime("%Y%m%d")
-dates_range = f"{today_fmt}-{tomorrow_fmt}"
-
 seen_ids = set()
 matches = []
 
 for code, league_name, default_channels in LEAGUES:
     try:
-        url = f"{HOST}{PATH}{code}/scoreboard?dates={dates_range}"
+        url = f"{HOST}{PATH}{code}/scoreboard"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read().decode("utf-8"))
@@ -75,13 +71,12 @@ for code, league_name, default_channels in LEAGUES:
                     "away_logo": away["team"].get("logo", "").replace("https://", "http://"),
                     "away_score": away.get("score", "0")
                 })
-    except Exception:
-        pass
-order = {"in": 1, "pre": 2}
-matches.sort(key=lambda x: (order.get(x["state"], 3), x["ts"]))
+    except Exception as e:
+        print("Error:", code, e)
 
-avail_codes = {m["code"] for m in matches}
-first_tab = next((c for c, _, _ in LEAGUES if c in avail_codes), LEAGUES[0][0])
+matches.sort(key=lambda x: (1 if x["state"] == "in" else 2, x["ts"]))
+avail = {m["code"] for m in matches}
+first_tab = next((c for c, _, _ in LEAGUES if c in avail), LEAGUES[0][0])
 
 btns_html = '<button class="tab-btn live-tab" tabindex="0" onclick="filterLeague(\'live\', this)">● مباشر</button>\n'
 for code, name, _ in LEAGUES:
@@ -93,8 +88,8 @@ SVG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><c
 cards_html = ""
 for ev in matches:
     is_live = (ev["state"] == "in")
-    score_txt = f'{ev["home_score"]} - {ev["away_score"]}' if is_live else ev["time"]
-    st_html = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>' if is_live else '<div class="upcoming">قادمة</div>'
+    sc = f'{ev["home_score"]} - {ev["away_score"]}' if is_live else ev["time"]
+    st = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>' if is_live else '<div class="upcoming">قادمة</div>'
     ch_json = html.escape(json.dumps(ev["channels"], ensure_ascii=False))
     title = html.escape(f"{ev['home_name']} × {ev['away_name']}")
     disp = "flex" if ev["code"] == first_tab else "none"
@@ -102,18 +97,18 @@ for ev in matches:
     al = html.escape(ev["away_logo"]) if ev["away_logo"] else SVG
 
     cards_html += f'''
-    <div class="match-card" style="display:{disp};" data-league="{ev['code']}" data-state="{ev['state']}" data-title="{title}" data-channels="{ch_json}" tabindex="0" onclick="openChannelsModal(this)">
+    <div class="match-card" style="display:{disp};" data-league="{ev['code']}" data-state="{ev['state']}" data-title="{title}" data-channels="{ch_json}" tabindex="0" onclick="openModal(this)">
         <div class="teams">
             <div class="team home"><span>{html.escape(ev['home_name'])}</span><img src="{hl}" onerror="this.onerror=null;this.src='{SVG}';"></div>
             <div class="center-col">
                 <div class="league-top">{html.escape(ev['league'])}</div>
-                <div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{score_txt}</div>{st_html}</div>
+                <div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{sc}</div>{st}</div>
             </div>
             <div class="team away"><img src="{al}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['away_name'])}</span></div>
         </div>
     </div>'''
 
-html_template = f'''<!DOCTYPE html>
+html_out = f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -163,15 +158,15 @@ html_template = f'''<!DOCTYPE html>
 </div>
 <div class="leagues-bar">{btns_html}</div>
 <div id="matches-container">
-    <p id="empty-msg" style="display:none; text-align:center; padding:40px; font-size:20px; color:#94a3b8;">لا توجد مباريات مجدولة في هذا القسم اليوم أو غداً.</p>
+    <p id="empty-msg" style="display:none; text-align:center; padding:40px; font-size:20px; color:#94a3b8;">لا توجد مباريات مجدولة في هذا القسم حالياً.</p>
     {cards_html}
 </div>
-<div class="modal-overlay" id="channels-modal" onclick="closeChannelsModal()">
+<div class="modal-overlay" id="channels-modal" onclick="closeModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
         <div class="modal-title" id="modal-match-title"></div>
         <div class="modal-sub">📡 القنوات الناقلة والأقمار الصناعية / IPTV:</div>
         <div class="channels-list" id="modal-channels-list"></div>
-        <button class="close-btn" id="modal-close-btn" tabindex="0" onclick="closeChannelsModal()">إغلاق والعودة للمباريات ✖</button>
+        <button class="close-btn" id="modal-close-btn" tabindex="0" onclick="closeModal()">إغلاق والعودة للمباريات ✖</button>
     </div>
 </div>
 <script>
@@ -188,7 +183,7 @@ function filterLeague(key, btn) {{
     }}
     document.getElementById('empty-msg').style.display = (count === 0) ? 'block' : 'none';
 }}
-function openChannelsModal(el) {{
+function openModal(el) {{
     lastCard = el;
     document.getElementById('modal-match-title').innerText = el.getAttribute('data-title');
     var list = JSON.parse(el.getAttribute('data-channels') || '[]'), box = document.getElementById('modal-channels-list');
@@ -202,7 +197,7 @@ function openChannelsModal(el) {{
     document.getElementById('channels-modal').style.display = 'flex';
     document.getElementById('modal-close-btn').focus();
 }}
-function closeChannelsModal() {{
+function closeModal() {{
     document.getElementById('channels-modal').style.display = 'none';
     if (lastCard) lastCard.focus();
 }}
@@ -211,9 +206,7 @@ window.onload = function() {{ var b = document.querySelector('.tab-btn.active');
 </body>
 </html>'''
 
+print("Total matches fetched:", len(matches))
 if len(matches) > 0:
     with open("matches.html", "w", encoding="utf-8") as f:
-        f.write(html_template)
-    print(f"Saved {len(matches)} matches successfully.")
-else:
-    print("No matches fetched, keeping previous file.")
+        f.write(html_out)
