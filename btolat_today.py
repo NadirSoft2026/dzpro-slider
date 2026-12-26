@@ -41,15 +41,18 @@ def to_gmt1(t):
     elif p == "ص" and h == 12: h = 0
     return f"{(h - 1) % 24:02d}:{mn:02d}"
 
-def scrape_day(sc, d_param, day_key, lbl):
+def scrape_url(sc, url, day_key, lbl):
     items = []
     try:
-        r = sc.get(f"{SEC}/match-score?d={d_param}", headers=HEADERS, timeout=15)
+        r = sc.get(url, headers=HEADERS, timeout=15)
+        print(day_key, "HTTP:", r.status_code)
         if r.status_code != 200: return items
         soup = BeautifulSoup(r.text, "html.parser")
-        for ft in soup.find_all("div", class_="match-footer"):
-            box = ft.parent
-            if not box: continue
+        boxes = soup.find_all("li", class_="item")
+        if not boxes:
+            boxes = [ft.parent for ft in soup.find_all("div", class_="match-footer") if ft.parent]
+
+        for box in boxes:
             tms = box.find_all("a", class_="team")
             if len(tms) < 2: continue
             h2 = box.find_previous("h2")
@@ -63,6 +66,7 @@ def scrape_day(sc, d_param, day_key, lbl):
             hi = hi.replace(P_HTTPS, P_HTTP)
             ai = ai.replace(P_HTTPS, P_HTTP)
 
+            cls = box.get("class", [])
             txt = box.get_text(" ", strip=True)
             s1_el = box.find("div", class_="team1Score")
             s2_el = box.find("div", class_="team2Score")
@@ -71,21 +75,23 @@ def scrape_day(sc, d_param, day_key, lbl):
             bdg_el = box.find("span", class_="status-badge")
             bdg = bdg_el.get_text(strip=True) if bdg_el else ""
 
-            if "انتهت" in bdg or "انتهت" in txt:
+            if "Finished" in cls or "انتهت" in bdg or "انتهت" in txt:
                 st, clk, score = "post", "انتهت", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "انتهت"
-            elif "مباشر" in bdg or "'" in bdg or "مباشر" in txt or "'" in txt:
+            elif "Playing" in cls or "مباشر" in bdg or "'" in bdg or "مباشر" in txt or "'" in txt:
                 st, clk, score = "in", bdg or "مباشر", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
             else:
                 st, clk, score = "pre", "", to_gmt1(txt)
 
             ch, comm = "", "غير محدد"
-            interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
-            if len(interps) >= 1: ch = interps[0]
-            if len(interps) >= 2: comm = interps[1]
-            else:
-                pts = [p.strip() for p in ft.get_text("|", strip=True).split("|") if p.strip()]
-                if len(pts) >= 1: ch = pts[0]
-                if len(pts) >= 2: comm = pts[1]
+            ft = box.find("div", class_="match-footer")
+            if ft:
+                interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
+                if len(interps) >= 1: ch = interps[0]
+                if len(interps) >= 2: comm = interps[1]
+                else:
+                    pts = [p.strip() for p in ft.get_text("|", strip=True).split("|") if p.strip()]
+                    if len(pts) >= 1: ch = pts[0]
+                    if len(pts) >= 2: comm = pts[1]
 
             chs = get_sats(lg, ch, comm)
             items.append({"day": day_key, "league": lg, "state": st, "date": lbl, "score": score, "clock": clk, "h_name": hn, "h_logo": hi, "a_name": an, "a_logo": ai, "channels": chs})
@@ -94,9 +100,9 @@ def scrape_day(sc, d_param, day_key, lbl):
     return items
 
 sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-today_m = scrape_day(sc, now.strftime("%m.%d.%Y"), "today", now.strftime("%d/%m"))
+today_m = scrape_url(sc, f"{SEC}/match-score", "today", now.strftime("%d/%m"))
 time.sleep(2)
-tom_m = scrape_day(sc, tom.strftime("%m.%d.%Y"), "tomorrow", tom.strftime("%d/%m"))
+tom_m = scrape_url(sc, f"{SEC}/match-score?d={tom.strftime('%m.%d.%Y')}", "tomorrow", tom.strftime("%d/%m"))
 all_m = today_m + tom_m
 
 SVG_NS = P_HTTP + "www." + "w3." + "org/2000/svg"
