@@ -82,13 +82,12 @@ def to_gmt1(txt):
     if p == "م" and h < 12: h += 12
     elif p == "ص" and h == 12: h = 0
     return f"{(h - 1) % 24:02d}:{mins:02d}"
-
 def scrape_btolat():
     results = []
     if not HAS_SCRAPER: return results
     try:
         scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-        url = "https://" + "btolat.com" + "/match-score"
+        url = "https://www." + "btolat" + ".com/match-score"
         resp = scraper.get(url, timeout=15)
         if resp.status_code != 200: return results
         soup = BeautifulSoup(resp.text, "html.parser")
@@ -149,7 +148,7 @@ def fetch_espn():
     ]
     results, seen = [], set()
     dates = f"{today_str.replace('-', '')}-{tomorrow_str.replace('-', '')}"
-    host = "https://" + "site.api." + "espn.com"
+    host = "https://site.api." + "espn" + ".com"
     for e_code, t_code, title in leagues:
         try:
             url = f"{host}/apis/site/v2/sports/soccer/{e_code}/scoreboard?dates={dates}"
