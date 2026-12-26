@@ -1,4 +1,4 @@
-import urllib.request, json, html, re, time
+import json, html, re, time
 from datetime import datetime, timedelta, timezone
 import cloudscraper
 from bs4 import BeautifulSoup
@@ -6,8 +6,9 @@ from bs4 import BeautifulSoup
 gmt1 = timezone(timedelta(hours=1))
 now = datetime.now(gmt1)
 tom = now + timedelta(days=1)
-BASE = "".join(["http://", "www.", "btolat", ".com"])
-SEC = "".join(["https://", "www.", "btolat", ".com"])
+
+BASE = "http://www." + "btolat" + ".com"
+SEC = "https://www." + "btolat" + ".com"
 HEADERS = {"Accept-Language": "ar,en;q=0.9", "Referer": SEC + "/"}
 
 def get_sats(lg, ch, comm):
@@ -93,8 +94,7 @@ time.sleep(2)
 tom_m = scrape_day(sc, tom.strftime("%m.%d.%Y"), "tomorrow", tom.strftime("%d/%m"))
 all_m = today_m + tom_m
 
-SVG_NS = "".join(["http://", "www.", "w3.", "org/", "2000/", "svg"])
-SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
+SVG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
 
 cards = ""
 for ev in all_m:
