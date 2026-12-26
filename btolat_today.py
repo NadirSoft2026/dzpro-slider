@@ -42,10 +42,8 @@ def to_gmt1(txt):
     if p == "م" and h < 12: h += 12
     elif p == "ص" and h == 12: h = 0
     return f"{(h - 1) % 24:02d}:{mins:02d}"
-
 all_matches = []
 
-# 1. جلب مباريات اليوم والجارية الآن من بطولات
 try:
     scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
     resp = scraper.get("https://www." + "btolat.com" + "/matches?date=" + today_str, timeout=15)
@@ -88,7 +86,6 @@ try:
 except Exception as e:
     print("Btolat error:", e)
 
-# 2. جلب مباريات الغد من ESPN
 espn_list = [
     ("alg.1", "alg", "الرابطة الجزائرية"), ("eng.1", "eng", "الدوري الإنجليزي"),
     ("esp.1", "esp", "الدوري الإسباني"), ("ita.1", "ita", "الدوري الإيطالي"),
@@ -97,9 +94,10 @@ espn_list = [
     ("mar.1", "mar", "الدوري المغربي"), ("egy.1", "egy", "الدوري المصري")
 ]
 seen = set()
+HOST = "https://site.api." + "espn.com"
 for e_code, t_code, title in espn_list:
     try:
-       url = f"https://espn.com{e_code}/scoreboard?dates={tom_str}"
+        url = f"{HOST}/apis/site/v2/sports/soccer/{e_code}/scoreboard?dates={tom_str}"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=8) as resp:
             data = json.loads(resp.read().decode("utf-8"))
