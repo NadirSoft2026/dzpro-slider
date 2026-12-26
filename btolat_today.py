@@ -84,27 +84,6 @@ def scrape_day(sc, d_param, day_key, lbl):
         print("Btolat err:", e)
     return items
 
-def espn_backup(d_ymd, day_key, lbl):
-    items = []
-    lgs = [("alg.1", "الرابطة الجزائرية"), ("eng.1", "الدوري الإنجليزي"), ("esp.1", "الدوري الإسباني"), ("ita.1", "الدوري الإيطالي"), ("fra.1", "الدوري الفرنسي"), ("ger.1", "الدوري الألماني"), ("uefa.champions", "دوري أبطال أوروبا"), ("ksa.1", "الدوري السعودي"), ("mar.1", "الدوري المغربي"), ("egy.1", "الدوري المصري")]
-    host = "".join(["https://", "site.api.", "espn", ".com"])
-    for c, title in lgs:
-        try:
-            req = urllib.request.Request(f"{host}/apis/site/v2/sports/soccer/{c}/scoreboard?dates={d_ymd}", headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=8) as r:
-                for ev in json.loads(r.read().decode("utf-8")).get("events", []):
-                    st = ev["status"]["type"]["state"]
-                    dt = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(gmt1)
-                    comp = ev["competitions"][0]
-                    c0, c1 = comp["competitors"][0], comp["competitors"][1]
-                    h = c0 if c0["homeAway"] == "home" else c1
-                    a = c0 if c0["homeAway"] == "away" else c1
-                    sc_txt = f"{h.get('score','0')} - {a.get('score','0')}" if st in ("in", "post") else dt.strftime("%H:%M")
-                    clk = "انتهت" if st == "post" else ev["status"].get("displayClock", "")
-                    items.append({"day": day_key, "league": title, "state": st, "date": lbl, "score": sc_txt, "clock": clk, "h_name": h["team"]["shortDisplayName"], "h_logo": h["team"].get("logo", "").replace("https://", "http://"), "a_name": a["team"]["shortDisplayName"], "a_logo": a["team"].get("logo", "").replace("https://", "http://"), "channels": ["🎙️ المعلق: يُحدد قبل المباراة"] + get_sats(title, "")})
-        except Exception:
-            pass
-    return items
 
 sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
 today_m = scrape_day(sc, now.strftime("%m.%d.%Y"), "today", now.strftime("%d/%m"))
