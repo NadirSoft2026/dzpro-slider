@@ -8,24 +8,25 @@ PATH = "/apis/site/v2/sports/soccer/"
 
 LEAGUES = [
     ("alg.1", "الرابطة الجزائرية", "ENTV"),
-    ("eng.1", "الدوري الإنجليزي", "beIN Sports 1"),
-    ("esp.1", "الدوري الإسباني", "beIN Sports 3"),
-    ("ita.1", "الدوري الإيطالي", "AD Sports"),
-    ("fra.1", "الدوري الفرنسي", "beIN Sports 4"),
-    ("ger.1", "الدوري الألماني", "beIN Sports 5"),
+    ("eng.1", "الإنجليزي", "beIN Sports 1"),
+    ("esp.1", "الإسباني", "beIN Sports 3"),
+    ("ita.1", "الإيطالي", "AD Sports"),
+    ("fra.1", "الفرنسي", "beIN Sports 4"),
+    ("ger.1", "الألماني", "beIN Sports 5"),
     ("uefa.champions", "أبطال أوروبا", "beIN Sports 1"),
     ("caf.champions", "أبطال أفريقيا", "beIN Sports 6"),
-    ("ksa.1", "الدوري السعودي", "SSC"),
-    ("mar.1", "الدوري المغربي", "Arryadia"),
-    ("egy.1", "الدوري المصري", "OnTime Sports")
+    ("ksa.1", "السعودي", "SSC"),
+    ("mar.1", "المغربي", "Arryadia"),
+    ("egy.1", "المصري", "OnTime Sports")
 ]
 
 gmt1 = timezone(timedelta(hours=1))
 now_gmt1 = datetime.now(gmt1)
 seen_ids = set()
 matches = []
+active_leagues = {}
 
-for code, league_name, channel in LEAGUES:
+for code, league_name, fallback_channel in LEAGUES:
     try:
         url = f"{HOST}{PATH}{code}/scoreboard"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -36,6 +37,8 @@ for code, league_name, channel in LEAGUES:
                 if ev_id in seen_ids:
                     continue
                 seen_ids.add(ev_id)
+                active_leagues[code] = league_name
+
                 ev_dt = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(gmt1)
                 state = ev["status"]["type"]["state"]
                 comp = ev["competitions"][0]
@@ -43,10 +46,26 @@ for code, league_name, channel in LEAGUES:
                 home = c0 if c0["homeAway"] == "home" else c1
                 away = c0 if c0["homeAway"] == "away" else c1
 
+                # استخراج القناة الناقلة الرسمية من بيانات المباراة إن وجدت
+                official_channels = []
+                for b in comp.get("broadcasts", []):
+                    for name in b.get("names", []):
+                        if name and name not in official_channels:
+                            official_channels.append(name)
+                
+                if not official_channels:
+                    for gb in comp.get("geoBroadcasts", []):
+                        media_name = gb.get("media", {}).get("shortName", "")
+                        if media_name and media_name not in official_channels:
+                            official_channels.append(media_name)
+
+                channel_display = " / ".join(official_channels[:2]) if official_channels else fallback_channel
+
                 matches.append({
                     "ts": ev_dt.timestamp(),
+                    "code": code,
                     "league": league_name,
-                    "channel": channel,
+                    "channel": channel_display,
                     "date": ev_dt.strftime("%d/%m"),
                     "time": ev_dt.strftime("%H:%M"),
                     "state": state,
@@ -65,9 +84,18 @@ for code, league_name, channel in LEAGUES:
 order = {"in": 1, "pre": 2, "post": 3}
 matches.sort(key=lambda x: (order.get(x["state"], 4), x["ts"]))
 
+# بناء أزرار الدوريات المتاحة ديناميكياً
+league_buttons_html = '''
+    <button class="tab-btn active" tabindex="0" onclick="filterLeague('all', this)">الكل</button>
+    <button class="tab-btn live-tab" tabindex="0" onclick="filterLeague('live', this)">● مباشر</button>
+'''
+for code, name, _ in LEAGUES:
+    if code in active_leagues:
+        league_buttons_html += f'<button class="tab-btn" tabindex="0" onclick="filterLeague(\'{code}\', this)">{html.escape(name)}</button>\n'
+
 cards_html = ""
 if not matches:
-    cards_html = '<p style="text-align:center; padding:30px; color:#94a3b8;">لا توجد مباريات متاحة حالياً.</p>'
+    cards_html = '<p style="text-align:center; padding:40px; font-size:22px; color:#94a3b8;">لا توجد مباريات متاحة حالياً.</p>'
 else:
     for ev in matches:
         is_live = (ev["state"] == "in")
@@ -81,18 +109,30 @@ else:
         else:
             status_html = '<div class="upcoming">قادمة</div>'
 
+        safe_channel = html.escape(ev["channel"]).replace("'", "\\'")
+
         cards_html += f'''
-        <div class="match-card" data-state="{ev['state']}" tabindex="0" onclick="searchInApp('{ev['channel']}')">
+        <div class="match-card" data-league="{ev['code']}" data-state="{ev['state']}" tabindex="0" onclick="searchInApp('{safe_channel}')">
             <div class="meta">
-                <div>🏆 {html.escape(ev['league'])}</div>
+                <div class="league-badge">🏆 {html.escape(ev['league'])}</div>
                 <div class="channel">📺 {html.escape(ev['channel'])}</div>
             </div>
             <div class="teams">
-                <div class="team home"><span>{html.escape(ev['home_name'])}</span><img src="{html.escape(ev['home_logo'])}"></div>
-                <div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{score_text}</div>{status_html}</div>
-                <div class="team away"><img src="{html.escape(ev['away_logo'])}"><span>{html.escape(ev['away_name'])}</span></div>
+                <div class="team home">
+                    <span>{html.escape(ev['home_name'])}</span>
+                    <img src="{html.escape(ev['home_logo'])}" alt="">
+                </div>
+                <div class="score-box">
+                    <div class="date-tag">{ev['date']}</div>
+                    <div class="score">{score_text}</div>
+                    {status_html}
+                </div>
+                <div class="team away">
+                    <img src="{html.escape(ev['away_logo'])}" alt="">
+                    <span>{html.escape(ev['away_name'])}</span>
+                </div>
             </div>
-            <button class="btn-watch">مشاهدة ▶</button>
+            <button class="btn-watch" tabindex="-1">مشاهدة ▶</button>
         </div>'''
 
 html_template = f'''<!DOCTYPE html>
@@ -101,55 +141,87 @@ html_template = f'''<!DOCTYPE html>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="refresh" content="120">
-    <title>جدول المباريات (GMT+1)</title>
+    <title>جدول المباريات المباشرة (GMT+1)</title>
     <style>
-        * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }}
-        body {{ background-color: #0b0f19; color: #ffffff; padding: 12px; }}
-        .header {{
+        * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }}
+        body {{ background-color: #080b12; color: #ffffff; padding: 18px; }}
+        
+        .top-header {{
             display: flex; justify-content: space-between; align-items: center;
-            background: #151c2c; padding: 12px 16px; border-radius: 10px;
-            margin-bottom: 12px; border: 1px solid #232d42;
+            margin-bottom: 14px; padding: 0 5px;
         }}
-        .header h2 {{ font-size: 18px; color: #38bdf8; }}
-        .tabs {{ display: flex; gap: 6px; }}
+        .top-header h1 {{ font-size: 24px; color: #38bdf8; }}
+        .update-time {{ font-size: 16px; color: #94a3b8; background: #151c2c; padding: 6px 14px; border-radius: 8px; }}
+
+        /* شريط أزرار الدوريات الكبير */
+        .leagues-bar {{
+            display: flex; flex-wrap: wrap; gap: 10px;
+            background: #111827; padding: 14px; border-radius: 14px;
+            margin-bottom: 18px; border: 1px solid #1f2937;
+        }}
         .tab-btn {{
-            background: #0f172a; color: #94a3b8; border: 2px solid #232d42;
-            padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
+            background: #1e293b; color: #e2e8f0; border: 3px solid transparent;
+            padding: 10px 18px; border-radius: 10px; font-weight: bold;
+            font-size: 17px; cursor: pointer; transition: 0.15s;
         }}
-        .tab-btn.active, .tab-btn:focus {{
-            background: #e50914; color: #ffffff; border-color: #e50914; outline: none;
+        .tab-btn.live-tab {{ color: #fca5a5; }}
+        .tab-btn.active {{
+            background: #e50914; color: #ffffff; border-color: #ff4d57;
         }}
+        .tab-btn:focus, .tab-btn:hover {{
+            border-color: #38bdf8; transform: scale(1.05); outline: none;
+        }}
+
+        /* بطاقة المباراة بحجم تلفزيوني واضح عن بعد */
         .match-card {{
-            background: #151c2c; border: 2px solid #232d42; border-radius: 10px;
-            padding: 12px 14px; margin-bottom: 8px; display: flex;
+            background: #131b2e; border: 3px solid #1e293b; border-radius: 14px;
+            padding: 18px 22px; margin-bottom: 14px; display: flex;
             align-items: center; justify-content: space-between; cursor: pointer;
+            transition: 0.15s;
         }}
-        .match-card:focus, .match-card:hover {{ border-color: #e50914; background: #1e293b; outline: none; }}
-        .meta {{ width: 26%; font-size: 12px; color: #94a3b8; }}
-        .channel {{ display: inline-block; background: #0f172a; color: #38bdf8; padding: 3px 8px; border-radius: 5px; margin-top: 5px; font-weight: bold; }}
-        .teams {{ width: 54%; display: flex; align-items: center; justify-content: center; gap: 10px; }}
-        .team {{ width: 42%; display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 14px; }}
+        .match-card:focus, .match-card:hover {{
+            border-color: #ff2e3b; background: #1b2640; outline: none; transform: scale(1.015);
+        }}
+
+        .meta {{ width: 24%; display: flex; flex-direction: column; gap: 8px; }}
+        .league-badge {{ font-size: 16px; color: #cbd5e1; font-weight: bold; }}
+        .channel {{
+            display: inline-block; background: #090d16; color: #38bdf8;
+            padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 16px;
+            border: 1px solid #1e293b; width: fit-content;
+        }}
+
+        .teams {{ width: 58%; display: flex; align-items: center; justify-content: center; gap: 18px; }}
+        .team {{ width: 42%; display: flex; align-items: center; gap: 14px; font-weight: bold; font-size: 20px; }}
         .team.home {{ justify-content: flex-end; text-align: left; }}
         .team.away {{ justify-content: flex-start; text-align: right; }}
-        .team img {{ width: 28px; height: 28px; object-fit: contain; }}
-        .score-box {{ background: #0b0f19; padding: 6px 10px; border-radius: 6px; text-align: center; min-width: 80px; }}
-        .score {{ font-size: 15px; font-weight: bold; }}
-        .date-tag {{ font-size: 10px; color: #94a3b8; margin-bottom: 2px; }}
-        .live {{ color: #ef4444; font-size: 11px; font-weight: bold; }}
-        .upcoming {{ color: #22c55e; font-size: 11px; }}
-        .finished {{ color: #64748b; font-size: 11px; }}
-        .btn-watch {{ background: #e50914; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; font-size: 13px; }}
+        .team img {{ width: 52px; height: 52px; object-fit: contain; }}
+
+        .score-box {{
+            background: #080b12; padding: 10px 18px; border-radius: 12px;
+            text-align: center; min-width: 120px; border: 1px solid #1e293b;
+        }}
+        .date-tag {{ font-size: 13px; color: #94a3b8; margin-bottom: 4px; }}
+        .score {{ font-size: 24px; font-weight: bold; color: #ffffff; letter-spacing: 1px; }}
+        .live {{ color: #ff4757; font-size: 15px; font-weight: bold; margin-top: 4px; }}
+        .upcoming {{ color: #2ed573; font-size: 15px; font-weight: bold; margin-top: 4px; }}
+        .finished {{ color: #94a3b8; font-size: 15px; margin-top: 4px; }}
+
+        .btn-watch {{
+            background: #e50914; color: #ffffff; border: none; padding: 14px 20px;
+            border-radius: 10px; font-weight: bold; font-size: 18px;
+        }}
     </style>
 </head>
 <body>
 
-<div class="header">
-    <h2>⚽ جدول المباريات (تحديث {now_gmt1.strftime('%H:%M')})</h2>
-    <div class="tabs">
-        <button class="tab-btn active" onclick="filterCards('all', this)">الكل</button>
-        <button class="tab-btn" onclick="filterCards('in', this)">مباشر</button>
-        <button class="tab-btn" onclick="filterCards('pre', this)">القادمة</button>
-    </div>
+<div class="top-header">
+    <h1>⚽ جدول المباريات المباشرة والقادمة</h1>
+    <div class="update-time">تحديث: {now_gmt1.strftime('%H:%M')} (GMT+1)</div>
+</div>
+
+<div class="leagues-bar" id="leagues-bar">
+    {league_buttons_html}
 </div>
 
 <div id="matches-container">
@@ -157,17 +229,31 @@ html_template = f'''<!DOCTYPE html>
 </div>
 
 <script>
-function filterCards(state, btn) {{
+function filterLeague(filterKey, btn) {{
     var btns = document.querySelectorAll('.tab-btn');
     for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
     btn.classList.add('active');
+
     var cards = document.querySelectorAll('.match-card');
     for (var i = 0; i < cards.length; i++) {{
-        cards[i].style.display = (state === 'all' || cards[i].getAttribute('data-state') === state) ? 'flex' : 'none';
+        var card = cards[i];
+        var lg = card.getAttribute('data-league');
+        var st = card.getAttribute('data-state');
+
+        if (filterKey === 'all') {{
+            card.style.display = 'flex';
+        }} else if (filterKey === 'live') {{
+            card.style.display = (st === 'in') ? 'flex' : 'none';
+        }} else {{
+            card.style.display = (lg === filterKey) ? 'flex' : 'none';
+        }}
     }}
 }}
+
 function searchInApp(ch) {{
-    var q = ch.split(' ')[0];
+    // أخذ اسم القناة الأولى قبل علامة / وتنظيفه للبحث في التطبيق
+    var firstChannel = ch.split('/')[0].trim();
+    var q = firstChannel.split(' ')[0];
     for (var k in window) {{
         try {{
             if (window[k] && typeof window[k].showToast === 'function') {{
