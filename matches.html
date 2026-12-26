@@ -9,112 +9,193 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { background-color: #080b12; color: #ffffff; padding: 18px; }
-        .top-header { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 16px; text-align: center; }
-        .top-header h1 { font-size: 25px; color: #38bdf8; }
+        
+        .top-header {
+            display: flex; justify-content: center; align-items: center; gap: 15px;
+            margin-bottom: 14px; text-align: center;
+        }
+        .top-header h1 { font-size: 24px; color: #38bdf8; }
         .update-time { font-size: 16px; color: #94a3b8; background: #151c2c; padding: 6px 14px; border-radius: 8px; }
-        .tabs-bar { display: flex; justify-content: center; gap: 16px; background: #111827; padding: 14px; border-radius: 16px; margin: 0 auto 20px auto; max-width: 980px; border: 1px solid #1f2937; }
-        .tab-btn { flex: 1; background: #1e293b; color: #e2e8f0; border: 3px solid transparent; padding: 14px 20px; border-radius: 12px; font-weight: bold; font-size: 20px; cursor: pointer; transition: 0.15s; text-align: center; }
-        .tab-btn.live-btn { color: #fca5a5; }
-        .tab-btn.active { background: #e50914; color: #ffffff; border-color: #ff4d57; }
-        .tab-btn:focus, .tab-btn:hover { border-color: #38bdf8; transform: scale(1.03); outline: none; }
-        .match-card { background: #131b2e; border: 4px solid #1e293b; border-radius: 16px; padding: 18px 24px; margin: 0 auto 14px auto; max-width: 980px; align-items: center; justify-content: center; cursor: pointer; transition: 0.15s; }
-        .match-card:focus, .match-card:hover { border-color: #ff1e2d; background: #26121b; outline: none; transform: scale(1.015); box-shadow: 0 0 18px rgba(255, 30, 45, 0.45); }
+
+        .leagues-bar {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+            background: #111827; padding: 14px; border-radius: 14px;
+            margin-bottom: 18px; border: 1px solid #1f2937;
+        }
+        .tab-btn {
+            background: #1e293b; color: #e2e8f0; border: 3px solid transparent;
+            padding: 10px 16px; border-radius: 10px; font-weight: bold;
+            font-size: 17px; cursor: pointer; transition: 0.15s;
+        }
+        .tab-btn.live-tab { color: #fca5a5; }
+        .tab-btn.active {
+            background: #e50914; color: #ffffff; border-color: #ff4d57;
+        }
+        .tab-btn:focus, .tab-btn:hover {
+            border-color: #38bdf8; transform: scale(1.05); outline: none;
+        }
+
+        .match-card {
+            background: #131b2e; border: 4px solid #1e293b; border-radius: 16px;
+            padding: 18px 24px; margin: 0 auto 14px auto; max-width: 980px;
+            align-items: center; justify-content: center; cursor: pointer;
+            transition: 0.15s;
+        }
+        .match-card:focus, .match-card:hover {
+            border-color: #ff1e2d; background: #26121b; outline: none; transform: scale(1.015);
+            box-shadow: 0 0 18px rgba(255, 30, 45, 0.45);
+        }
+
         .teams { width: 100%; display: flex; align-items: center; justify-content: center; gap: 22px; }
         .team { width: 38%; display: flex; align-items: center; gap: 16px; font-weight: bold; font-size: 23px; }
         .team.home { justify-content: flex-end; text-align: left; }
         .team.away { justify-content: flex-start; text-align: right; }
         .team img { width: 62px; height: 62px; object-fit: contain; }
-        .center-col { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 195px; gap: 6px; }
-        .league-top { font-size: 14px; font-weight: bold; color: #38bdf8; background: #0f172a; padding: 4px 14px; border-radius: 20px; border: 1px solid #1e293b; text-align: center; }
-        .score-box { background: #080b12; padding: 10px 22px; border-radius: 12px; text-align: center; width: 100%; border: 2px solid #1e293b; }
+
+        .center-col {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-width: 185px; gap: 6px;
+        }
+        .league-top {
+            font-size: 14px; font-weight: bold; color: #38bdf8;
+            background: #0f172a; padding: 4px 14px; border-radius: 20px;
+            border: 1px solid #1e293b; text-align: center;
+        }
+
+        .score-box {
+            background: #080b12; padding: 10px 22px; border-radius: 12px;
+            text-align: center; width: 100%; border: 2px solid #1e293b;
+        }
         .date-tag { font-size: 13px; color: #94a3b8; margin-bottom: 3px; }
         .score { font-size: 26px; font-weight: bold; color: #ffffff; letter-spacing: 1px; }
         .live { color: #ff4757; font-size: 16px; font-weight: bold; margin-top: 4px; }
         .upcoming { color: #2ed573; font-size: 16px; font-weight: bold; margin-top: 4px; }
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.88); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
-        .modal-box { background: #131b2e; border: 3px solid #38bdf8; border-radius: 16px; width: 100%; max-width: 680px; padding: 24px; text-align: center; }
+
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.88); z-index: 999;
+            align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-box {
+            background: #131b2e; border: 3px solid #38bdf8; border-radius: 16px;
+            width: 100%; max-width: 680px; padding: 24px; text-align: center;
+        }
         .modal-title { font-size: 24px; color: #ffffff; margin-bottom: 6px; font-weight: bold; }
         .modal-sub { font-size: 17px; color: #38bdf8; margin-bottom: 18px; font-weight: bold; }
         .channels-list { display: flex; flex-direction: column; gap: 10px; max-height: 58vh; overflow-y: auto; }
-        .ch-item { background: #1e293b; color: #ffffff; border: 2px solid #334155; padding: 13px 18px; border-radius: 12px; font-size: 18px; font-weight: bold; text-align: right; }
-        .ch-item.comm-item { background: #271a38; border-color: #fbbf24; color: #fde68a; }
-        .close-btn { margin-top: 18px; background: #e50914; color: #ffffff; border: 3px solid #ff4d57; padding: 12px 24px; border-radius: 10px; font-size: 19px; font-weight: bold; width: 100%; cursor: pointer; }
-        .close-btn:focus, .close-btn:hover { background: #ff1e2d; outline: none; transform: scale(1.02); }
+        .ch-item {
+            background: #1e293b; color: #ffffff; border: 2px solid #334155;
+            padding: 13px 18px; border-radius: 12px; font-size: 18px; font-weight: bold;
+            text-align: right;
+        }
+        .ch-item.comm-item {
+            background: #271a38; border-color: #fbbf24; color: #fde68a;
+        }
+        .close-btn {
+            margin-top: 18px; background: #e50914; color: #ffffff; border: 3px solid #ff4d57;
+            padding: 12px 24px; border-radius: 10px; font-size: 19px; font-weight: bold; width: 100%; cursor: pointer;
+        }
+        .close-btn:focus, .close-btn:hover {
+            background: #ff1e2d; outline: none; transform: scale(1.02);
+        }
     </style>
 </head>
 <body>
 
 <div class="top-header">
-    <h1>⚽ دليل المباريات والمعلقين والأقمار</h1>
-    <div class="update-time">تحديث: 19:51 (GMT+1)</div>
+    <h1>⚽ دليل المباريات المباشرة والقادمة</h1>
+    <div class="update-time">تحديث: 19:56 (GMT+1)</div>
 </div>
 
-<div class="tabs-bar">
-    <button class="tab-btn live-btn active" id="btn-live" tabindex="0" onclick="filterTab('live', this)">● الجارية الآن (1)</button>
-    <button class="tab-btn" id="btn-today" tabindex="0" onclick="filterTab('today', this)">📅 مباريات اليوم (7)</button>
-    <button class="tab-btn" id="btn-tomorrow" tabindex="0" onclick="filterTab('tomorrow', this)">⏳ مباريات الغد (3)</button>
+<div class="leagues-bar" id="leagues-bar">
+    <button class="tab-btn live-tab" tabindex="0" onclick="filterLeague('live', this)">● مباشر</button>
+<button class="tab-btn active" tabindex="0" onclick="filterLeague('alg', this)">الرابطة الجزائرية</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('eng', this)">الدوري الإنجليزي</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('esp', this)">الدوري الإسباني</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('ita', this)">الدوري الإيطالي</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('fra', this)">الدوري الفرنسي</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('ger', this)">الدوري الألماني</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('ned', this)">الدوري الهولندي</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('ucl', this)">دوري أبطال أوروبا</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('uel', this)">الدوري الأوروبي</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('caf', this)">دوري أبطال أفريقيا</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('afc', this)">دوري أبطال آسيا</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('ksa', this)">الدوري السعودي</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('qat', this)">الدوري القطري</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('mar', this)">الدوري المغربي</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('tun', this)">الدوري التونسي</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('egy', this)">الدوري المصري</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('irq', this)">الدوري العراقي</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('jor', this)">الدوري الأردني</button>
+<button class="tab-btn" tabindex="0" onclick="filterLeague('other', this)">بطولات أخرى</button>
+
 </div>
 
 <div id="matches-container">
-    <p id="empty-msg" style="display:none; text-align:center; padding:40px; font-size:21px; color:#94a3b8;">لا توجد مباريات في هذا القسم حالياً.</p>
-    <div class="match-card" style="display:flex;" data-day="today" data-state="post" data-title="Aston Villa × Leeds" data-channels="[&quot;🎙️ المعلق: يُحدد قبل المباراة&quot;, &quot;🛰️ Sport 1 / 2 (Amos 4°W)&quot;, &quot;🛰️ Canal+ PL / Viaplay (Hotbird 13°E)&quot;, &quot;🛰️ DAZN 1 PT (Hispasat 30°W)&quot;]" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>Aston Villa</span><img src="http://a.espncdn.com/i/teamlogos/soccer/500/362.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"></div><div class="center-col"><div class="league-top">الدوري الإنجليزي</div><div class="score-box"><div class="date-tag">26/12</div><div class="score">2 - 0</div><div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div></div></div><div class="team away"><img src="http://a.espncdn.com/i/teamlogos/soccer/500/357.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"><span>Leeds</span></div></div></div><div class="match-card" style="display:flex;" data-day="today" data-state="post" data-title="Everton × Sunderland" data-channels="[&quot;🎙️ المعلق: يُحدد قبل المباراة&quot;, &quot;🛰️ Sport 1 / 2 (Amos 4°W)&quot;, &quot;🛰️ Canal+ PL / Viaplay (Hotbird 13°E)&quot;, &quot;🛰️ DAZN 1 PT (Hispasat 30°W)&quot;]" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>Everton</span><img src="http://a.espncdn.com/i/teamlogos/soccer/500/368.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"></div><div class="center-col"><div class="league-top">الدوري الإنجليزي</div><div class="score-box"><div class="date-tag">26/12</div><div class="score">0 - 2</div><div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div></div></div><div class="team away"><img src="http://a.espncdn.com/i/teamlogos/soccer/500/366.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"><span>Sunderland</span></div></div></div><div class="match-card" style="display:flex;" data-day="today" data-state="post" data-title="Fulham × Brighton" data-channels="[&quot;🎙️ المعلق: يُحدد قبل المباراة&quot;, &quot;🛰️ Sport 1 / 2 (Amos 4°W)&quot;, &quot;🛰️ Canal+ PL / Viaplay (Hotbird 13°E)&quot;, &quot;🛰️ DAZN 1 PT (Hispasat 30°W)&quot;]" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>Fulham</span><img src="http://a.espncdn.com/i/teamlogos/soccer/500/370.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"></div><div class="center-col"><div class="league-top">الدوري الإنجليزي</div><div class="score-box"><div class="date-tag">26/12</div><div class="score">0 - 4</div><div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div></div></div><div class="team away"><img src="http://a.espncdn.com/i/teamlogos/soccer/500/331.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"><span>Brighton</span></div></div></div><div class="match-card" style="display:flex;" data-day="today" data-state="post" data-title="Ipswich × Brentford" data-channels="[&quot;🎙️ المعلق: يُحدد قبل المباراة&quot;, &quot;🛰️ Sport 1 / 2 (Amos 4°W)&quot;, &quot;🛰️ Canal+ PL / Viaplay (Hotbird 13°E)&quot;, &quot;🛰️ DAZN 1 PT (Hispasat 30°W)&quot;]" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>Ipswich</span><img src="http://a.espncdn.com/i/teamlogos/soccer/500/373.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"></div><div class="center-col"><div class="league-top">الدوري الإنجليزي</div><div class="score-box"><div class="date-tag">26/12</div><div class="score">0 - 0</div><div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div></div></div><div class="team away"><img src="http://a.espncdn.com/i/teamlogos/soccer/500/337.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"><span>Brentford</span></div></div></div><div class="match-card" style="display:flex;" data-day="today" data-state="post" data-title="Spurs × Bournemouth" data-channels="[&quot;🎙️ المعلق: يُحدد قبل المباراة&quot;, &quot;🛰️ Sport 1 / 2 (Amos 4°W)&quot;, &quot;🛰️ Canal+ PL / Viaplay (Hotbird 13°E)&quot;, &quot;🛰️ DAZN 1 PT (Hispasat 30°W)&quot;]" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>Spurs</span><img src="http://a.espncdn.com/i/teamlogos/soccer/500/367.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"></div><div class="center-col"><div class="league-top">الدوري الإنجليزي</div><div class="score-box"><div class="date-tag">26/12</div><div class="score">1 - 0</div><div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div></div></div><div class="team away"><img src="http://a.espncdn.com/i/teamlogos/soccer/500/349.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"><span>Bournemouth</span></div></div></div><div class="match-card" style="display:flex;" data-day="today" data-state="in" data-title="Hull × Liverpool" data-channels="[&quot;🎙️ المعلق: يُحدد قبل المباراة&quot;, &quot;🛰️ Sport 1 / 2 (Amos 4°W)&quot;, &quot;🛰️ Canal+ PL / Viaplay (Hotbird 13°E)&quot;, &quot;🛰️ DAZN 1 PT (Hispasat 30°W)&quot;]" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>Hull</span><img src="http://a.espncdn.com/i/teamlogos/soccer/500/306.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"></div><div class="center-col"><div class="league-top">الدوري الإنجليزي</div><div class="score-box"><div class="date-tag">26/12</div><div class="score">1 - 1</div><div class="live">● مباشر (63&#x27;)</div></div></div><div class="team away"><img src="http://a.espncdn.com/i/teamlogos/soccer/500/364.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"><span>Liverpool</span></div></div></div><div class="match-card" style="display:flex;" data-day="today" data-state="pre" data-title="Newcastle × Man City" data-channels="[&quot;🎙️ المعلق: يُحدد قبل المباراة&quot;, &quot;🛰️ Sport 1 / 2 (Amos 4°W)&quot;, &quot;🛰️ Canal+ PL / Viaplay (Hotbird 13°E)&quot;, &quot;🛰️ DAZN 1 PT (Hispasat 30°W)&quot;]" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>Newcastle</span><img src="http://a.espncdn.com/i/teamlogos/soccer/500/361.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"></div><div class="center-col"><div class="league-top">الدوري الإنجليزي</div><div class="score-box"><div class="date-tag">26/12</div><div class="score">21:00</div><div class="upcoming">قادمة</div></div></div><div class="team away"><img src="http://a.espncdn.com/i/teamlogos/soccer/500/382.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"><span>Man City</span></div></div></div><div class="match-card" style="display:flex;" data-day="tomorrow" data-state="pre" data-title="Coventry × Chelsea" data-channels="[&quot;🎙️ المعلق: يُحدد قبل المباراة&quot;, &quot;🛰️ Sport 1 / 2 (Amos 4°W)&quot;, &quot;🛰️ Canal+ PL / Viaplay (Hotbird 13°E)&quot;, &quot;🛰️ DAZN 1 PT (Hispasat 30°W)&quot;]" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>Coventry</span><img src="http://a.espncdn.com/i/teamlogos/soccer/500/388.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"></div><div class="center-col"><div class="league-top">الدوري الإنجليزي</div><div class="score-box"><div class="date-tag">27/12</div><div class="score">15:00</div><div class="upcoming">قادمة</div></div></div><div class="team away"><img src="http://a.espncdn.com/i/teamlogos/soccer/500/363.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"><span>Chelsea</span></div></div></div><div class="match-card" style="display:flex;" data-day="tomorrow" data-state="pre" data-title="Man Utd × Nottm Forest" data-channels="[&quot;🎙️ المعلق: يُحدد قبل المباراة&quot;, &quot;🛰️ Sport 1 / 2 (Amos 4°W)&quot;, &quot;🛰️ Canal+ PL / Viaplay (Hotbird 13°E)&quot;, &quot;🛰️ DAZN 1 PT (Hispasat 30°W)&quot;]" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>Man Utd</span><img src="http://a.espncdn.com/i/teamlogos/soccer/500/360.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"></div><div class="center-col"><div class="league-top">الدوري الإنجليزي</div><div class="score-box"><div class="date-tag">27/12</div><div class="score">17:30</div><div class="upcoming">قادمة</div></div></div><div class="team away"><img src="http://a.espncdn.com/i/teamlogos/soccer/500/393.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"><span>Nottm Forest</span></div></div></div><div class="match-card" style="display:flex;" data-day="tomorrow" data-state="pre" data-title="C Palace × Arsenal" data-channels="[&quot;🎙️ المعلق: يُحدد قبل المباراة&quot;, &quot;🛰️ Sport 1 / 2 (Amos 4°W)&quot;, &quot;🛰️ Canal+ PL / Viaplay (Hotbird 13°E)&quot;, &quot;🛰️ DAZN 1 PT (Hispasat 30°W)&quot;]" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>C Palace</span><img src="http://a.espncdn.com/i/teamlogos/soccer/500/384.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"></div><div class="center-col"><div class="league-top">الدوري الإنجليزي</div><div class="score-box"><div class="date-tag">27/12</div><div class="score">20:00</div><div class="upcoming">قادمة</div></div></div><div class="team away"><img src="http://a.espncdn.com/i/teamlogos/soccer/500/359.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';"><span>Arsenal</span></div></div></div>
+    <p id="empty-msg" style="display:none; text-align:center; padding:40px; font-size:20px; color:#94a3b8;">لا توجد مباريات مجدولة في هذا القسم اليوم أو غداً.</p>
+    
 </div>
 
-<div class="modal-overlay" id="channels-modal" onclick="closeModal()">
+<div class="modal-overlay" id="channels-modal" onclick="closeChannelsModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
         <div class="modal-title" id="modal-match-title"></div>
         <div class="modal-sub">📡 المعلق العربي والقنوات والأقمار الصناعية:</div>
         <div class="channels-list" id="modal-channels-list"></div>
-        <button class="close-btn" id="modal-close-btn" tabindex="0" onclick="closeModal()">إغلاق والعودة للمباريات ✖</button>
+        <button class="close-btn" id="modal-close-btn" tabindex="0" onclick="closeChannelsModal()">إغلاق والعودة للمباريات ✖</button>
     </div>
 </div>
 
 <script>
-var lastCard = null;
-function filterTab(tabName, btn) {
+var lastFocusedCard = null;
+
+function filterLeague(filterKey, btn) {
     var btns = document.querySelectorAll('.tab-btn');
     for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
     btn.classList.add('active');
 
-    var cards = document.querySelectorAll('.match-card'), count = 0;
+    var cards = document.querySelectorAll('.match-card');
+    var visibleCount = 0;
     for (var i = 0; i < cards.length; i++) {
-        var st = cards[i].getAttribute('data-state');
-        var day = cards[i].getAttribute('data-day');
-        var show = false;
-        if (tabName === 'live') show = (st === 'in');
-        else if (tabName === 'today') show = (day === 'today');
-        else if (tabName === 'tomorrow') show = (day === 'tomorrow');
+        var card = cards[i];
+        var lg = card.getAttribute('data-league');
+        var st = card.getAttribute('data-state');
+        var show = (filterKey === 'live') ? (st === 'in') : (lg === filterKey);
 
-        cards[i].style.display = show ? 'flex' : 'none';
-        if (show) count++;
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visibleCount++;
     }
-    document.getElementById('empty-msg').style.display = (count === 0) ? 'block' : 'none';
+    var emptyMsg = document.getElementById('empty-msg');
+    if (emptyMsg) emptyMsg.style.display = (visibleCount === 0) ? 'block' : 'none';
 }
-function openModal(el) {
-    lastCard = el;
-    document.getElementById('modal-match-title').innerText = el.getAttribute('data-title');
-    var list = JSON.parse(el.getAttribute('data-channels') || '[]'), box = document.getElementById('modal-channels-list');
-    box.innerHTML = '';
-    for (var i = 0; i < list.length; i++) {
-        var d = document.createElement('div');
-        d.className = (i === 0) ? 'ch-item comm-item' : 'ch-item';
-        d.innerText = list[i];
-        box.appendChild(d);
+
+function openChannelsModal(cardEl) {
+    lastFocusedCard = cardEl;
+    var title = cardEl.getAttribute('data-title');
+    var channels = JSON.parse(cardEl.getAttribute('data-channels') || '[]');
+
+    document.getElementById('modal-match-title').innerText = title;
+    var listContainer = document.getElementById('modal-channels-list');
+    listContainer.innerHTML = '';
+
+    for (var i = 0; i < channels.length; i++) {
+        var div = document.createElement('div');
+        div.className = (i === 0) ? 'ch-item comm-item' : 'ch-item';
+        div.innerText = channels[i];
+        listContainer.appendChild(div);
     }
+
     document.getElementById('channels-modal').style.display = 'flex';
     document.getElementById('modal-close-btn').focus();
 }
-function closeModal() {
+
+function closeChannelsModal() {
     document.getElementById('channels-modal').style.display = 'none';
-    if (lastCard) lastCard.focus();
+    if (lastFocusedCard) lastFocusedCard.focus();
 }
+
 window.onload = function() {
-    var liveBtn = document.getElementById('btn-live');
-    var todayBtn = document.getElementById('btn-today');
-    filterTab('live', liveBtn);
-    if (document.getElementById('empty-msg').style.display === 'block') {
-        filterTab('today', todayBtn);
-    }
+    var activeBtn = document.querySelector('.tab-btn.active');
+    if (activeBtn) activeBtn.click();
 };
 </script>
 </body>
