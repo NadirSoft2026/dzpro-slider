@@ -1,6 +1,7 @@
 import urllib.request
 import json
 import html
+import re
 from datetime import datetime, timedelta, timezone
 
 HOST = "https://" + "site.api." + "espn.com"
@@ -88,27 +89,98 @@ LEAGUES = [
     ])
 ]
 
+# قاموس لربط أسماء الأندية الإنجليزية بالعربية لمطابقة المعلقين بدقة
+TEAM_AR_KEYWORDS = {
+    "liverpool": "ليفربول", "arsenal": "أرسنال", "man city": "مانشستر سيتي",
+    "man united": "مانشستر يونايتد", "chelsea": "تشيلسي", "tottenham": "توتنهام",
+    "newcastle": "نيوكاسل", "aston villa": "أستون فيلا", "west ham": "وست هام",
+    "brighton": "برايتون", "everton": "إيفرتون", "fulham": "فولهام",
+    "real madrid": "ريال مدريد", "barcelona": "برشلونة", "atletico": "أتلتيكو مدريد",
+    "sevilla": "إشبيلية", "valencia": "فالنسيا", "villarreal": "فياريال",
+    "real sociedad": "ريال سوسيداد", "athletic club": "أتلتيك بلباو", "betis": "ريال بيتيس",
+    "inter": "إنتر ميلان", "milan": "ميلان", "juventus": "يوفنتوس", "napoli": "نابولي",
+    "roma": "روما", "lazio": "لاتسيو", "atalanta": "أتالانتا", "fiorentina": "فيورنتينا",
+    "psg": "باريس سان جيرمان", "paris": "باريس", "marseille": "مارسيليا", "lyon": "ليون",
+    "monaco": "موناكو", "lille": "ليل", "nice": "نيس",
+    "bayern": "بايرن ميونخ", "dortmund": "بوروسيا دورتموند", "leverkusen": "باير ليفركوزن",
+    "leipzig": "لايبزيج", "stuttgart": "شتوتغارت", "frankfurt": "آينتراخت فرانكفورت",
+    "al hilal": "الهلال", "al nassr": "النصر", "al ittihad": "الاتحاد", "al ahli": "الأهلي",
+    "al shabab": "الشباب", "al ettifaq": "الاتفاق", "al taawoun": "التعاون",
+    "ajax": "أياكس", "psv": "آيندهوفن", "feyenoord": "فينورد",
+    "usm alger": "اتحاد العاصمة", "mc alger": "مولودية الجزائر", "cr belouizdad": "شباب بلوزداد",
+    "js kabylie": "شبيبة القبائل", "es setif": "وفاق سطيف", "cs constantine": "شباب قسنطينة",
+    "al ahly": "الأهلي", "zamalek": "الزمالك", "pyramids": "بيراميدز",
+    "wydad": "الوداد", "raja": "الرجاء", "far rabat": "الجيش الملكي",
+    "al sadd": "السد", "al duhail": "الدحيل", "al rayyan": "الريان", "al gharafa": "الغرافة"
+}
+
+def fetch_arabic_commentators():
+    """جلب قائمة المعلقين من صفحات المباريات العربية ومطابقتها"""
+    comm_map = {}
+    sources = [
+        "https://btolat.com",
+        "https://yalla-shoot.com"
+    ]
+    for src in sources:
+        try:
+            req = urllib.request.Request(src, headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+            })
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                page = resp.read().decode("utf-8", errors="ignore")
+                # استخراج كتل النصوص التي تحتوي على أسماء المعلقين
+                clean_text = re.sub(r'<[^>]+>', ' | ', page)
+                clean_text = re.sub(r'\s+', ' ', clean_text)
+                
+                # البحث عن كل فريق عربي معروف وما يليه من اسم معلق
+                for eng_key, ar_name in TEAM_AR_KEYWORDS.items():
+                    if ar_name in clean_text and eng_key not in comm_map:
+                        idx = clean_text.find(ar_name)
+                        snippet = clean_text[max(0, idx - 80):min(len(clean_text), idx + 250)]
+                        # البحث عن نمط اسم المعلق في المقطع المحيط بالمباراة
+                        m = re.search(r'(?:المعلق|معلق المباراة|بصوت)\s*[:\-|]*\s*([\u0600-\u06FF\s]{4,30})', snippet)
+                        if m:
+                            comm_name = m.group(1).split('|')[0].strip()
+                            if len(comm_name) >= 4 and "غير" not in comm_name and "لم" not in comm_name:
+                                comm_map[eng_key] = comm_name
+        except Exception:
+            pass
+    return comm_map
+
 gmt1 = timezone(timedelta(hours=1))
 now_gmt1 = datetime.now(gmt1)
 seen_ids = set()
 matches = []
 active_leagues = {}
 
-def build_channels_guide(official_list, default_list):
+# جلب المعلقين العرب مرة واحدة في بداية التحديث
+commentators_dict = fetch_arabic_commentators()
+
+def find_commentator(home_name, away_name):
+    h_low = home_name.lower()
+    a_low = away_name.lower()
+    for eng_key, comm in commentators_dict.items():
+        if eng_key in h_low or eng_key in a_low:
+            return comm
+    return "غير محدد بعد"
+
+def build_channels_guide(official_list, default_list, commentator):
     final_list = []
-    # 1. إضافة الباقات والأقمار المخصصة للوطن العربي وأوروبا أولاً
+    # 1. وضع اسم المعلق العربي في مقدمة القائمة المنبثقة
+    final_list.append(f"🎙️ المعلق العربي: {commentator}")
+
+    # 2. إضافة الباقات والأقمار المخصصة للوطن العربي وأوروبا
     for d in default_list:
         final_list.append(f"🛰️ {d}")
 
-    # 2. إضافة القنوات الرسمية الإضافية من المصدر إن وجدت
+    # 3. إضافة القنوات الرسمية الإضافية من المصدر إن وجدت
     for ch in official_list:
         ch_clean = ch.strip()
         if not ch_clean:
             continue
-        # تجنب التكرار مع القائمة الأساسية
         if any(ch_clean.lower() in item.lower() for item in final_list):
             continue
-        if len(final_list) < 7:
+        if len(final_list) < 8:
             final_list.append(f"📺 {ch_clean} (بث رسمي / IPTV)")
 
     return final_list
@@ -133,6 +205,10 @@ for code, league_name, default_channels in LEAGUES:
                 home = c0 if c0["homeAway"] == "home" else c1
                 away = c0 if c0["homeAway"] == "away" else c1
 
+                home_short = home["team"]["shortDisplayName"]
+                away_short = away["team"]["shortDisplayName"]
+                commentator = find_commentator(home_short, away_short)
+
                 official_channels = []
                 for b in comp.get("broadcasts", []):
                     for name in b.get("names", []):
@@ -143,7 +219,7 @@ for code, league_name, default_channels in LEAGUES:
                     if media_name and media_name not in official_channels:
                         official_channels.append(media_name)
 
-                channels_guide = build_channels_guide(official_channels, default_channels)
+                channels_guide = build_channels_guide(official_channels, default_channels, commentator)
                 short_badge = default_channels[0].split("(")[0].strip()
 
                 matches.append({
@@ -151,15 +227,16 @@ for code, league_name, default_channels in LEAGUES:
                     "code": code,
                     "league": league_name,
                     "short_badge": short_badge,
+                    "commentator": commentator,
                     "channels": channels_guide,
                     "date": ev_dt.strftime("%d/%m"),
                     "time": ev_dt.strftime("%H:%M"),
                     "state": state,
                     "clock": ev["status"].get("displayClock", ""),
-                    "home_name": home["team"]["shortDisplayName"],
+                    "home_name": home_short,
                     "home_logo": home["team"].get("logo", "").replace("https://", "http://"),
                     "home_score": home.get("score", "0"),
-                    "away_name": away["team"]["shortDisplayName"],
+                    "away_name": away_short,
                     "away_logo": away["team"].get("logo", "").replace("https://", "http://"),
                     "away_score": away.get("score", "0")
                 })
@@ -204,14 +281,16 @@ else:
         display_style = "flex" if ev["code"] == first_active_code else "none"
         h_logo = html.escape(ev["home_logo"]) if ev["home_logo"] else FALLBACK_SVG
         a_logo = html.escape(ev["away_logo"]) if ev["away_logo"] else FALLBACK_SVG
-        extra_count = len(ev["channels"]) - 1
+        extra_count = len(ev["channels"]) - 2
         ch_badge_text = ev["short_badge"] + (f" (+{extra_count})" if extra_count > 0 else "")
+        comm_badge_html = f'<div class="comm-badge">🎙️ {html.escape(ev["commentator"])}</div>' if ev["commentator"] != "غير محدد بعد" else ""
 
         cards_html += f'''
         <div class="match-card" style="display:{display_style};" data-league="{ev['code']}" data-state="{ev['state']}" data-title="{match_title}" data-channels="{channels_json}" tabindex="0" onclick="openChannelsModal(this)">
             <div class="meta">
                 <div class="league-badge">🏆 {html.escape(ev['league'])}</div>
                 <div class="channel">📺 {html.escape(ch_badge_text)}</div>
+                {comm_badge_html}
             </div>
             <div class="teams">
                 <div class="team home">
@@ -277,15 +356,20 @@ html_template = f'''<!DOCTYPE html>
             box-shadow: 0 0 18px rgba(255, 30, 45, 0.45);
         }}
 
-        .meta {{ width: 28%; display: flex; flex-direction: column; gap: 8px; }}
+        .meta {{ width: 30%; display: flex; flex-direction: column; gap: 7px; }}
         .league-badge {{ font-size: 17px; color: #cbd5e1; font-weight: bold; }}
         .channel {{
             display: inline-block; background: #090d16; color: #38bdf8;
-            padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 17px;
+            padding: 5px 12px; border-radius: 8px; font-weight: bold; font-size: 16px;
             border: 1px solid #1e293b; width: fit-content;
         }}
+        .comm-badge {{
+            display: inline-block; background: #1e1b2e; color: #fbbf24;
+            padding: 5px 12px; border-radius: 8px; font-weight: bold; font-size: 15px;
+            border: 1px solid #4c1d95; width: fit-content;
+        }}
 
-        .teams {{ width: 72%; display: flex; align-items: center; justify-content: center; gap: 22px; }}
+        .teams {{ width: 70%; display: flex; align-items: center; justify-content: center; gap: 22px; }}
         .team {{ width: 42%; display: flex; align-items: center; gap: 16px; font-weight: bold; font-size: 23px; }}
         .team.home {{ justify-content: flex-end; text-align: left; }}
         .team.away {{ justify-content: flex-start; text-align: right; }}
@@ -318,6 +402,9 @@ html_template = f'''<!DOCTYPE html>
             padding: 13px 18px; border-radius: 12px; font-size: 18px; font-weight: bold;
             text-align: right;
         }}
+        .ch-item.comm-item {{
+            background: #271a38; border-color: #fbbf24; color: #fde68a;
+        }}
         .close-btn {{
             margin-top: 18px; background: #e50914; color: #ffffff; border: 3px solid #ff4d57;
             padding: 12px 24px; border-radius: 10px; font-size: 19px; font-weight: bold; width: 100%; cursor: pointer;
@@ -330,7 +417,7 @@ html_template = f'''<!DOCTYPE html>
 <body>
 
 <div class="top-header">
-    <h1>⚽ دليل المباريات والقنوات والأقمار</h1>
+    <h1>⚽ دليل المباريات والمعلقين والأقمار</h1>
     <div class="update-time">تحديث: {now_gmt1.strftime('%H:%M')} (GMT+1)</div>
 </div>
 
@@ -346,7 +433,7 @@ html_template = f'''<!DOCTYPE html>
 <div class="modal-overlay" id="channels-modal" onclick="closeChannelsModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
         <div class="modal-title" id="modal-match-title"></div>
-        <div class="modal-sub">📡 القنوات الناقلة والأقمار الصناعية / IPTV:</div>
+        <div class="modal-sub">📡 المعلق العربي والقنوات والأقمار الصناعية:</div>
         <div class="channels-list" id="modal-channels-list"></div>
         <button class="close-btn" id="modal-close-btn" tabindex="0" onclick="closeChannelsModal()">إغلاق والعودة للمباريات ✖</button>
     </div>
@@ -386,7 +473,7 @@ function openChannelsModal(cardEl) {{
 
     for (var i = 0; i < channels.length; i++) {{
         var div = document.createElement('div');
-        div.className = 'ch-item';
+        div.className = (i === 0) ? 'ch-item comm-item' : 'ch-item';
         div.innerText = channels[i];
         listContainer.appendChild(div);
     }}
