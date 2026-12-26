@@ -1,4 +1,305 @@
-<!DOCTYPE html>
+import urllib.request
+import http.cookiejar
+import json
+import html
+import re
+from datetime import datetime, timedelta, timezone
+
+HOST = "https://" + "site.api." + "espn.com"
+PATH = "/apis/site/v2/sports/soccer/"
+
+LEAGUES = [
+    ("alg.1", "الرابطة الجزائرية", [
+        "ENTV الأرضية (Nilesat 7°W / IPTV)",
+        "القناة الشبابية TV6 (Nilesat 7°W / IPTV)"
+    ]),
+    ("eng.1", "الدوري الإنجليزي", [
+        "beIN Sports HD 1 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
+        "Canal+ Sport PL / Viaplay (Hotbird 13°E / IPTV)",
+        "DAZN 1 Portugal (Hispasat 30°W / IPTV)",
+        "Spiler TV / Match4 (Thor 0.8°W / IPTV)"
+    ]),
+    ("esp.1", "الدوري الإسباني", [
+        "beIN Sports HD 3 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "ONE Sport (Amos 4°W / IPTV)",
+        "Eleven Sports 1 / Canal+ PL (Hotbird 13°E / IPTV)",
+        "DAZN LaLiga / Movistar (Astra 19.2°E / Hispasat 30°W)",
+        "Digi Sport 1 / Nova Sport (Thor 0.8°W / IPTV)"
+    ]),
+    ("ita.1", "الدوري الإيطالي", [
+        "AD Sports Premium 1 (Nilesat 7°W / IPTV)",
+        "ONE 2 Sport (Amos 4°W / IPTV)",
+        "Eleven Sports 1 / Sky Calcio (Hotbird 13°E / IPTV)",
+        "Sport TV (Hispasat 30°W / IPTV)",
+        "Digi Sport / Arena Sport (Thor 0.8°W / IPTV)"
+    ]),
+    ("fra.1", "الدوري الفرنسي", [
+        "beIN Sports HD 4 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "5 Sport / 5 Plus (Amos 4°W / IPTV)",
+        "Eleven Sports PL (Hotbird 13°E / IPTV)",
+        "Sport TV (Hispasat 30°W / IPTV)",
+        "Canal+ / DAZN FR (Astra 19.2°E / IPTV)"
+    ]),
+    ("ger.1", "الدوري الألماني", [
+        "beIN Sports HD 5 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
+        "Eleven Sports PL (Hotbird 13°E / IPTV)",
+        "DAZN Portugal (Hispasat 30°W / IPTV)",
+        "Sky Bundesliga (Astra 19.2°E / Thor 0.8°W)"
+    ]),
+    ("ned.1", "الدوري الهولندي", [
+        "beIN Sports (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "Sport 1 / Sport 4 (Amos 4°W / IPTV)",
+        "Polsat Sport (Hotbird 13°E / IPTV)",
+        "ESPN NL (Astra 23.5°E / IPTV)"
+    ]),
+    ("uefa.champions", "دوري أبطال أوروبا", [
+        "beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "5 Sport / 5 Stars (Amos 4°W / IPTV)",
+        "Canal+ Extra / Polsat (Hotbird 13°E / IPTV)",
+        "Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)",
+        "Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)"
+    ]),
+    ("uefa.europa", "الدوري الأوروبي", [
+        "beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
+        "Polsat Sport Premium (Hotbird 13°E / IPTV)",
+        "Sport TV / DAZN PT (Hispasat 30°W / IPTV)",
+        "Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)"
+    ]),
+    ("caf.champions", "دوري أبطال أفريقيا", [
+        "beIN Sports HD 6 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "قنوات IPTV الرياضية"
+    ]),
+    ("ksa.1", "دوري روشن السعودي", [
+        "SSC 1 HD (Badr 26°E عرب سات / IPTV)",
+        "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
+        "Polsat Sport (Hotbird 13°E / IPTV)",
+        "Sport TV (Hispasat 30°W / IPTV)"
+    ]),
+    ("qat.1", "دوري نجوم قطر", [
+        "الكأس Alkass One (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "beIN Sports (Nilesat 7°W / Es'hailSat 26°E)"
+    ]),
+    ("mar.1", "البطولة المغربية", [
+        "الرياضية Arryadia (Nilesat 7°W / Hotbird 13°E / IPTV)"
+    ]),
+    ("egy.1", "الدوري المصري", [
+        "OnTime Sports 1 (Nilesat 7°W / IPTV)"
+    ])
+]
+
+TEAM_AR_KEYWORDS = {
+    "liverpool": "ليفربول", "arsenal": "أرسنال", "man city": "مانشستر سيتي",
+    "man united": "مانشستر يونايتد", "chelsea": "تشيلسي", "tottenham": "توتنهام",
+    "newcastle": "نيوكاسل", "aston villa": "أستون فيلا", "west ham": "وست هام",
+    "brighton": "برايتون", "everton": "إيفرتون", "fulham": "فولهام",
+    "leeds": "ليدز", "sunderland": "سندرلاند", "bournemouth": "بورنموث",
+    "brentford": "برينتفورد", "ipswich": "إبسويتش", "hull": "هال سيتي",
+    "wolves": "ولفرهامبتون", "wolverhampton": "ولفرهامبتون", "southampton": "ساوثهامبتون",
+    "burnley": "بيرنلي", "sheffield": "شيفيلد", "norwich": "نورويتش",
+    "nottingham": "نوتنجهام", "crystal palace": "كريستال بالاس", "leicester": "ليستر",
+    "real madrid": "ريال مدريد", "barcelona": "برشلونة", "atletico": "أتلتيكو مدريد",
+    "sevilla": "إشبيلية", "valencia": "فالنسيا", "villarreal": "فياريال",
+    "real sociedad": "ريال سوسيداد", "athletic club": "أتلتيك بلباو", "betis": "ريال بيتيس",
+    "getafe": "خيتافي", "osasuna": "أوساسونا", "celta": "سيلتا فيغو", "girona": "جيرونا",
+    "inter": "إنتر", "milan": "ميلان", "juventus": "يوفنتوس", "napoli": "نابولي",
+    "roma": "روما", "lazio": "لاتسيو", "atalanta": "أتالانتا", "fiorentina": "فيورنتينا",
+    "bologna": "بولونيا", "torino": "تورينو", "udinese": "أودينيزي",
+    "psg": "باريس", "paris": "باريس", "marseille": "مارسيليا", "lyon": "ليون",
+    "monaco": "موناكو", "lille": "ليل", "nice": "نيس", "rennes": "رين", "lens": "لانس",
+    "bayern": "بايرن", "dortmund": "دورتموند", "leverkusen": "ليفركوزن",
+    "leipzig": "لايبزيج", "stuttgart": "شتوتغارت", "frankfurt": "فرانكفورت",
+    "al hilal": "الهلال", "al nassr": "النصر", "al ittihad": "الاتحاد", "al ahli": "الأهلي",
+    "al shabab": "الشباب", "al ettifaq": "الاتفاق", "al taawoun": "التعاون",
+    "ajax": "أياكس", "psv": "آيندهوفن", "feyenoord": "فينورد",
+    "usm alger": "اتحاد العاصمة", "mc alger": "مولودية الجزائر", "cr belouizdad": "شباب بلوزداد",
+    "js kabylie": "شبيبة القبائل", "es setif": "وفاق سطيف", "cs constantine": "شباب قسنطينة",
+    "al ahly": "الأهلي", "zamalek": "الزمالك", "pyramids": "بيراميدز",
+    "wydad": "الوداد", "raja": "الرجاء", "far rabat": "الجيش الملكي",
+    "al sadd": "السد", "al duhail": "الدحيل", "al rayyan": "الريان", "al gharafa": "الغرافة"
+}
+
+def fetch_commentators():
+    comm_map = {}
+    cj = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+    opener.addheaders = [
+        ("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"),
+        ("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"),
+        ("Accept-Language", "ar,en-US;q=0.9,en;q=0.8")
+    ]
+    sources = [
+        "https://" + "btolat.com" + "/matches",
+        "https://" + "filgoal.com" + "/matches"
+    ]
+    for url in sources:
+        try:
+            with opener.open(url, timeout=12) as resp:
+                page = resp.read().decode("utf-8", errors="ignore")
+                clean_text = re.sub(r'<[^>]+>', ' | ', page)
+                clean_text = re.sub(r'(\s*\|\s*)+', ' | ', clean_text)
+
+                for eng_key, ar_name in TEAM_AR_KEYWORDS.items():
+                    if ar_name in clean_text and eng_key not in comm_map:
+                        idx = clean_text.find(ar_name)
+                        after_team = clean_text[idx:min(len(clean_text), idx + 220)]
+                        parts = [p.strip() for p in after_team.split('|') if p.strip()]
+                        for i, part in enumerate(parts):
+                            if any(ch_kw in part.upper() for ch_kw in ["BEIN", "SSC", "ALKASS", "الرياضية", "الوطنية", "العراقية", "الشارقة"]):
+                                if i + 1 < len(parts):
+                                    cand = parts[i + 1]
+                                    if re.match(r'^[\u0600-\u06FF\s]{4,30}$', cand) and not any(bad in cand for bad in ["لم تبدأ", "انتهت", "مباشر", "أخبار", "فيديو"]):
+                                        comm_map[eng_key] = cand
+                                        break
+        except Exception:
+            pass
+    return comm_map
+
+gmt1 = timezone(timedelta(hours=1))
+now_gmt1 = datetime.now(gmt1)
+seen_ids = set()
+matches = []
+active_leagues = {}
+commentators_dict = fetch_commentators()
+
+def find_commentator(home_name, away_name):
+    h_low = home_name.lower()
+    a_low = away_name.lower()
+    for eng_key, comm in commentators_dict.items():
+        if eng_key in h_low or eng_key in a_low:
+            return comm
+    return "غير محدد بعد"
+
+def build_channels_guide(official_list, default_list, commentator):
+    final_list = [f"🎙️ المعلق العربي: {commentator}"]
+    for d in default_list:
+        final_list.append(f"🛰️ {d}")
+    for ch in official_list:
+        ch_clean = ch.strip()
+        if ch_clean and not any(ch_clean.lower() in item.lower() for item in final_list):
+            if len(final_list) < 8:
+                final_list.append(f"📺 {ch_clean} (بث رسمي / IPTV)")
+    return final_list
+
+for code, league_name, default_channels in LEAGUES:
+    try:
+        url = f"{HOST}{PATH}{code}/scoreboard"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            for ev in data.get("events", []):
+                ev_id = ev.get("id")
+                if ev_id in seen_ids:
+                    continue
+                seen_ids.add(ev_id)
+                active_leagues[code] = league_name
+
+                ev_dt = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(gmt1)
+                state = ev["status"]["type"]["state"]
+                comp = ev["competitions"][0]
+                c0, c1 = comp["competitors"][0], comp["competitors"][1]
+                home = c0 if c0["homeAway"] == "home" else c1
+                away = c0 if c0["homeAway"] == "away" else c1
+
+                home_short = home["team"]["shortDisplayName"]
+                away_short = away["team"]["shortDisplayName"]
+                commentator = find_commentator(home_short, away_short)
+
+                official_channels = []
+                for b in comp.get("broadcasts", []):
+                    for name in b.get("names", []):
+                        if name and name not in official_channels:
+                            official_channels.append(name)
+                for gb in comp.get("geoBroadcasts", []):
+                    media_name = gb.get("media", {}).get("shortName", "")
+                    if media_name and media_name not in official_channels:
+                        official_channels.append(media_name)
+
+                channels_guide = build_channels_guide(official_channels, default_channels, commentator)
+
+                matches.append({
+                    "ts": ev_dt.timestamp(),
+                    "code": code,
+                    "league": league_name,
+                    "channels": channels_guide,
+                    "date": ev_dt.strftime("%d/%m"),
+                    "time": ev_dt.strftime("%H:%M"),
+                    "state": state,
+                    "clock": ev["status"].get("displayClock", ""),
+                    "home_name": home_short,
+                    "home_logo": home["team"].get("logo", "").replace("https://", "http://"),
+                    "home_score": home.get("score", "0"),
+                    "away_name": away_short,
+                    "away_logo": away["team"].get("logo", "").replace("https://", "http://"),
+                    "away_score": away.get("score", "0")
+                })
+    except Exception:
+        pass
+
+order = {"in": 1, "pre": 2, "post": 3}
+matches.sort(key=lambda x: (order.get(x["state"], 4), x["ts"]))
+
+first_active_code = ""
+for code, name, _ in LEAGUES:
+    if code in active_leagues:
+        first_active_code = code
+        break
+
+league_buttons_html = '<button class="tab-btn live-tab" tabindex="0" onclick="filterLeague(\'live\', this)">● مباشر</button>\n'
+for code, name, _ in LEAGUES:
+    if code in active_leagues:
+        active_cls = " active" if code == first_active_code else ""
+        league_buttons_html += f'<button class="tab-btn{active_cls}" tabindex="0" onclick="filterLeague(\'{code}\', this)">{html.escape(name)}</button>\n'
+
+FALLBACK_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
+
+cards_html = ""
+if not matches:
+    cards_html = '<p style="text-align:center; padding:40px; font-size:22px; color:#94a3b8;">لا توجد مباريات متاحة حالياً.</p>'
+else:
+    for ev in matches:
+        is_live = (ev["state"] == "in")
+        is_post = (ev["state"] == "post")
+        score_text = f'{ev["home_score"]} - {ev["away_score"]}' if (is_live or is_post) else ev["time"]
+        
+        if is_live:
+            status_html = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>'
+        elif is_post:
+            status_html = '<div class="finished">انتهت</div>'
+        else:
+            status_html = '<div class="upcoming">قادمة</div>'
+
+        channels_json = html.escape(json.dumps(ev["channels"], ensure_ascii=False))
+        match_title = html.escape(f"{ev['home_name']} × {ev['away_name']}")
+        display_style = "flex" if ev["code"] == first_active_code else "none"
+        h_logo = html.escape(ev["home_logo"]) if ev["home_logo"] else FALLBACK_SVG
+        a_logo = html.escape(ev["away_logo"]) if ev["away_logo"] else FALLBACK_SVG
+
+        cards_html += f'''
+        <div class="match-card" style="display:{display_style};" data-league="{ev['code']}" data-state="{ev['state']}" data-title="{match_title}" data-channels="{channels_json}" tabindex="0" onclick="openChannelsModal(this)">
+            <div class="teams">
+                <div class="team home">
+                    <span>{html.escape(ev['home_name'])}</span>
+                    <img src="{h_logo}" onerror="this.onerror=null;this.src='{FALLBACK_SVG}';" alt="">
+                </div>
+                <div class="center-col">
+                    <div class="league-top">{html.escape(ev['league'])}</div>
+                    <div class="score-box">
+                        <div class="date-tag">{ev['date']}</div>
+                        <div class="score">{score_text}</div>
+                        {status_html}
+                    </div>
+                </div>
+                <div class="team away">
+                    <img src="{a_logo}" onerror="this.onerror=null;this.src='{FALLBACK_SVG}';" alt="">
+                    <span>{html.escape(ev['away_name'])}</span>
+                </div>
+            </div>
+        </div>'''
+
+html_template = f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -6,1404 +307,114 @@
     <meta http-equiv="refresh" content="120">
     <title>جدول المباريات المباشرة (GMT+1)</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { background-color: #080b12; color: #ffffff; padding: 18px; }
+        * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }}
+        body {{ background-color: #080b12; color: #ffffff; padding: 18px; }}
         
-        .top-header {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 14px; padding: 0 5px;
-        }
-        .top-header h1 { font-size: 24px; color: #38bdf8; }
-        .update-time { font-size: 16px; color: #94a3b8; background: #151c2c; padding: 6px 14px; border-radius: 8px; }
+        .top-header {{
+            display: flex; justify-content: center; align-items: center; gap: 15px;
+            margin-bottom: 14px; text-align: center;
+        }}
+        .top-header h1 {{ font-size: 24px; color: #38bdf8; }}
+        .update-time {{ font-size: 16px; color: #94a3b8; background: #151c2c; padding: 6px 14px; border-radius: 8px; }}
 
-        .leagues-bar {
-            display: flex; flex-wrap: wrap; gap: 10px;
+        .leagues-bar {{
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
             background: #111827; padding: 14px; border-radius: 14px;
             margin-bottom: 18px; border: 1px solid #1f2937;
-        }
-        .tab-btn {
+        }}
+        .tab-btn {{
             background: #1e293b; color: #e2e8f0; border: 3px solid transparent;
             padding: 10px 18px; border-radius: 10px; font-weight: bold;
             font-size: 18px; cursor: pointer; transition: 0.15s;
-        }
-        .tab-btn.live-tab { color: #fca5a5; }
-        .tab-btn.active {
+        }}
+        .tab-btn.live-tab {{ color: #fca5a5; }}
+        .tab-btn.active {{
             background: #e50914; color: #ffffff; border-color: #ff4d57;
-        }
-        .tab-btn:focus, .tab-btn:hover {
+        }}
+        .tab-btn:focus, .tab-btn:hover {{
             border-color: #38bdf8; transform: scale(1.05); outline: none;
-        }
+        }}
 
-        .match-card {
-            background: #131b2e; border: 4px solid #1e293b; border-radius: 14px;
-            padding: 20px 26px; margin-bottom: 14px;
-            align-items: center; justify-content: space-between; cursor: pointer;
+        .match-card {{
+            background: #131b2e; border: 4px solid #1e293b; border-radius: 16px;
+            padding: 18px 24px; margin: 0 auto 14px auto; max-width: 980px;
+            align-items: center; justify-content: center; cursor: pointer;
             transition: 0.15s;
-        }
-        .match-card:focus, .match-card:hover {
+        }}
+        .match-card:focus, .match-card:hover {{
             border-color: #ff1e2d; background: #26121b; outline: none; transform: scale(1.015);
             box-shadow: 0 0 18px rgba(255, 30, 45, 0.45);
-        }
+        }}
 
-        .meta { width: 30%; display: flex; flex-direction: column; gap: 7px; }
-        .league-badge { font-size: 17px; color: #cbd5e1; font-weight: bold; }
-        .channel {
-            display: inline-block; background: #090d16; color: #38bdf8;
-            padding: 5px 12px; border-radius: 8px; font-weight: bold; font-size: 16px;
-            border: 1px solid #1e293b; width: fit-content;
-        }
-        .comm-badge {
-            display: inline-block; background: #1e1b2e; color: #fbbf24;
-            padding: 5px 12px; border-radius: 8px; font-weight: bold; font-size: 15px;
-            border: 1px solid #4c1d95; width: fit-content;
-        }
+        .teams {{ width: 100%; display: flex; align-items: center; justify-content: center; gap: 22px; }}
+        .team {{ width: 38%; display: flex; align-items: center; gap: 16px; font-weight: bold; font-size: 23px; }}
+        .team.home {{ justify-content: flex-end; text-align: left; }}
+        .team.away {{ justify-content: flex-start; text-align: right; }}
+        .team img {{ width: 62px; height: 62px; object-fit: contain; }}
 
-        .teams { width: 70%; display: flex; align-items: center; justify-content: center; gap: 22px; }
-        .team { width: 42%; display: flex; align-items: center; gap: 16px; font-weight: bold; font-size: 23px; }
-        .team.home { justify-content: flex-end; text-align: left; }
-        .team.away { justify-content: flex-start; text-align: right; }
-        .team img { width: 60px; height: 60px; object-fit: contain; }
+        .center-col {{
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-width: 175px; gap: 6px;
+        }}
+        .league-top {{
+            font-size: 14px; font-weight: bold; color: #38bdf8;
+            background: #0f172a; padding: 4px 14px; border-radius: 20px;
+            border: 1px solid #1e293b; text-align: center;
+        }}
 
-        .score-box {
-            background: #080b12; padding: 12px 22px; border-radius: 12px;
-            text-align: center; min-width: 135px; border: 2px solid #1e293b;
-        }
-        .date-tag { font-size: 14px; color: #94a3b8; margin-bottom: 4px; }
-        .score { font-size: 26px; font-weight: bold; color: #ffffff; letter-spacing: 1px; }
-        .live { color: #ff4757; font-size: 16px; font-weight: bold; margin-top: 4px; }
-        .upcoming { color: #2ed573; font-size: 16px; font-weight: bold; margin-top: 4px; }
-        .finished { color: #94a3b8; font-size: 16px; margin-top: 4px; }
+        .score-box {{
+            background: #080b12; padding: 10px 22px; border-radius: 12px;
+            text-align: center; width: 100%; border: 2px solid #1e293b;
+        }}
+        .date-tag {{ font-size: 13px; color: #94a3b8; margin-bottom: 3px; }}
+        .score {{ font-size: 26px; font-weight: bold; color: #ffffff; letter-spacing: 1px; }}
+        .live {{ color: #ff4757; font-size: 16px; font-weight: bold; margin-top: 4px; }}
+        .upcoming {{ color: #2ed573; font-size: 16px; font-weight: bold; margin-top: 4px; }}
+        .finished {{ color: #94a3b8; font-size: 16px; margin-top: 4px; }}
 
-        .modal-overlay {
+        .modal-overlay {{
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0, 0, 0, 0.88); z-index: 999;
             align-items: center; justify-content: center; padding: 20px;
-        }
-        .modal-box {
+        }}
+        .modal-box {{
             background: #131b2e; border: 3px solid #38bdf8; border-radius: 16px;
             width: 100%; max-width: 680px; padding: 24px; text-align: center;
-        }
-        .modal-title { font-size: 24px; color: #ffffff; margin-bottom: 6px; font-weight: bold; }
-        .modal-sub { font-size: 17px; color: #38bdf8; margin-bottom: 18px; font-weight: bold; }
-        .channels-list { display: flex; flex-direction: column; gap: 10px; max-height: 58vh; overflow-y: auto; }
-        .ch-item {
+        }}
+        .modal-title {{ font-size: 24px; color: #ffffff; margin-bottom: 6px; font-weight: bold; }}
+        .modal-sub {{ font-size: 17px; color: #38bdf8; margin-bottom: 18px; font-weight: bold; }}
+        .channels-list {{ display: flex; flex-direction: column; gap: 10px; max-height: 58vh; overflow-y: auto; }}
+        .ch-item {{
             background: #1e293b; color: #ffffff; border: 2px solid #334155;
             padding: 13px 18px; border-radius: 12px; font-size: 18px; font-weight: bold;
             text-align: right;
-        }
-        .ch-item.comm-item {
+        }}
+        .ch-item.comm-item {{
             background: #271a38; border-color: #fbbf24; color: #fde68a;
-        }
-        .close-btn {
+        }}
+        .close-btn {{
             margin-top: 18px; background: #e50914; color: #ffffff; border: 3px solid #ff4d57;
             padding: 12px 24px; border-radius: 10px; font-size: 19px; font-weight: bold; width: 100%; cursor: pointer;
-        }
-        .close-btn:focus, .close-btn:hover {
+        }}
+        .close-btn:focus, .close-btn:hover {{
             background: #ff1e2d; outline: none; transform: scale(1.02);
-        }
+        }}
     </style>
 </head>
 <body>
 
 <div class="top-header">
     <h1>⚽ دليل المباريات والمعلقين والأقمار</h1>
-    <div class="update-time">تحديث: 12:35 (GMT+1)</div>
+    <div class="update-time">تحديث: {now_gmt1.strftime('%H:%M')} (GMT+1)</div>
 </div>
 
 <div class="leagues-bar" id="leagues-bar">
-    <button class="tab-btn live-tab" tabindex="0" onclick="filterLeague('live', this)">● مباشر</button>
-<button class="tab-btn active" tabindex="0" onclick="filterLeague('eng.1', this)">الإنجليزي</button>
-<button class="tab-btn" tabindex="0" onclick="filterLeague('esp.1', this)">الإسباني</button>
-<button class="tab-btn" tabindex="0" onclick="filterLeague('ita.1', this)">الإيطالي</button>
-<button class="tab-btn" tabindex="0" onclick="filterLeague('fra.1', this)">الفرنسي</button>
-<button class="tab-btn" tabindex="0" onclick="filterLeague('ger.1', this)">الألماني</button>
-<button class="tab-btn" tabindex="0" onclick="filterLeague('ned.1', this)">الهولندي</button>
-<button class="tab-btn" tabindex="0" onclick="filterLeague('uefa.champions', this)">أبطال أوروبا</button>
-<button class="tab-btn" tabindex="0" onclick="filterLeague('uefa.europa', this)">الدوري الأوروبي</button>
-<button class="tab-btn" tabindex="0" onclick="filterLeague('caf.champions', this)">أبطال أفريقيا</button>
-<button class="tab-btn" tabindex="0" onclick="filterLeague('ksa.1', this)">السعودي</button>
-
+    {league_buttons_html}
 </div>
 
 <div id="matches-container">
     <p id="empty-msg" style="display:none; text-align:center; padding:40px; font-size:20px; color:#94a3b8;">لا توجد مباريات في هذا القسم حالياً.</p>
-    
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Aston Villa × Leeds" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Sport PL / Viaplay (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ DAZN 1 Portugal (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Spiler TV / Match4 (Thor 0.8°W / IPTV)&quot;, &quot;📺 Universo (بث رسمي / IPTV)&quot;, &quot;📺 USA Net (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports HD 1 (+6)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Aston Villa</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/362.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">26/12</div>
-                    <div class="score">13:30</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/357.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Leeds</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Everton × Sunderland" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Sport PL / Viaplay (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ DAZN 1 Portugal (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Spiler TV / Match4 (Thor 0.8°W / IPTV)&quot;, &quot;📺 USA Net (بث رسمي / IPTV)&quot;, &quot;📺 Universo (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports HD 1 (+6)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Everton</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/368.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">26/12</div>
-                    <div class="score">16:00</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/366.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Sunderland</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Fulham × Brighton" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Sport PL / Viaplay (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ DAZN 1 Portugal (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Spiler TV / Match4 (Thor 0.8°W / IPTV)&quot;, &quot;📺 Peacock (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports HD 1 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Fulham</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/370.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">26/12</div>
-                    <div class="score">16:00</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/331.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Brighton</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Ipswich × Brentford" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Sport PL / Viaplay (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ DAZN 1 Portugal (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Spiler TV / Match4 (Thor 0.8°W / IPTV)&quot;, &quot;📺 Peacock (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports HD 1 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Ipswich</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/373.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">26/12</div>
-                    <div class="score">16:00</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/337.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Brentford</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Spurs × Bournemouth" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Sport PL / Viaplay (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ DAZN 1 Portugal (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Spiler TV / Match4 (Thor 0.8°W / IPTV)&quot;, &quot;📺 Peacock (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports HD 1 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Spurs</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/367.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">26/12</div>
-                    <div class="score">16:00</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/349.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Bournemouth</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Hull × Liverpool" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Sport PL / Viaplay (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ DAZN 1 Portugal (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Spiler TV / Match4 (Thor 0.8°W / IPTV)&quot;, &quot;📺 NBC (بث رسمي / IPTV)&quot;, &quot;📺 Universo (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports HD 1 (+6)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Hull</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/306.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">26/12</div>
-                    <div class="score">18:30</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/364.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Liverpool</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:flex;" data-league="eng.1" data-state="pre" data-title="Newcastle × Man City" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Sport PL / Viaplay (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ DAZN 1 Portugal (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Spiler TV / Match4 (Thor 0.8°W / IPTV)&quot;, &quot;📺 NBC (بث رسمي / IPTV)&quot;, &quot;📺 Tele (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإنجليزي</div>
-                <div class="channel">📺 beIN Sports HD 1 (+6)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Newcastle</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/361.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">26/12</div>
-                    <div class="score">21:00</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/382.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Man City</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ksa.1" data-state="pre" data-title="Al Ettifaq × Al Fayha" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ SSC 1 HD (Badr 26°E عرب سات / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 السعودي</div>
-                <div class="channel">📺 SSC 1 HD (+3)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Al Ettifaq</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/8363.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">31/12</div>
-                    <div class="score">14:10</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/21827.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Al Fayha</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ksa.1" data-state="pre" data-title="Al Kholood × Al Hazem" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ SSC 1 HD (Badr 26°E عرب سات / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 السعودي</div>
-                <div class="channel">📺 SSC 1 HD (+3)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Al Kholood</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/22028.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">31/12</div>
-                    <div class="score">16:10</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/21964.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Al Hazem</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ksa.1" data-state="pre" data-title="Al Ittihad × Al Taawoun" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ SSC 1 HD (Badr 26°E عرب سات / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 السعودي</div>
-                <div class="channel">📺 SSC 1 HD (+3)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Al Ittihad</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2276.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">31/12</div>
-                    <div class="score">18:00</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/18459.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Al Taawoun</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" data-title="Brest × Marseille" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 4 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Plus (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports PL (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN FR (Astra 19.2°E / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الفرنسي</div>
-                <div class="channel">📺 beIN Sports HD 4 (+4)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Brest</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/6997.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">02/01</div>
-                    <div class="score">17:00</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/176.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Marseille</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" data-title="Monaco × Nice" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 4 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Plus (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports PL (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN FR (Astra 19.2°E / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الفرنسي</div>
-                <div class="channel">📺 beIN Sports HD 4 (+4)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Monaco</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/174.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">02/01</div>
-                    <div class="score">21:00</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2502.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Nice</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" data-title="Lorient × Auxerre" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 4 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Plus (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports PL (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN FR (Astra 19.2°E / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الفرنسي</div>
-                <div class="channel">📺 beIN Sports HD 4 (+4)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Lorient</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/273.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">02/01</div>
-                    <div class="score">21:00</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/172.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Auxerre</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" data-title="Toulouse × Angers" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 4 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Plus (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports PL (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN FR (Astra 19.2°E / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الفرنسي</div>
-                <div class="channel">📺 beIN Sports HD 4 (+4)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Toulouse</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/179.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">02/01</div>
-                    <div class="score">21:00</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/7868.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Angers</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="fra.1" data-state="pre" data-title="Troyes × Rennes" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 4 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Plus (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports PL (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN FR (Astra 19.2°E / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الفرنسي</div>
-                <div class="channel">📺 beIN Sports HD 4 (+4)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Troyes</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/170.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">02/01</div>
-                    <div class="score">21:00</div>
-                    <div class="upcoming">قادمة</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/169.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Rennes</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="Betis × Como" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Stars (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Extra / Polsat (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Betis</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/244.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">09/12</div>
-                    <div class="score">0 - 0</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2572.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Como</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="S Bratislava × Shakhtar" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Stars (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Extra / Polsat (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>S Bratislava</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/521.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">09/12</div>
-                    <div class="score">0 - 3</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/493.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Shakhtar</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="Arsenal × Real Madrid" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Stars (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Extra / Polsat (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Arsenal</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/359.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">09/12</div>
-                    <div class="score">2 - 4</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/86.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Real Madrid</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="Dortmund × Inter Milan" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Stars (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Extra / Polsat (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Dortmund</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/124.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">09/12</div>
-                    <div class="score">2 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/110.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Inter Milan</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="LASK Linz × Fenerbahce" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Stars (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Extra / Polsat (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>LASK Linz</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/4411.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">09/12</div>
-                    <div class="score">2 - 2</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/436.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Fenerbahce</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="Lens × Bodo/Glimt" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Stars (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Extra / Polsat (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 CBSSN (بث رسمي / IPTV)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+6)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Lens</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/175.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">09/12</div>
-                    <div class="score">4 - 0</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2980.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Bodo/Glimt</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="Liverpool × FC Porto" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Stars (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Extra / Polsat (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Liverpool</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/364.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">09/12</div>
-                    <div class="score">1 - 2</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/437.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>FC Porto</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="PSV × Atlético" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Stars (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Extra / Polsat (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>PSV</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/148.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">09/12</div>
-                    <div class="score">1 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/1068.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Atlético</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.champions" data-state="post" data-title="Stuttgart × Lille" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ 5 Sport / 5 Stars (Amos 4°W / IPTV)&quot;, &quot;🛰️ Canal+ Extra / Polsat (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أوروبا</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Stuttgart</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/134.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">09/12</div>
-                    <div class="score">0 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/166.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Lille</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Anderlecht × Hoffenheim" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Anderlecht</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/441.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">1 - 4</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/7911.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Hoffenheim</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Ararat-Armenia × NEC" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Ararat-Armenia</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/20024.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">2 - 3</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/147.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>NEC</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="AZ Alkmaar × Sturm Graz" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>AZ Alkmaar</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/140.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">1 - 0</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/3746.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Sturm Graz</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Hapoel Be&#x27;er × Juventus" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Hapoel Be&#x27;er</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/13083.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">1 - 5</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/111.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Juventus</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Jagiellonia  × C Palace" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Jagiellonia </span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/11505.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">2 - 2</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/384.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>C Palace</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Marseille × Celta Vigo" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 CBSSN (بث رسمي / IPTV)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+6)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Marseille</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/176.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">1 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/85.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Celta Vigo</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="NK Celje × Olympiacos" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>NK Celje</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/3362.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">1 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/435.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Olympiacos</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Omonia × Celtic" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Omonia</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/617.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">2 - 3</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/256.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Celtic</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Rennes × Dinamo Zagreb" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Rennes</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/169.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">2 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/597.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Dinamo Zagreb</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Milan × Sunderland" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Milan</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/103.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">3 - 0</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/366.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Sunderland</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Bournemouth × Viktoria Plzen" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Bournemouth</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/349.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">2 - 3</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/11706.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Viktoria Plzen</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Leverkusen × Besiktas" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Leverkusen</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/131.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">4 - 0</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/1895.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Besiktas</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Benfica × OFI Crete" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Benfica</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/1929.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">6 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/1010.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>OFI Crete</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Lech Poznan × Ferencvaros" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Lech Poznan</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2990.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">2 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/622.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Ferencvaros</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Levski Sofia × Lillestrom" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Levski Sofia</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/490.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">3 - 3</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/987.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Lillestrom</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Lyon × Union SG" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 CBSSN (بث رسمي / IPTV)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+6)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Lyon</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/167.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">2 - 2</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/5807.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Union SG</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="RB Salzburg × Sparta" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>RB Salzburg</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2790.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">1 - 0</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/433.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Sparta</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="uefa.europa" data-state="post" data-title="Real Sociedad × Torreense" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 1 / 2 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport Premium (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV / DAZN PT (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الدوري الأوروبي</div>
-                <div class="channel">📺 beIN Sports HD 1 / 2 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Real Sociedad</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/89.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">10/12</div>
-                    <div class="score">3 - 2</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/21615.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Torreense</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" data-title="NEC × ADO Den Haag" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 4 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ ESPN NL (Astra 23.5°E / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الهولندي</div>
-                <div class="channel">📺 beIN Sports (+3)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>NEC</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/147.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">3 - 0</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2726.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>ADO Den Haag</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" data-title="Fiorentina × Bologna" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ AD Sports Premium 1 (Nilesat 7°W / IPTV)&quot;, &quot;🛰️ ONE 2 Sport (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports 1 / Sky Calcio (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Digi Sport / Arena Sport (Thor 0.8°W / IPTV)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 AD Sports Premium 1 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Fiorentina</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/109.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">1 - 3</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/107.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Bologna</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" data-title="Feyenoord × FC Twente" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 4 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ ESPN NL (Astra 23.5°E / IPTV)&quot;, &quot;📺 ESPN+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الهولندي</div>
-                <div class="channel">📺 beIN Sports (+4)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Feyenoord</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/142.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">1 - 4</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/152.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>FC Twente</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" data-title="Cambuur × FC Groningen" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 4 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ ESPN NL (Astra 23.5°E / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الهولندي</div>
-                <div class="channel">📺 beIN Sports (+3)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Cambuur</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/3736.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">1 - 2</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/145.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>FC Groningen</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" data-title="Torino × Cagliari" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ AD Sports Premium 1 (Nilesat 7°W / IPTV)&quot;, &quot;🛰️ ONE 2 Sport (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports 1 / Sky Calcio (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Digi Sport / Arena Sport (Thor 0.8°W / IPTV)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 AD Sports Premium 1 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Torino</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/239.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">1 - 0</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2925.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Cagliari</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" data-title="Venezia × Monza" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ AD Sports Premium 1 (Nilesat 7°W / IPTV)&quot;, &quot;🛰️ ONE 2 Sport (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports 1 / Sky Calcio (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Digi Sport / Arena Sport (Thor 0.8°W / IPTV)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 AD Sports Premium 1 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Venezia</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/17530.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">1 - 2</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/4007.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Monza</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ger.1" data-state="post" data-title="Freiburg × Stuttgart" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 5 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports PL (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ DAZN Portugal (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Sky Bundesliga (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Fandango (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الألماني</div>
-                <div class="channel">📺 beIN Sports HD 5 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Freiburg</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/126.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">2 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/134.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Stuttgart</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" data-title="Go Ahead Eagles × Ajax" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 4 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ ESPN NL (Astra 23.5°E / IPTV)&quot;, &quot;📺 ESPN+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الهولندي</div>
-                <div class="channel">📺 beIN Sports (+4)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Go Ahead Eagles</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/3706.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">0 - 0</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/139.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Ajax</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="caf.champions" data-state="post" data-title="Colombe × O Pirates" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 6 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ قنوات IPTV الرياضية&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أفريقيا</div>
-                <div class="channel">📺 beIN Sports HD 6 (+1)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Colombe</span>
-                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">0 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/7085.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>O Pirates</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="caf.champions" data-state="post" data-title="Wiliete × FC Nouadhibo" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 6 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ قنوات IPTV الرياضية&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 أبطال أفريقيا</div>
-                <div class="channel">📺 beIN Sports HD 6 (+1)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Wiliete</span>
-                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">1 - 0</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>FC Nouadhibo</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ger.1" data-state="post" data-title="Union Berlin × Hoffenheim" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 5 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports PL (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ DAZN Portugal (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Sky Bundesliga (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Fandango (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الألماني</div>
-                <div class="channel">📺 beIN Sports HD 5 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Union Berlin</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/598.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">1 - 5</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/7911.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Hoffenheim</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" data-title="Genoa × Udinese" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ AD Sports Premium 1 (Nilesat 7°W / IPTV)&quot;, &quot;🛰️ ONE 2 Sport (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports 1 / Sky Calcio (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Digi Sport / Arena Sport (Thor 0.8°W / IPTV)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 AD Sports Premium 1 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Genoa</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/3263.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">0 - 2</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/118.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Udinese</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ger.1" data-state="post" data-title="Schalke × Gladbach" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 5 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 2 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports PL (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ DAZN Portugal (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Sky Bundesliga (Astra 19.2°E / Thor 0.8°W)&quot;, &quot;📺 Fandango (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الألماني</div>
-                <div class="channel">📺 beIN Sports HD 5 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Schalke</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/133.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">2 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/268.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Gladbach</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ned.1" data-state="post" data-title="PSV × PEC Zwolle" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ Sport 1 / Sport 4 (Amos 4°W / IPTV)&quot;, &quot;🛰️ Polsat Sport (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ ESPN NL (Astra 23.5°E / IPTV)&quot;, &quot;📺 ESPN+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الهولندي</div>
-                <div class="channel">📺 beIN Sports (+4)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>PSV</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/148.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">1 - 0</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/2565.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>PEC Zwolle</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="ita.1" data-state="post" data-title="Atalanta × Napoli" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ AD Sports Premium 1 (Nilesat 7°W / IPTV)&quot;, &quot;🛰️ ONE 2 Sport (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports 1 / Sky Calcio (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ Sport TV (Hispasat 30°W / IPTV)&quot;, &quot;🛰️ Digi Sport / Arena Sport (Thor 0.8°W / IPTV)&quot;, &quot;📺 Paramount+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإيطالي</div>
-                <div class="channel">📺 AD Sports Premium 1 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Atalanta</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/105.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">20/12</div>
-                    <div class="score">2 - 2</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/114.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Napoli</span>
-                </div>
-            </div>
-        </div>
-        <div class="match-card" style="display:none;" data-league="esp.1" data-state="post" data-title="Athletic × Betis" data-channels="[&quot;🎙️ المعلق العربي: غير محدد بعد&quot;, &quot;🛰️ beIN Sports HD 3 (Nilesat 7°W / Es&#x27;hailSat 26°E / IPTV)&quot;, &quot;🛰️ ONE Sport (Amos 4°W / IPTV)&quot;, &quot;🛰️ Eleven Sports 1 / Canal+ PL (Hotbird 13°E / IPTV)&quot;, &quot;🛰️ DAZN LaLiga / Movistar (Astra 19.2°E / Hispasat 30°W)&quot;, &quot;🛰️ Digi Sport 1 / Nova Sport (Thor 0.8°W / IPTV)&quot;, &quot;📺 ESPN+ (بث رسمي / IPTV)&quot;]" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 الإسباني</div>
-                <div class="channel">📺 beIN Sports HD 3 (+5)</div>
-                
-            </div>
-            <div class="teams">
-                <div class="team home">
-                    <span>Athletic</span>
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/93.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                </div>
-                <div class="score-box">
-                    <div class="date-tag">21/12</div>
-                    <div class="score">2 - 1</div>
-                    <div class="finished">انتهت</div>
-                </div>
-                <div class="team away">
-                    <img src="http://a.espncdn.com/i/teamlogos/soccer/500/244.png" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>';" alt="">
-                    <span>Betis</span>
-                </div>
-            </div>
-        </div>
+    {cards_html}
 </div>
 
 <div class="modal-overlay" id="channels-modal" onclick="closeChannelsModal()">
@@ -1418,14 +429,14 @@
 <script>
 var lastFocusedCard = null;
 
-function filterLeague(filterKey, btn) {
+function filterLeague(filterKey, btn) {{
     var btns = document.querySelectorAll('.tab-btn');
     for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
     btn.classList.add('active');
 
     var cards = document.querySelectorAll('.match-card');
     var visibleCount = 0;
-    for (var i = 0; i < cards.length; i++) {
+    for (var i = 0; i < cards.length; i++) {{
         var card = cards[i];
         var lg = card.getAttribute('data-league');
         var st = card.getAttribute('data-state');
@@ -1433,12 +444,12 @@ function filterLeague(filterKey, btn) {
 
         card.style.display = show ? 'flex' : 'none';
         if (show) visibleCount++;
-    }
+    }}
     var emptyMsg = document.getElementById('empty-msg');
     if (emptyMsg) emptyMsg.style.display = (visibleCount === 0) ? 'block' : 'none';
-}
+}}
 
-function openChannelsModal(cardEl) {
+function openChannelsModal(cardEl) {{
     lastFocusedCard = cardEl;
     var title = cardEl.getAttribute('data-title');
     var channels = JSON.parse(cardEl.getAttribute('data-channels') || '[]');
@@ -1447,21 +458,24 @@ function openChannelsModal(cardEl) {
     var listContainer = document.getElementById('modal-channels-list');
     listContainer.innerHTML = '';
 
-    for (var i = 0; i < channels.length; i++) {
+    for (var i = 0; i < channels.length; i++) {{
         var div = document.createElement('div');
         div.className = (i === 0) ? 'ch-item comm-item' : 'ch-item';
         div.innerText = channels[i];
         listContainer.appendChild(div);
-    }
+    }}
 
     document.getElementById('channels-modal').style.display = 'flex';
     document.getElementById('modal-close-btn').focus();
-}
+}}
 
-function closeChannelsModal() {
+function closeChannelsModal() {{
     document.getElementById('channels-modal').style.display = 'none';
     if (lastFocusedCard) lastFocusedCard.focus();
-}
+}}
 </script>
 </body>
-</html>
+</html>'''
+
+with open("matches.html", "w", encoding="utf-8") as f:
+    f.write(html_template)
