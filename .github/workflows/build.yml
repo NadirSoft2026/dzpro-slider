@@ -9,13 +9,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Run and Push
         run: |
-          TOKEN="${{ secrets.GITHUB_TOKEN }}"
-          REPO="${{ github.repository }}"
-          URL=$(printf "https://x-access-token:%s@github.com" "$TOKEN" "$REPO")
-          git clone "$URL" repo
-          cd repo
           git config user.name "bot"
           git config user.email "bot@github.com"
           for i in {1..2}; do
