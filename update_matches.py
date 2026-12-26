@@ -1,4 +1,5 @@
 import urllib.request
+import http.cookiejar
 import json
 import html
 import re
@@ -89,7 +90,6 @@ LEAGUES = [
     ])
 ]
 
-# قاموس شامل لربط أسماء الأندية في ESPN بأسمائها في موقع بطولات
 TEAM_AR_KEYWORDS = {
     "liverpool": "ليفربول", "arsenal": "أرسنال", "man city": "مانشستر سيتي",
     "man united": "مانشستر يونايتد", "chelsea": "تشيلسي", "tottenham": "توتنهام",
@@ -99,13 +99,16 @@ TEAM_AR_KEYWORDS = {
     "brentford": "برينتفورد", "ipswich": "إبسويتش", "hull": "هال سيتي",
     "wolves": "ولفرهامبتون", "wolverhampton": "ولفرهامبتون", "southampton": "ساوثهامبتون",
     "burnley": "بيرنلي", "sheffield": "شيفيلد", "norwich": "نورويتش",
+    "nottingham": "نوتنجهام", "crystal palace": "كريستال بالاس", "leicester": "ليستر",
     "real madrid": "ريال مدريد", "barcelona": "برشلونة", "atletico": "أتلتيكو مدريد",
     "sevilla": "إشبيلية", "valencia": "فالنسيا", "villarreal": "فياريال",
     "real sociedad": "ريال سوسيداد", "athletic club": "أتلتيك بلباو", "betis": "ريال بيتيس",
+    "getafe": "خيتافي", "osasuna": "أوساسونا", "celta": "سيلتا فيغو", "girona": "جيرونا",
     "inter": "إنتر", "milan": "ميلان", "juventus": "يوفنتوس", "napoli": "نابولي",
     "roma": "روما", "lazio": "لاتسيو", "atalanta": "أتالانتا", "fiorentina": "فيورنتينا",
+    "bologna": "بولونيا", "torino": "تورينو", "udinese": "أودينيزي",
     "psg": "باريس", "paris": "باريس", "marseille": "مارسيليا", "lyon": "ليون",
-    "monaco": "موناكو", "lille": "ليل", "nice": "نيس",
+    "monaco": "موناكو", "lille": "ليل", "nice": "نيس", "rennes": "رين", "lens": "لانس",
     "bayern": "بايرن", "dortmund": "دورتموند", "leverkusen": "ليفركوزن",
     "leipzig": "لايبزيج", "stuttgart": "شتوتغارت", "frankfurt": "فرانكفورت",
     "al hilal": "الهلال", "al nassr": "النصر", "al ittihad": "الاتحاد", "al ahli": "الأهلي",
@@ -119,39 +122,59 @@ TEAM_AR_KEYWORDS = {
 }
 
 def fetch_btolat_commentators():
-    """جلب أسماء المعلقين من موقع بطولات btolat.com"""
+    """جلب أسماء المعلقين من بطولات وكووورة"""
     comm_map = {}
-    url = "https://" + "btolat.com" + "/match-score"
-    try:
-        req = urllib.request.Request(url, headers={
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-            "Accept": "text/html,application/xhtml+xml"
-        })
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            page = resp.read().decode("utf-8", errors="ignore")
-            # تنظيف الوسوم وترك النصوص مفصولة بـ |
-            clean_text = re.sub(r'<[^>]+>', ' | ', page)
-            clean_text = re.sub(r'(\s*\|\s*)+', ' | ', clean_text)
+    cj = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+    opener.addheaders = [
+        ("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"),
+        ("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"),
+        ("Accept-Language", "ar,en-US;q=0.9,en;q=0.8")
+    ]
 
-            # البحث عن كل فريق عربي في الصفحة واستخراج القناة والمعلق الذي يليه
-            for eng_key, ar_name in TEAM_AR_KEYWORDS.items():
-                if ar_name in clean_text and eng_key not in comm_map:
-                    idx = clean_text.find(ar_name)
-                    # أخذ النص بعد اسم الفريق مباشرة (حيث تظهر القناة ثم اسم المعلق)
-                    after_team = clean_text[idx:min(len(clean_text), idx + 180)]
-                    parts = [p.strip() for p in after_team.split('|') if p.strip()]
-                    
-                    # البحث في الأجزاء التالية عن اسم المعلق (يكون بعد اسم القناة مثل BEIN SPORTS 1)
-                    for i, part in enumerate(parts):
-                        if any(ch_kw in part.upper() for ch_kw in ["BEIN", "SSC", "ALKASS", "الرياضية", "الوطنية", "العراقية", "الشارقة"]):
-                            if i + 1 < len(parts):
-                                candidate = parts[i + 1]
-                                # التأكد أن النص عربي ويمثل اسم شخص (من كلمتين أو ثلاث)
-                                if re.match(r'^[\u0600-\u06FF\s]{4,30}$', candidate) and "لم تبدأ" not in candidate and "انتهت" not in candidate:
-                                    comm_map[eng_key] = candidate
+    urls = [
+        "https://" + "btolat.com" + "/match-score",
+        "https://" + "btolat.com" + "/matches",
+        "https://" + "kooora.com" + "/?region=-1&area=0"
+    ]
+
+    for url in urls:
+        try:
+            with opener.open(url, timeout=12) as resp:
+                raw_bytes = resp.read()
+                try:
+                    page = raw_bytes.decode("utf-8")
+                except UnicodeDecodeError:
+                    page = raw_bytes.decode("windows-1256", errors="ignore")
+
+                clean_text = re.sub(r'<[^>]+>', ' | ', page)
+                clean_text = re.sub(r'(\s*\|\s*)+', ' | ', clean_text)
+
+                for eng_key, ar_name in TEAM_AR_KEYWORDS.items():
+                    if ar_name in clean_text and eng_key not in comm_map:
+                        idx = clean_text.find(ar_name)
+                        after_team = clean_text[idx:min(len(clean_text), idx + 220)]
+                        parts = [p.strip() for p in after_team.split('|') if p.strip()]
+
+                        for i, part in enumerate(parts):
+                            if any(ch_kw in part.upper() for ch_kw in ["BEIN", "SSC", "ALKASS", "الرياضية", "الوطنية", "العراقية", "الشارقة"]):
+                                if i + 1 < len(parts):
+                                    cand = parts[i + 1]
+                                    if re.match(r'^[\u0600-\u06FF\s]{4,30}$', cand) and not any(bad in cand for bad in ["لم تبدأ", "انتهت", "مباشر", "أخبار", "فيديو"]):
+                                        comm_map[eng_key] = cand
+                                        break
+                            if "تعليق" in part:
+                                m = re.search(r'تعليق\s*[:\-]*\s*([\u0600-\u06FF\s]{4,30})', part)
+                                if m:
+                                    comm_map[eng_key] = m.group(1).strip()
                                     break
-    except Exception:
-        pass
+                                elif i + 1 < len(parts) and re.match(r'^[\u0600-\u06FF\s]{4,30}$', parts[i + 1]):
+                                    comm_map[eng_key] = parts[i + 1]
+                                    break
+        except Exception as e:
+            print("Source error:", url, e)
+
+    print("Commentators found:", len(comm_map), comm_map)
     return comm_map
 
 gmt1 = timezone(timedelta(hours=1))
