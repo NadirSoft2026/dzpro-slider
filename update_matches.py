@@ -1,329 +1,242 @@
-import urllib.request
 import json
 import html
 import re
 from datetime import datetime, timedelta, timezone
-
-try:
-    import cloudscraper
-    from bs4 import BeautifulSoup
-    HAS_SCRAPER = True
-except ImportError:
-    HAS_SCRAPER = False
-
-HOST = "https://" + "site.api." + "espn.com"
-PATH = "/apis/site/v2/sports/soccer/"
-
-LEAGUES = [
-    ("alg.1", "الرابطة الجزائرية", [
-        "ENTV الأرضية (Nilesat 7°W / IPTV)",
-        "القناة الشبابية TV6 (Nilesat 7°W / IPTV)"
-    ]),
-    ("eng.1", "الدوري الإنجليزي", [
-        "beIN Sports HD 1 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
-        "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
-        "Canal+ Sport PL / Viaplay (Hotbird 13°E / IPTV)",
-        "DAZN 1 Portugal (Hispasat 30°W / IPTV)",
-        "Spiler TV / Match4 (Thor 0.8°W / IPTV)"
-    ]),
-    ("esp.1", "الدوري الإسباني", [
-        "beIN Sports HD 3 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
-        "ONE Sport (Amos 4°W / IPTV)",
-        "Eleven Sports 1 / Canal+ PL (Hotbird 13°E / IPTV)",
-        "DAZN LaLiga / Movistar (Astra 19.2°E / Hispasat 30°W)",
-        "Digi Sport 1 / Nova Sport (Thor 0.8°W / IPTV)"
-    ]),
-    ("ita.1", "الدوري الإيطالي", [
-        "AD Sports Premium 1 (Nilesat 7°W / IPTV)",
-        "ONE 2 Sport (Amos 4°W / IPTV)",
-        "Eleven Sports 1 / Sky Calcio (Hotbird 13°E / IPTV)",
-        "Sport TV (Hispasat 30°W / IPTV)",
-        "Digi Sport / Arena Sport (Thor 0.8°W / IPTV)"
-    ]),
-    ("fra.1", "الدوري الفرنسي", [
-        "beIN Sports HD 4 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
-        "5 Sport / 5 Plus (Amos 4°W / IPTV)",
-        "Eleven Sports PL (Hotbird 13°E / IPTV)",
-        "Sport TV (Hispasat 30°W / IPTV)",
-        "Canal+ / DAZN FR (Astra 19.2°E / IPTV)"
-    ]),
-    ("ger.1", "الدوري الألماني", [
-        "beIN Sports HD 5 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
-        "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
-        "Eleven Sports PL (Hotbird 13°E / IPTV)",
-        "DAZN Portugal (Hispasat 30°W / IPTV)",
-        "Sky Bundesliga (Astra 19.2°E / Thor 0.8°W)"
-    ]),
-    ("ned.1", "الدوري الهولندي", [
-        "beIN Sports (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
-        "Sport 1 / Sport 4 (Amos 4°W / IPTV)",
-        "Polsat Sport (Hotbird 13°E / IPTV)",
-        "ESPN NL (Astra 23.5°E / IPTV)"
-    ]),
-    ("uefa.champions", "دوري أبطال أوروبا", [
-        "beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
-        "5 Sport / 5 Stars (Amos 4°W / IPTV)",
-        "Canal+ Extra / Polsat (Hotbird 13°E / IPTV)",
-        "Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)",
-        "Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)"
-    ]),
-    ("uefa.europa", "الدوري الأوروبي", [
-        "beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
-        "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
-        "Polsat Sport Premium (Hotbird 13°E / IPTV)",
-        "Sport TV / DAZN PT (Hispasat 30°W / IPTV)",
-        "Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)"
-    ]),
-    ("caf.champions", "دوري أبطال أفريقيا", [
-        "beIN Sports HD 6 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
-        "قنوات IPTV الرياضية"
-    ]),
-    ("afc.champions", "دوري أبطال آسيا", [
-        "beIN Sports AFC (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
-        "SSC / الكأس (Badr 26°E / IPTV)"
-    ]),
-    ("ksa.1", "دوري روشن السعودي", [
-        "SSC 1 HD (Badr 26°E عرب سات / IPTV)",
-        "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
-        "Polsat Sport (Hotbird 13°E / IPTV)",
-        "Sport TV (Hispasat 30°W / IPTV)"
-    ]),
-    ("qat.1", "دوري نجوم قطر", [
-        "الكأس Alkass One (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
-        "beIN Sports (Nilesat 7°W / Es'hailSat 26°E)"
-    ]),
-    ("mar.1", "البطولة المغربية", [
-        "الرياضية Arryadia (Nilesat 7°W / Hotbird 13°E / IPTV)"
-    ]),
-    ("tun.1", "الرابطة التونسية", [
-        "الوطنية 1 / 2 (Nilesat 7°W / Badr 26°E / IPTV)"
-    ]),
-    ("egy.1", "الدوري المصري", [
-        "OnTime Sports 1 (Nilesat 7°W / IPTV)"
-    ]),
-    ("irq.1", "الدوري العراقي", [
-        "العراقية الرياضية (Nilesat 7°W / IPTV)"
-    ]),
-    ("jor.1", "الدوري الأردني", [
-        "الأردن الرياضية (Nilesat 7°W / IPTV)"
-    ]),
-    ("eng.fa", "كأس الاتحاد الإنجليزي", [
-        "beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)"
-    ]),
-    ("esp.copa_del_rey", "كأس ملك إسبانيا", [
-        "SSC 1 HD (Badr 26°E / IPTV)"
-    ])
-]
-
-TEAM_AR_KEYWORDS = {
-    "liverpool": "ليفربول", "arsenal": "أرسنال", "man city": "مانشستر سيتي",
-    "man united": "مانشستر يونايتد", "chelsea": "تشيلسي", "tottenham": "توتنهام",
-    "newcastle": "نيوكاسل", "aston villa": "أستون فيلا", "west ham": "وست هام",
-    "brighton": "برايتون", "everton": "إيفرتون", "fulham": "فولهام",
-    "leeds": "ليدز", "sunderland": "سندرلاند", "bournemouth": "بورنموث",
-    "brentford": "برينتفورد", "ipswich": "إبسويتش", "hull": "هال سيتي",
-    "wolves": "ولفرهامبتون", "wolverhampton": "ولفرهامبتون", "southampton": "ساوثهامبتون",
-    "burnley": "بيرنلي", "sheffield": "شيفيلد", "norwich": "نورويتش",
-    "nottingham": "نوتنجهام", "crystal palace": "كريستال بالاس", "leicester": "ليستر",
-    "real madrid": "ريال مدريد", "barcelona": "برشلونة", "atletico": "أتلتيكو مدريد",
-    "sevilla": "إشبيلية", "valencia": "فالنسيا", "villarreal": "فياريال",
-    "real sociedad": "ريال سوسيداد", "athletic club": "أتلتيك بلباو", "betis": "ريال بيتيس",
-    "getafe": "خيتافي", "osasuna": "أوساسونا", "celta": "سيلتا فيغو", "girona": "جيرونا",
-    "inter": "إنتر", "milan": "ميلان", "juventus": "يوفنتوس", "napoli": "نابولي",
-    "roma": "روما", "lazio": "لاتسيو", "atalanta": "أتالانتا", "fiorentina": "فيورنتينا",
-    "bologna": "بولونيا", "torino": "تورينو", "udinese": "أودينيزي",
-    "psg": "باريس", "paris": "باريس", "marseille": "مارسيليا", "lyon": "ليون",
-    "monaco": "موناكو", "lille": "ليل", "nice": "نيس", "rennes": "رين", "lens": "لانس",
-    "bayern": "بايرن", "dortmund": "دورتموند", "leverkusen": "ليفركوزن",
-    "leipzig": "لايبزيج", "stuttgart": "شتوتغارت", "frankfurt": "فرانكفورت",
-    "al hilal": "الهلال", "al nassr": "النصر", "al ittihad": "الاتحاد", "al ahli": "الأهلي",
-    "al shabab": "الشباب", "al ettifaq": "الاتفاق", "al taawoun": "التعاون",
-    "ajax": "أياكس", "psv": "آيندهوفن", "feyenoord": "فينورد",
-    "usm alger": "اتحاد العاصمة", "mc alger": "مولودية الجزائر", "cr belouizdad": "شباب بلوزداد",
-    "js kabylie": "شبيبة القبائل", "es setif": "وفاق سطيف", "cs constantine": "شباب قسنطينة",
-    "al ahly": "الأهلي", "zamalek": "الزمالك", "pyramids": "بيراميدز",
-    "wydad": "الوداد", "raja": "الرجاء", "far rabat": "الجيش الملكي",
-    "esperance": "الترجي", "etoile": "النجم الساحلي", "club africain": "الإفريقي", "cs sfaxien": "الصفاقسي",
-    "al sadd": "السد", "al duhail": "الدحيل", "al rayyan": "الريان", "al gharafa": "الغرافة"
-}
-
-def fetch_commentators():
-    """استخراج المعلقين من وسوم match-footer و sc-interp في موقع بطولات"""
-    comm_map = {}
-    if not HAS_SCRAPER:
-        return comm_map
-    try:
-        scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-        url = "https://" + "www.btolat.com" + "/match-score"
-        resp = scraper.get(url, timeout=15)
-        if resp.status_code == 200:
-            soup = BeautifulSoup(resp.text, "html.parser")
-            # البحث عن كل حاوية مباراة تحتوي على .match-footer
-            for footer in soup.find_all("div", class_="match-footer"):
-                parent = footer.parent
-                if not parent:
-                    continue
-                # استخراج أسماء الفريقين من الحاوية الأب
-                teams_text = " ".join([t.get_text(strip=True) for t in parent.find_all("a", class_="team")])
-                # استخراج وسوم sc-interp: الأول هو القناة والثاني هو المعلق
-                interps = [s.get_text(strip=True) for s in footer.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
-                if len(interps) >= 2:
-                    channel_ar = interps[0]
-                    commentator_ar = interps[1]
-                    for eng_key, ar_name in TEAM_AR_KEYWORDS.items():
-                        if ar_name in teams_text:
-                            comm_map[eng_key] = (commentator_ar, channel_ar)
-    except Exception as e:
-        print("Scraper error:", e)
-    print("Commentators matched:", comm_map)
-    return comm_map
+import cloudscraper
+from bs4 import BeautifulSoup
 
 gmt1 = timezone(timedelta(hours=1))
 now_gmt1 = datetime.now(gmt1)
-seen_ids = set()
-matches = []
-active_leagues = {}
-commentators_dict = fetch_commentators()
+today_str = now_gmt1.strftime("%Y-%m-%d")
+tomorrow_str = (now_gmt1 + timedelta(days=1)).strftime("%Y-%m-%d")
 
-def find_commentator_info(home_name, away_name):
-    h_low = home_name.lower()
-    a_low = away_name.lower()
-    for eng_key, info in commentators_dict.items():
-        if eng_key in h_low or eng_key in a_low:
-            return info # (commentator, official_ar_channel)
-    return ("غير محدد بعد", "")
+# قائمة البطولات الرئيسية التي تظهر كأزرار ثابتة في الأعلى
+MAIN_TABS = [
+    ("alg", "الرابطة الجزائرية"),
+    ("eng", "الدوري الإنجليزي"),
+    ("esp", "الدوري الإسباني"),
+    ("ita", "الدوري الإيطالي"),
+    ("fra", "الدوري الفرنسي"),
+    ("ger", "الدوري الألماني"),
+    ("ned", "الدوري الهولندي"),
+    ("ucl", "دوري أبطال أوروبا"),
+    ("uel", "الدوري الأوروبي"),
+    ("caf", "دوري أبطال أفريقيا"),
+    ("ksa", "الدوري السعودي"),
+    ("qat", "الدوري القطري"),
+    ("mar", "الدوري المغربي"),
+    ("tun", "الدوري التونسي"),
+    ("egy", "الدوري المصري"),
+    ("irq", "الدوري العراقي"),
+    ("jor", "الدوري الأردني")
+]
 
-def build_channels_guide(official_list, default_list, commentator, ar_channel):
-    final_list = [f"🎙️ المعلق العربي: {commentator}"]
-    if ar_channel:
-        final_list.append(f"🇸🇦 {ar_channel} (القناة الناقلة الرسمية)")
-    for d in default_list:
-        final_list.append(f"🛰️ {d}")
-    for ch in official_list:
-        ch_clean = ch.strip()
-        if ch_clean and not any(ch_clean.lower() in item.lower() for item in final_list):
-            if len(final_list) < 8:
-                final_list.append(f"📺 {ch_clean} (بث عالمي / IPTV)")
-    return final_list
+def map_league_code(ar_league):
+    t = ar_league.strip()
+    if "الجزائر" in t: return "alg"
+    if "الإنجليزي" in t and "الدرجة" not in t: return "eng"
+    if "الإسباني" in t or "الاسباني" in t: return "esp"
+    if "الإيطالي" in t or "الايطالي" in t: return "ita"
+    if "الفرنسي" in t: return "fra"
+    if "الألماني" in t or "الالماني" in t: return "ger"
+    if "الهولندي" in t: return "ned"
+    if "أبطال أوروبا" in t or "ابطال اوروبا" in t: return "ucl"
+    if "الأوروبي" in t or "الاوروبي" in t: return "uel"
+    if "أبطال أفريقيا" in t or "ابطال افريقيا" in t: return "caf"
+    if "السعودي" in t: return "ksa"
+    if "القطري" in t: return "qat"
+    if "المغربي" in t: return "mar"
+    if "التونسي" in t: return "tun"
+    if "المصري" in t: return "egy"
+    if "العراقي" in t: return "irq"
+    if "الأردني" in t or "الاردني" in t: return "jor"
+    return "other"
 
-for code, league_name, default_channels in LEAGUES:
+def get_satellites_for_league(code, official_channel):
+    sats = []
+    if official_channel:
+        sats.append(f"🇸🇦 {official_channel} (Nilesat 7°W / Es'hailSat 26°E / IPTV)")
+    
+    sat_map = {
+        "alg": ["ENTV الأرضية / السادسة (Nilesat 7°W / IPTV)"],
+        "eng": ["Sport 1 / Sport 2 (Amos 4°W / IPTV)", "Canal+ Sport PL / Viaplay (Hotbird 13°E / IPTV)", "DAZN 1 Portugal (Hispasat 30°W / IPTV)", "Spiler TV / Match4 (Thor 0.8°W / IPTV)"],
+        "esp": ["ONE Sport (Amos 4°W / IPTV)", "Eleven Sports 1 / Canal+ PL (Hotbird 13°E / IPTV)", "DAZN LaLiga / Movistar (Astra 19.2°E / Hispasat 30°W)", "Digi Sport 1 / Nova Sport (Thor 0.8°W / IPTV)"],
+        "ita": ["ONE 2 Sport (Amos 4°W / IPTV)", "Eleven Sports 1 / Sky Calcio (Hotbird 13°E / IPTV)", "Sport TV (Hispasat 30°W / IPTV)", "Digi Sport / Arena Sport (Thor 0.8°W / IPTV)"],
+        "fra": ["5 Sport / 5 Plus (Amos 4°W / IPTV)", "Eleven Sports PL (Hotbird 13°E / IPTV)", "Sport TV (Hispasat 30°W / IPTV)", "Canal+ / DAZN FR (Astra 19.2°E / IPTV)"],
+        "ger": ["Sport 1 / Sport 2 (Amos 4°W / IPTV)", "Eleven Sports PL (Hotbird 13°E / IPTV)", "DAZN Portugal (Hispasat 30°W / IPTV)", "Sky Bundesliga (Astra 19.2°E / Thor 0.8°W)"],
+        "ned": ["Sport 1 / Sport 4 (Amos 4°W / IPTV)", "Polsat Sport (Hotbird 13°E / IPTV)", "ESPN NL (Astra 23.5°E / IPTV)"],
+        "ucl": ["5 Sport / 5 Stars (Amos 4°W / IPTV)", "Canal+ Extra / Polsat (Hotbird 13°E / IPTV)", "Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)", "Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)"],
+        "uel": ["Sport 1 / Sport 2 (Amos 4°W / IPTV)", "Polsat Sport Premium (Hotbird 13°E / IPTV)", "Sport TV / DAZN PT (Hispasat 30°W / IPTV)", "Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)"],
+        "ksa": ["SSC 1 HD (Badr 26°E عرب سات / IPTV)", "Sport 1 / Sport 2 (Amos 4°W / IPTV)", "Polsat Sport (Hotbird 13°E / IPTV)"],
+        "qat": ["الكأس Alkass One (Nilesat 7°W / Es'hailSat 26°E / IPTV)"],
+        "mar": ["الرياضية Arryadia (Nilesat 7°W / Hotbird 13°E / IPTV)"],
+        "tun": ["الوطنية 1 / 2 (Nilesat 7°W / Badr 26°E / IPTV)"],
+        "egy": ["OnTime Sports 1 (Nilesat 7°W / IPTV)"],
+        "irq": ["العراقية الرياضية (Nilesat 7°W / IPTV)"],
+        "jor": ["الأردن الرياضية (Nilesat 7°W / IPTV)"]
+    }
+    for item in sat_map.get(code, ["قنوات IPTV الرياضية المتنوعة"]):
+        sats.append(f"🛰️ {item}")
+    return sats
+
+def convert_gmt2_to_gmt1(time_text):
+    """تحويل الوقت من صيغة بطولات (05:00 م / GMT+2) إلى توقيت الجزائر GMT+1 (24 ساعة)"""
+    m = re.search(r'(\d{1,2}):(\d{2})\s*([مص]?)', time_text)
+    if not m:
+        return time_text
+    h = int(m.group(1))
+    mins = int(m.group(2))
+    period = m.group(3)
+    if period == "م" and h < 12:
+        h += 12
+    elif period == "ص" and h == 12:
+        h = 0
+    # طرح ساعة واحدة للتحويل من GMT+2 إلى GMT+1
+    h = (h - 1) % 24
+    return f"{h:02d}:{mins:02d}"
+
+def scrape_btolat_day(scraper, date_param, date_label):
+    results = []
+    url = f"https://btolat.com{date_param}"
     try:
-        url = f"{HOST}{PATH}{code}/scoreboard"
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            for ev in data.get("events", []):
-                ev_id = ev.get("id")
-                if ev_id in seen_ids:
+        resp = scraper.get(url, timeout=15)
+        if resp.status_code != 200:
+            return results
+        soup = BeautifulSoup(resp.text, "html.parser")
+        
+        # في بطولات: كل قسم دوري يبدأ بعنوان h2 يليه قائمة ul للمباريات
+        for h2 in soup.find_all("h2"):
+            league_title = h2.get_text(strip=True)
+            if not league_title or len(league_title) > 60:
+                continue
+            code = map_league_code(league_title)
+            
+            # البحث عن أقرب قائمة مباريات بعد عنوان الدوري
+            ul = h2.find_next("ul")
+            if not ul:
+                continue
+
+            for li in ul.find_all("li", recursive=False):
+                teams = li.find_all("a", class_="team")
+                if len(teams) < 2:
                     continue
-                
-                state = ev["status"]["type"]["state"]
-                # تجاهل المباريات المنتهية تماماً (عرض المباشر والقادمة فقط)
-                if state == "post":
-                    continue
 
-                seen_ids.add(ev_id)
-                active_leagues[code] = league_name
+                home_span = teams[0].find("span")
+                away_span = teams[1].find("span")
+                home_name = home_span.get_text(strip=True) if home_span else teams[0].get_text(strip=True)
+                away_name = away_span.get_text(strip=True) if away_span else teams[1].get_text(strip=True)
 
-                ev_dt = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(gmt1)
-                comp = ev["competitions"][0]
-                c0, c1 = comp["competitors"][0], comp["competitors"][1]
-                home = c0 if c0["homeAway"] == "home" else c1
-                away = c0 if c0["homeAway"] == "away" else c1
+                home_img = teams[0].find("img")
+                away_img = teams[1].find("img")
+                home_logo = (home_img.get("data-src") or home_img.get("src") or "") if home_img else ""
+                away_logo = (away_img.get("data-src") or away_img.get("src") or "") if away_img else ""
+                if home_logo.startswith("/"): home_logo = "https://btolat.com" + home_logo
+                if away_logo.startswith("/"): away_logo = "https://btolat.com" + away_logo
+                home_logo = home_logo.replace("https://", "http://")
+                away_logo = away_logo.replace("https://", "http://")
 
-                home_short = home["team"]["shortDisplayName"]
-                away_short = away["team"]["shortDisplayName"]
-                commentator, ar_channel = find_commentator_info(home_short, away_short)
+                full_li_text = li.get_text(" | ", strip=True)
+                if "انتهت" in full_li_text:
+                    continue  # استبعاد المباريات المنتهية
 
-                official_channels = []
-                for b in comp.get("broadcasts", []):
-                    for name in b.get("names", []):
-                        if name and name not in official_channels:
-                            official_channels.append(name)
-                for gb in comp.get("geoBroadcasts", []):
-                    media_name = gb.get("media", {}).get("shortName", "")
-                    if media_name and media_name not in official_channels:
-                        official_channels.append(media_name)
+                # تحديد الحالة (مباشر أو قادمة)
+                is_live = ("مباشر" in full_li_text or "'" in full_li_text or "الشوط" in full_li_text)
+                state = "in" if is_live else "pre"
 
-                channels_guide = build_channels_guide(official_channels, default_channels, commentator, ar_channel)
+                # استخراج النتيجة أو الوقت
+                score_text = ""
+                clock_text = ""
+                if is_live:
+                    # البحث عن أرقام النتيجة والدقيقة
+                    nums = re.findall(r'\b\d+\b', full_li_text)
+                    min_match = re.search(r"(\d+['\+]\d*)", full_li_text)
+                    clock_text = min_match.group(1) if min_match else "مباشر"
+                    if len(nums) >= 2:
+                        score_text = f"{nums[-2]} - {nums[-1]}"
+                    else:
+                        score_text = "0 - 0"
+                else:
+                    score_text = convert_gmt2_to_gmt1(full_li_text)
 
-                matches.append({
-                    "ts": ev_dt.timestamp(),
+                # استخراج القناة والمعلق من match-footer -> sc-interp
+                channel_ar = ""
+                commentator_ar = "غير محدد بعد"
+                footer = li.find("div", class_="match-footer")
+                if footer:
+                    interps = [s.get_text(strip=True) for s in footer.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
+                    if len(interps) >= 1:
+                        channel_ar = interps[0]
+                    if len(interps) >= 2:
+                        commentator_ar = interps[1]
+
+                guide_list = [f"🎙️ المعلق العربي: {commentator_ar}"] + get_satellites_for_league(code, channel_ar)
+
+                results.append({
                     "code": code,
-                    "league": league_name,
-                    "channels": channels_guide,
-                    "date": ev_dt.strftime("%d/%m"),
-                    "time": ev_dt.strftime("%H:%M"),
+                    "league": league_title,
                     "state": state,
-                    "clock": ev["status"].get("displayClock", ""),
-                    "home_name": home_short,
-                    "home_logo": home["team"].get("logo", "").replace("https://", "http://"),
-                    "home_score": home.get("score", "0"),
-                    "away_name": away_short,
-                    "away_logo": away["team"].get("logo", "").replace("https://", "http://"),
-                    "away_score": away.get("score", "0")
+                    "date": date_label,
+                    "score_or_time": score_text,
+                    "clock": clock_text,
+                    "home_name": home_name,
+                    "home_logo": home_logo,
+                    "away_name": away_name,
+                    "away_logo": away_logo,
+                    "channels": guide_list
                 })
-    except Exception:
-        pass
+    except Exception as e:
+        print("Error scraping btolat:", e)
+    return results
 
-# ترتيب: المباشر أولاً ثم القادمة حسب التوقيت
-order = {"in": 1, "pre": 2}
-matches.sort(key=lambda x: (order.get(x["state"], 3), x["ts"]))
+scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
+all_matches = []
+all_matches.extend(scrape_btolat_day(scraper, today_str, now_gmt1.strftime("%d/%m")))
+all_matches.extend(scrape_btolat_day(scraper, tomorrow_str, (now_gmt1 + timedelta(days=1)).strftime("%d/%m")))
 
-first_active_code = ""
-for code, name, _ in LEAGUES:
-    if code in active_leagues:
-        first_active_code = code
-        break
+# ترتيب: المباشر أولاً ثم القادمة
+all_matches.sort(key=lambda x: 1 if x["state"] == "in" else 2)
 
+# بناء أزرار جميع الدوريات دائماً (بدون إخفاء أي دوري)
+first_tab = MAIN_TABS[0][0]
 league_buttons_html = '<button class="tab-btn live-tab" tabindex="0" onclick="filterLeague(\'live\', this)">● مباشر</button>\n'
-for code, name, _ in LEAGUES:
-    if code in active_leagues:
-        active_cls = " active" if code == first_active_code else ""
-        league_buttons_html += f'<button class="tab-btn{active_cls}" tabindex="0" onclick="filterLeague(\'{code}\', this)">{html.escape(name)}</button>\n'
+for code, name in MAIN_TABS:
+    active_cls = " active" if code == first_tab else ""
+    league_buttons_html += f'<button class="tab-btn{active_cls}" tabindex="0" onclick="filterLeague(\'{code}\', this)">{html.escape(name)}</button>\n'
+league_buttons_html += '<button class="tab-btn" tabindex="0" onclick="filterLeague(\'other\', this)">بطولات أخرى</button>\n'
 
 FALLBACK_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
 
 cards_html = ""
-if not matches:
-    cards_html = '<p style="text-align:center; padding:40px; font-size:22px; color:#94a3b8;">لا توجد مباريات مباشرة أو قادمة حالياً.</p>'
-else:
-    for ev in matches:
-        is_live = (ev["state"] == "in")
-        score_text = f'{ev["home_score"]} - {ev["away_score"]}' if is_live else ev["time"]
-        
-        if is_live:
-            status_html = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>'
-        else:
-            status_html = '<div class="upcoming">قادمة</div>'
+for ev in all_matches:
+    is_live = (ev["state"] == "in")
+    status_html = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>' if is_live else '<div class="upcoming">قادمة</div>'
+    channels_json = html.escape(json.dumps(ev["channels"], ensure_ascii=False))
+    match_title = html.escape(f"{ev['home_name']} × {ev['away_name']}")
+    display_style = "flex" if ev["code"] == first_tab else "none"
+    h_logo = html.escape(ev["home_logo"]) if ev["home_logo"] else FALLBACK_SVG
+    a_logo = html.escape(ev["away_logo"]) if ev["away_logo"] else FALLBACK_SVG
 
-        channels_json = html.escape(json.dumps(ev["channels"], ensure_ascii=False))
-        match_title = html.escape(f"{ev['home_name']} × {ev['away_name']}")
-        display_style = "flex" if ev["code"] == first_active_code else "none"
-        h_logo = html.escape(ev["home_logo"]) if ev["home_logo"] else FALLBACK_SVG
-        a_logo = html.escape(ev["away_logo"]) if ev["away_logo"] else FALLBACK_SVG
-
-        cards_html += f'''
-        <div class="match-card" style="display:{display_style};" data-league="{ev['code']}" data-state="{ev['state']}" data-title="{match_title}" data-channels="{channels_json}" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="teams">
-                <div class="team home">
-                    <span>{html.escape(ev['home_name'])}</span>
-                    <img src="{h_logo}" onerror="this.onerror=null;this.src='{FALLBACK_SVG}';" alt="">
-                </div>
-                <div class="center-col">
-                    <div class="league-top">{html.escape(ev['league'])}</div>
-                    <div class="score-box">
-                        <div class="date-tag">{ev['date']}</div>
-                        <div class="score">{score_text}</div>
-                        {status_html}
-                    </div>
-                </div>
-                <div class="team away">
-                    <img src="{a_logo}" onerror="this.onerror=null;this.src='{FALLBACK_SVG}';" alt="">
-                    <span>{html.escape(ev['away_name'])}</span>
+    cards_html += f'''
+    <div class="match-card" style="display:{display_style};" data-league="{ev['code']}" data-state="{ev['state']}" data-title="{match_title}" data-channels="{channels_json}" tabindex="0" onclick="openChannelsModal(this)">
+        <div class="teams">
+            <div class="team home">
+                <span>{html.escape(ev['home_name'])}</span>
+                <img src="{h_logo}" onerror="this.onerror=null;this.src='{FALLBACK_SVG}';" alt="">
+            </div>
+            <div class="center-col">
+                <div class="league-top">{html.escape(ev['league'])}</div>
+                <div class="score-box">
+                    <div class="date-tag">{ev['date']}</div>
+                    <div class="score">{html.escape(ev['score_or_time'])}</div>
+                    {status_html}
                 </div>
             </div>
-        </div>'''
+            <div class="team away">
+                <img src="{a_logo}" onerror="this.onerror=null;this.src='{FALLBACK_SVG}';" alt="">
+                <span>{html.escape(ev['away_name'])}</span>
+            </div>
+        </div>
+    </div>'''
 
 html_template = f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -331,9 +244,7 @@ html_template = f'''<!DOCTYPE html>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <meta http-equiv="refresh" content="60">
+    <meta http-equiv="refresh" content="90">
     <title>جدول المباريات المباشرة (GMT+1)</title>
     <style>
         * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }}
@@ -353,8 +264,8 @@ html_template = f'''<!DOCTYPE html>
         }}
         .tab-btn {{
             background: #1e293b; color: #e2e8f0; border: 3px solid transparent;
-            padding: 10px 18px; border-radius: 10px; font-weight: bold;
-            font-size: 18px; cursor: pointer; transition: 0.15s;
+            padding: 10px 16px; border-radius: 10px; font-weight: bold;
+            font-size: 17px; cursor: pointer; transition: 0.15s;
         }}
         .tab-btn.live-tab {{ color: #fca5a5; }}
         .tab-btn.active {{
@@ -383,7 +294,7 @@ html_template = f'''<!DOCTYPE html>
 
         .center-col {{
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            min-width: 175px; gap: 6px;
+            min-width: 185px; gap: 6px;
         }}
         .league-top {{
             font-size: 14px; font-weight: bold; color: #38bdf8;
@@ -432,7 +343,7 @@ html_template = f'''<!DOCTYPE html>
 <body>
 
 <div class="top-header">
-    <h1>⚽ دليل المباريات المباشرة والقادمة</h1>
+    <h1>⚽ دليل المباريات والمعلقين والأقمار</h1>
     <div class="update-time">تحديث: {now_gmt1.strftime('%H:%M')} (GMT+1)</div>
 </div>
 
@@ -441,7 +352,7 @@ html_template = f'''<!DOCTYPE html>
 </div>
 
 <div id="matches-container">
-    <p id="empty-msg" style="display:none; text-align:center; padding:40px; font-size:20px; color:#94a3b8;">لا توجد مباريات في هذا القسم حالياً.</p>
+    <p id="empty-msg" style="display:none; text-align:center; padding:40px; font-size:20px; color:#94a3b8;">لا توجد مباريات مجدولة في هذا القسم اليوم أو غداً.</p>
     {cards_html}
 </div>
 
@@ -501,6 +412,12 @@ function closeChannelsModal() {{
     document.getElementById('channels-modal').style.display = 'none';
     if (lastFocusedCard) lastFocusedCard.focus();
 }}
+
+// فحص مبدئي لعرض رسالة في حال عدم وجود مباريات في القسم الافتراضي
+window.onload = function() {{
+    var activeBtn = document.querySelector('.tab-btn.active');
+    if (activeBtn) activeBtn.click();
+}};
 </script>
 </body>
 </html>'''
