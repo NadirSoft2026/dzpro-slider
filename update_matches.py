@@ -106,7 +106,6 @@ def scrape_btolat(date_str, date_label):
         return results
     try:
         scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-        # الرابط الصحيح لصفحة جدول المباريات في بطولات
         url = "https://" + "btolat.com" + "/matches?date=" + date_str
         resp = scraper.get(url, timeout=15)
         if resp.status_code != 200:
@@ -121,7 +120,6 @@ def scrape_btolat(date_str, date_label):
             if len(teams) < 2:
                 continue
 
-            # البحث عن عنوان الدوري السابق لهذه البطاقة
             prev_h2 = card_box.find_previous("h2")
             league_title = prev_h2.get_text(strip=True) if prev_h2 else "بطولات"
             code = map_league_code(league_title)
@@ -184,7 +182,6 @@ def scrape_btolat(date_str, date_label):
     return results
 
 def fetch_espn_fallback():
-    """مصدر احتياطي سريع إذا حظر موقع بطولات خادم GitHub"""
     espn_leagues = [
         ("alg.1", "alg", "الرابطة الجزائرية"),
         ("eng.1", "eng", "الدوري الإنجليزي"),
@@ -244,14 +241,12 @@ all_matches = []
 all_matches.extend(scrape_btolat(today_str, now_gmt1.strftime("%d/%m")))
 all_matches.extend(scrape_btolat(tomorrow_str, (now_gmt1 + timedelta(days=1)).strftime("%d/%m")))
 
-# إذا حظر موقع بطولات السيرفر السحابي، نفعّل المصدر الاحتياطي تلقائياً
 if len(all_matches) == 0:
     print("Switching to ESPN fallback...")
     all_matches = fetch_espn_fallback()
 
 all_matches.sort(key=lambda x: 1 if x["state"] == "in" else 2)
 
-# اختيار أول تبويب يحتوي على مباريات ليُفتح تلقائياً، مع إبقاء جميع الأزرار ظاهرة
 available_codes = {m["code"] for m in all_matches}
 first_tab = MAIN_TABS[0][0]
 for code, _ in MAIN_TABS:
@@ -404,7 +399,7 @@ html_template = f'''<!DOCTYPE html>
 <body>
 
 <div class="top-header">
-    <h1>⚽ دليل المباريات المباشرة والقادمة</h1>
+    <h1>⚽ دليل المباريات والمعلقين والأقمار</h1>
     <div class="update-time">تحديث: {now_gmt1.strftime('%H:%M')} (GMT+1)</div>
 </div>
 
@@ -482,5 +477,9 @@ window.onload = function() {{
 </body>
 </html>'''
 
-with open("matches.html", "w", encoding="utf-8") as f:
-    f.write(html_template)
+if len(all_matches) > 0:
+    with open("matches.html", "w", encoding="utf-8") as f:
+        f.write(html_template)
+    print(f"Saved {len(all_matches)} matches successfully.")
+else:
+    print("No matches fetched, keeping previous matches.html intact.")
