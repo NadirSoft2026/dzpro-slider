@@ -11,8 +11,7 @@ jobs:
     steps:
       - name: Run and Push
         run: |
-          REPO_URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com{{ github.repository }}.git"
-          git clone "$REPO_URL" repo
+          git clone "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com{{ github.repository }}.git" repo
           cd repo
           git config user.name "bot"
           git config user.email "bot@github.com"
