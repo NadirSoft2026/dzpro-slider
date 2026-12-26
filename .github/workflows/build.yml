@@ -9,9 +9,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Update every 2 minutes
+      - name: Run and Push
         run: |
+          git clone https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com{{ github.repository }}.git repo
+          cd repo
           git config user.name "bot"
           git config user.email "bot@github.com"
           for i in {1..2}; do
