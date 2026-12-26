@@ -10,19 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install tools
-        run: pip install cloudscraper beautifulsoup4
-      - name: Run and Push every 1 minute
+      - name: Run and Push
         run: |
           git config user.name "bot"
           git config user.email "bot@github.com"
-          for i in 1 2 3 4; do
-            git pull --rebase || true
-            python3 update_matches.py
-            git add matches.html
-            if ! git diff --staged --quiet; then
-              git commit -m "update $(date +'%H:%M:%S')"
-              git push || true
-            fi
-            sleep 60
-          done
+          python3 update_matches.py
+          git add matches.html
+          git commit -m "update matches" || exit 0
+          git push
