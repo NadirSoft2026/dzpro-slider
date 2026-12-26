@@ -8,6 +8,7 @@ now = datetime.now(gmt1)
 tom = now + timedelta(days=1)
 BASE = "".join(["http://", "www.", "btolat", ".com"])
 SEC = "".join(["https://", "www.", "btolat", ".com"])
+HEADERS = {"Accept-Language": "ar,en;q=0.9", "Referer": SEC + "/"}
 
 def get_sats(lg, ch, comm):
     sats = []
@@ -36,21 +37,17 @@ def to_gmt1(t):
     elif p == "ص" and h == 12: h = 0
     return f"{(h - 1) % 24:02d}:{mn:02d}"
 
-HEADERS = {"Accept-Language": "ar,en;q=0.9", "Referer": SEC + "/"}
-
 def scrape_day(sc, d_param, day_key, lbl):
     items = []
     try:
         r = sc.get(f"{SEC}/match-score?d={d_param}", headers=HEADERS, timeout=15)
         if r.status_code != 200: return items
         soup = BeautifulSoup(r.text, "html.parser")
-        
         for ft in soup.find_all("div", class_="match-footer"):
             box = ft.parent
             if not box: continue
             tms = box.find_all("a", class_="team")
             if len(tms) < 2: continue
-            
             h2 = box.find_previous("h2")
             lg = h2.get_text(strip=True) if h2 else "مباراة"
             hn = (tms[0].find("span") or tms[0]).get_text(strip=True)
