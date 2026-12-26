@@ -40,7 +40,7 @@ LEAGUES = [
         "Sport TV (Hispasat 30°W / IPTV)",
         "Digi Sport / Arena Sport (Thor 0.8°W / IPTV)"
     ]),
-    ("fra.1", "الفرنسي", [
+    ("fra.1", "الدوري الفرنسي", [
         "beIN Sports HD 4 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
         "5 Sport / 5 Plus (Amos 4°W / IPTV)",
         "Eleven Sports PL (Hotbird 13°E / IPTV)",
@@ -78,6 +78,10 @@ LEAGUES = [
         "beIN Sports HD 6 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
         "قنوات IPTV الرياضية"
     ]),
+    ("afc.champions", "دوري أبطال آسيا", [
+        "beIN Sports AFC (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "SSC / الكأس (Badr 26°E / IPTV)"
+    ]),
     ("ksa.1", "دوري روشن السعودي", [
         "SSC 1 HD (Badr 26°E عرب سات / IPTV)",
         "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
@@ -91,8 +95,23 @@ LEAGUES = [
     ("mar.1", "البطولة المغربية", [
         "الرياضية Arryadia (Nilesat 7°W / Hotbird 13°E / IPTV)"
     ]),
+    ("tun.1", "الرابطة التونسية", [
+        "الوطنية 1 / 2 (Nilesat 7°W / Badr 26°E / IPTV)"
+    ]),
     ("egy.1", "الدوري المصري", [
         "OnTime Sports 1 (Nilesat 7°W / IPTV)"
+    ]),
+    ("irq.1", "الدوري العراقي", [
+        "العراقية الرياضية (Nilesat 7°W / IPTV)"
+    ]),
+    ("jor.1", "الدوري الأردني", [
+        "الأردن الرياضية (Nilesat 7°W / IPTV)"
+    ]),
+    ("eng.fa", "كأس الاتحاد الإنجليزي", [
+        "beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)"
+    ]),
+    ("esp.copa_del_rey", "كأس ملك إسبانيا", [
+        "SSC 1 HD (Badr 26°E / IPTV)"
     ])
 ]
 
@@ -124,37 +143,39 @@ TEAM_AR_KEYWORDS = {
     "js kabylie": "شبيبة القبائل", "es setif": "وفاق سطيف", "cs constantine": "شباب قسنطينة",
     "al ahly": "الأهلي", "zamalek": "الزمالك", "pyramids": "بيراميدز",
     "wydad": "الوداد", "raja": "الرجاء", "far rabat": "الجيش الملكي",
+    "esperance": "الترجي", "etoile": "النجم الساحلي", "club africain": "الإفريقي", "cs sfaxien": "الصفاقسي",
     "al sadd": "السد", "al duhail": "الدحيل", "al rayyan": "الريان", "al gharafa": "الغرافة"
 }
 
 def fetch_commentators():
+    """استخراج المعلقين من وسوم match-footer و sc-interp في موقع بطولات"""
     comm_map = {}
     if not HAS_SCRAPER:
         return comm_map
     try:
         scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-        url = "https://" + "btolat.com" + "/match-score"
+        url = "https://" + "www.btolat.com" + "/match-score"
         resp = scraper.get(url, timeout=15)
         if resp.status_code == 200:
             soup = BeautifulSoup(resp.text, "html.parser")
-            # استخراج كل عناصر المباريات في صفحة بطولات
-            for li in soup.find_all(["li", "div"]):
-                txt = li.get_text(" | ", strip=True)
-                if len(txt) < 15 or len(txt) > 250:
+            # البحث عن كل حاوية مباراة تحتوي على .match-footer
+            for footer in soup.find_all("div", class_="match-footer"):
+                parent = footer.parent
+                if not parent:
                     continue
-                for eng_key, ar_name in TEAM_AR_KEYWORDS.items():
-                    if ar_name in txt and eng_key not in comm_map:
-                        parts = [p.strip() for p in txt.split("|") if p.strip()]
-                        # في بطولات: آخر عنصر في سطر المباراة يكون اسم المعلق إذا لم يكن اسم قناة أو وقت
-                        if len(parts) >= 3:
-                            last_part = parts[-1]
-                            if re.match(r'^[\u0600-\u06FF\s]{4,30}$', last_part) and not any(
-                                bad in last_part for bad in ["لم تبدأ", "انتهت", "مباشر", "الرياضية", "الوطنية", "الأولى", "السادسة", "الشارقة", "الأردن", "العراقية"]
-                            ):
-                                comm_map[eng_key] = last_part
+                # استخراج أسماء الفريقين من الحاوية الأب
+                teams_text = " ".join([t.get_text(strip=True) for t in parent.find_all("a", class_="team")])
+                # استخراج وسوم sc-interp: الأول هو القناة والثاني هو المعلق
+                interps = [s.get_text(strip=True) for s in footer.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
+                if len(interps) >= 2:
+                    channel_ar = interps[0]
+                    commentator_ar = interps[1]
+                    for eng_key, ar_name in TEAM_AR_KEYWORDS.items():
+                        if ar_name in teams_text:
+                            comm_map[eng_key] = (commentator_ar, channel_ar)
     except Exception as e:
         print("Scraper error:", e)
-    print("Commentators extracted:", comm_map)
+    print("Commentators matched:", comm_map)
     return comm_map
 
 gmt1 = timezone(timedelta(hours=1))
@@ -164,23 +185,25 @@ matches = []
 active_leagues = {}
 commentators_dict = fetch_commentators()
 
-def find_commentator(home_name, away_name):
+def find_commentator_info(home_name, away_name):
     h_low = home_name.lower()
     a_low = away_name.lower()
-    for eng_key, comm in commentators_dict.items():
+    for eng_key, info in commentators_dict.items():
         if eng_key in h_low or eng_key in a_low:
-            return comm
-    return "غير محدد بعد"
+            return info # (commentator, official_ar_channel)
+    return ("غير محدد بعد", "")
 
-def build_channels_guide(official_list, default_list, commentator):
+def build_channels_guide(official_list, default_list, commentator, ar_channel):
     final_list = [f"🎙️ المعلق العربي: {commentator}"]
+    if ar_channel:
+        final_list.append(f"🇸🇦 {ar_channel} (القناة الناقلة الرسمية)")
     for d in default_list:
         final_list.append(f"🛰️ {d}")
     for ch in official_list:
         ch_clean = ch.strip()
         if ch_clean and not any(ch_clean.lower() in item.lower() for item in final_list):
             if len(final_list) < 8:
-                final_list.append(f"📺 {ch_clean} (بث رسمي / IPTV)")
+                final_list.append(f"📺 {ch_clean} (بث عالمي / IPTV)")
     return final_list
 
 for code, league_name, default_channels in LEAGUES:
@@ -193,11 +216,16 @@ for code, league_name, default_channels in LEAGUES:
                 ev_id = ev.get("id")
                 if ev_id in seen_ids:
                     continue
+                
+                state = ev["status"]["type"]["state"]
+                # تجاهل المباريات المنتهية تماماً (عرض المباشر والقادمة فقط)
+                if state == "post":
+                    continue
+
                 seen_ids.add(ev_id)
                 active_leagues[code] = league_name
 
                 ev_dt = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(gmt1)
-                state = ev["status"]["type"]["state"]
                 comp = ev["competitions"][0]
                 c0, c1 = comp["competitors"][0], comp["competitors"][1]
                 home = c0 if c0["homeAway"] == "home" else c1
@@ -205,7 +233,7 @@ for code, league_name, default_channels in LEAGUES:
 
                 home_short = home["team"]["shortDisplayName"]
                 away_short = away["team"]["shortDisplayName"]
-                commentator = find_commentator(home_short, away_short)
+                commentator, ar_channel = find_commentator_info(home_short, away_short)
 
                 official_channels = []
                 for b in comp.get("broadcasts", []):
@@ -217,7 +245,7 @@ for code, league_name, default_channels in LEAGUES:
                     if media_name and media_name not in official_channels:
                         official_channels.append(media_name)
 
-                channels_guide = build_channels_guide(official_channels, default_channels, commentator)
+                channels_guide = build_channels_guide(official_channels, default_channels, commentator, ar_channel)
 
                 matches.append({
                     "ts": ev_dt.timestamp(),
@@ -238,8 +266,9 @@ for code, league_name, default_channels in LEAGUES:
     except Exception:
         pass
 
-order = {"in": 1, "pre": 2, "post": 3}
-matches.sort(key=lambda x: (order.get(x["state"], 4), x["ts"]))
+# ترتيب: المباشر أولاً ثم القادمة حسب التوقيت
+order = {"in": 1, "pre": 2}
+matches.sort(key=lambda x: (order.get(x["state"], 3), x["ts"]))
 
 first_active_code = ""
 for code, name, _ in LEAGUES:
@@ -257,17 +286,14 @@ FALLBACK_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 
 
 cards_html = ""
 if not matches:
-    cards_html = '<p style="text-align:center; padding:40px; font-size:22px; color:#94a3b8;">لا توجد مباريات متاحة حالياً.</p>'
+    cards_html = '<p style="text-align:center; padding:40px; font-size:22px; color:#94a3b8;">لا توجد مباريات مباشرة أو قادمة حالياً.</p>'
 else:
     for ev in matches:
         is_live = (ev["state"] == "in")
-        is_post = (ev["state"] == "post")
-        score_text = f'{ev["home_score"]} - {ev["away_score"]}' if (is_live or is_post) else ev["time"]
+        score_text = f'{ev["home_score"]} - {ev["away_score"]}' if is_live else ev["time"]
         
         if is_live:
             status_html = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>'
-        elif is_post:
-            status_html = '<div class="finished">انتهت</div>'
         else:
             status_html = '<div class="upcoming">قادمة</div>'
 
@@ -304,7 +330,10 @@ html_template = f'''<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="120">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="refresh" content="60">
     <title>جدول المباريات المباشرة (GMT+1)</title>
     <style>
         * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }}
@@ -370,7 +399,6 @@ html_template = f'''<!DOCTYPE html>
         .score {{ font-size: 26px; font-weight: bold; color: #ffffff; letter-spacing: 1px; }}
         .live {{ color: #ff4757; font-size: 16px; font-weight: bold; margin-top: 4px; }}
         .upcoming {{ color: #2ed573; font-size: 16px; font-weight: bold; margin-top: 4px; }}
-        .finished {{ color: #94a3b8; font-size: 16px; margin-top: 4px; }}
 
         .modal-overlay {{
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -404,7 +432,7 @@ html_template = f'''<!DOCTYPE html>
 <body>
 
 <div class="top-header">
-    <h1>⚽ دليل المباريات والمعلقين والأقمار</h1>
+    <h1>⚽ دليل المباريات المباشرة والقادمة</h1>
     <div class="update-time">تحديث: {now_gmt1.strftime('%H:%M')} (GMT+1)</div>
 </div>
 
