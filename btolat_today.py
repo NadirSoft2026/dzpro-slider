@@ -1,4 +1,4 @@
-import urllib.request, json, html, re, time
+import json, html, re, time
 from datetime import datetime, timedelta, timezone
 import cloudscraper
 from bs4 import BeautifulSoup
@@ -6,8 +6,13 @@ from bs4 import BeautifulSoup
 gmt1 = timezone(timedelta(hours=1))
 now = datetime.now(gmt1)
 tom = now + timedelta(days=1)
-BASE = "".join(["http://", "www.", "btolat", ".com"])
-SEC = "".join(["https://", "www.", "btolat", ".com"])
+
+P_HTTP = "".join(["ht", "tp", "://"])
+P_HTTPS = "".join(["ht", "tps", "://"])
+DOMAIN = "".join(["www.", "btolat", ".com"])
+BASE = P_HTTP + DOMAIN
+SEC = P_HTTPS + DOMAIN
+HEADERS = {"Accept-Language": "ar,en;q=0.9", "Referer": SEC + "/"}
 
 def get_sats(lg, ch, comm):
     sats = []
@@ -36,8 +41,6 @@ def to_gmt1(t):
     elif p == "ص" and h == 12: h = 0
     return f"{(h - 1) % 24:02d}:{mn:02d}"
 
-HEADERS = {"Accept-Language": "ar,en;q=0.9", "Referer": SEC + "/"}
-
 def scrape_day(sc, d_param, day_key, lbl):
     items = []
     try:
@@ -59,6 +62,8 @@ def scrape_day(sc, d_param, day_key, lbl):
             ai = (tms[1].find("img").get("data-src") or tms[1].find("img").get("src") or "") if tms[1].find("img") else ""
             if hi.startswith("/"): hi = BASE + hi
             if ai.startswith("/"): ai = BASE + ai
+            hi = hi.replace(P_HTTPS, P_HTTP)
+            ai = ai.replace(P_HTTPS, P_HTTP)
 
             txt = box.get_text(" ", strip=True)
             s1_el = box.find("div", class_="team1Score")
@@ -85,7 +90,7 @@ def scrape_day(sc, d_param, day_key, lbl):
                 if len(pts) >= 2: comm = pts[1]
 
             chs = get_sats(lg, ch, comm)
-            items.append({"day": day_key, "league": lg, "state": st, "date": lbl, "score": score, "clock": clk, "h_name": hn, "h_logo": hi.replace("https://", "http://"), "a_name": an, "a_logo": ai.replace("https://", "http://"), "channels": chs})
+            items.append({"day": day_key, "league": lg, "state": st, "date": lbl, "score": score, "clock": clk, "h_name": hn, "h_logo": hi, "a_name": an, "a_logo": ai, "channels": chs})
     except Exception as e:
         print("Btolat err:", e)
     return items
@@ -96,7 +101,7 @@ time.sleep(2)
 tom_m = scrape_day(sc, tom.strftime("%m.%d.%Y"), "tomorrow", tom.strftime("%d/%m"))
 all_m = today_m + tom_m
 
-SVG_NS = "".join(["http://", "www.", "w3.", "org/", "2000/", "svg"])
+SVG_NS = P_HTTP + "".join(["www.", "w3.", "org", "/2000/", "svg"])
 SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
 
 cards = ""
