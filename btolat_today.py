@@ -48,6 +48,26 @@ def to_gmt1(txt):
     return f"{(h - 1) % 24:02d}:{mins:02d}"
 
 
+def translate_espn_slug(ev):
+    raw = str(ev.get("links", [{}])[0].get("href", "")) + " " + str(ev.get("season", {}).get("slug", ""))
+    r = raw.lower()
+    if "premier-league" in r or "eng.1" in r: return "الدوري الإنجليزي", "eng"
+    if "championship" in r or "eng.2" in r: return "دوري الدرجة الأولى الإنجليزي", "eng"
+    if "laliga" in r or "esp.1" in r: return "الدوري الإسباني", "esp"
+    if "serie-a" in r or "ita.1" in r: return "الدوري الإيطالي", "ita"
+    if "serie-b" in r or "ita.2" in r: return "الدوري الإيطالي B", "ita"
+    if "bundesliga" in r or "ger.1" in r: return "الدوري الألماني", "ger"
+    if "ligue-1" in r or "fra.1" in r: return "الدوري الفرنسي", "fra"
+    if "primeira-liga" in r or "por.1" in r: return "الدوري البرتغالي", "por"
+    if "scottish" in r or "sco.1" in r: return "الدوري الأسكتلندي", "sco"
+    if "belgian" in r or "bel.1" in r: return "الدوري البلجيكي", "bel"
+    if "afc-champions" in r or "afc" in r: return "دوري أبطال آسيا", "afc"
+    if "champions-league" in r or "uefa.champions" in r: return "دوري أبطال أوروبا", "ucl"
+    if "saudi" in r or "ksa.1" in r: return "الدوري السعودي", "ksa"
+    if "algeria" in r or "alg.1" in r: return "الرابطة الجزائرية", "alg"
+    if "friendly" in r: return "مباراة ودية دولية", "other"
+    return "بطولة دولية", "other"
+
 def parse_btolat_today(scraper, date_param, date_label):
     items = []
     try:
@@ -104,7 +124,6 @@ def parse_btolat_today(scraper, date_param, date_label):
     return items
 
 def fetch_espn_tomorrow_all(tom_yyyymmdd, date_label):
-    """جلب كافة مباريات الغد في كل البطولات العالمية والعربية والوديات من ESPN"""
     import urllib.request
     items = []
     seen = set()
@@ -119,14 +138,13 @@ def fetch_espn_tomorrow_all(tom_yyyymmdd, date_label):
                 if ev_id in seen: continue
                 seen.add(ev_id)
                 dt = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(gmt1)
-                league_name = ev.get("league", {}).get("name", "مباراة دولية")
-                code = map_code(league_name)
+                league_ar, code = translate_espn_slug(ev)
                 comp = ev["competitions"][0]
                 c0, c1 = comp["competitors"][0], comp["competitors"][1]
                 home = c0 if c0["homeAway"] == "home" else c1
                 away = c0 if c0["homeAway"] == "away" else c1
                 items.append({
-                    "day": "tomorrow", "league": league_name, "state": "pre",
+                    "day": "tomorrow", "league": league_ar, "state": "pre",
                     "date": date_label, "score": dt.strftime("%H:%M"), "clock": "",
                     "h_name": home["team"]["shortDisplayName"],
                     "h_logo": home["team"].get("logo", "").replace("https://", "http://"),
