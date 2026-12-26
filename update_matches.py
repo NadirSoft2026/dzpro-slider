@@ -13,48 +13,48 @@ LEAGUES = [
         "ENTV الأرضية (Nilesat 7°W / IPTV)",
         "القناة الشبابية TV6 (Nilesat 7°W / IPTV)"
     ]),
-    ("eng.1", "الإنجليزي", [
+    ("eng.1", "الدوري الإنجليزي", [
         "beIN Sports HD 1 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
         "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
         "Canal+ Sport PL / Viaplay (Hotbird 13°E / IPTV)",
         "DAZN 1 Portugal (Hispasat 30°W / IPTV)",
         "Spiler TV / Match4 (Thor 0.8°W / IPTV)"
     ]),
-    ("esp.1", "الإسباني", [
+    ("esp.1", "الدوري الإسباني", [
         "beIN Sports HD 3 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
         "ONE Sport (Amos 4°W / IPTV)",
         "Eleven Sports 1 / Canal+ PL (Hotbird 13°E / IPTV)",
         "DAZN LaLiga / Movistar (Astra 19.2°E / Hispasat 30°W)",
         "Digi Sport 1 / Nova Sport (Thor 0.8°W / IPTV)"
     ]),
-    ("ita.1", "الإيطالي", [
+    ("ita.1", "الدوري الإيطالي", [
         "AD Sports Premium 1 (Nilesat 7°W / IPTV)",
         "ONE 2 Sport (Amos 4°W / IPTV)",
         "Eleven Sports 1 / Sky Calcio (Hotbird 13°E / IPTV)",
         "Sport TV (Hispasat 30°W / IPTV)",
         "Digi Sport / Arena Sport (Thor 0.8°W / IPTV)"
     ]),
-    ("fra.1", "الفرنسي", [
+    ("fra.1", "الدوري الفرنسي", [
         "beIN Sports HD 4 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
         "5 Sport / 5 Plus (Amos 4°W / IPTV)",
         "Eleven Sports PL (Hotbird 13°E / IPTV)",
         "Sport TV (Hispasat 30°W / IPTV)",
         "Canal+ / DAZN FR (Astra 19.2°E / IPTV)"
     ]),
-    ("ger.1", "الألماني", [
+    ("ger.1", "الدوري الألماني", [
         "beIN Sports HD 5 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
         "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
         "Eleven Sports PL (Hotbird 13°E / IPTV)",
         "DAZN Portugal (Hispasat 30°W / IPTV)",
         "Sky Bundesliga (Astra 19.2°E / Thor 0.8°W)"
     ]),
-    ("ned.1", "الهولندي", [
+    ("ned.1", "الدوري الهولندي", [
         "beIN Sports (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
         "Sport 1 / Sport 4 (Amos 4°W / IPTV)",
         "Polsat Sport (Hotbird 13°E / IPTV)",
         "ESPN NL (Astra 23.5°E / IPTV)"
     ]),
-    ("uefa.champions", "أبطال أوروبا", [
+    ("uefa.champions", "دوري أبطال أوروبا", [
         "beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
         "5 Sport / 5 Stars (Amos 4°W / IPTV)",
         "Canal+ Extra / Polsat (Hotbird 13°E / IPTV)",
@@ -68,24 +68,24 @@ LEAGUES = [
         "Sport TV / DAZN PT (Hispasat 30°W / IPTV)",
         "Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)"
     ]),
-    ("caf.champions", "أبطال أفريقيا", [
+    ("caf.champions", "دوري أبطال أفريقيا", [
         "beIN Sports HD 6 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
         "قنوات IPTV الرياضية"
     ]),
-    ("ksa.1", "السعودي", [
+    ("ksa.1", "دوري روشن السعودي", [
         "SSC 1 HD (Badr 26°E عرب سات / IPTV)",
         "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
         "Polsat Sport (Hotbird 13°E / IPTV)",
         "Sport TV (Hispasat 30°W / IPTV)"
     ]),
-    ("qat.1", "القطري", [
+    ("qat.1", "دوري نجوم قطر", [
         "الكأس Alkass One (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
         "beIN Sports (Nilesat 7°W / Es'hailSat 26°E)"
     ]),
-    ("mar.1", "المغربي", [
+    ("mar.1", "البطولة المغربية", [
         "الرياضية Arryadia (Nilesat 7°W / Hotbird 13°E / IPTV)"
     ]),
-    ("egy.1", "المصري", [
+    ("egy.1", "الدوري المصري", [
         "OnTime Sports 1 (Nilesat 7°W / IPTV)"
     ])
 ]
@@ -121,32 +121,23 @@ TEAM_AR_KEYWORDS = {
     "al sadd": "السد", "al duhail": "الدحيل", "al rayyan": "الريان", "al gharafa": "الغرافة"
 }
 
-def fetch_btolat_commentators():
-    """جلب أسماء المعلقين من بطولات وكووورة"""
+def fetch_commentators():
     comm_map = {}
     cj = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
     opener.addheaders = [
-        ("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"),
+        ("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"),
         ("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"),
         ("Accept-Language", "ar,en-US;q=0.9,en;q=0.8")
     ]
-
-    urls = [
-        "https://" + "btolat.com" + "/match-score",
+    sources = [
         "https://" + "btolat.com" + "/matches",
-        "https://" + "kooora.com" + "/?region=-1&area=0"
+        "https://" + "filgoal.com" + "/matches"
     ]
-
-    for url in urls:
+    for url in sources:
         try:
             with opener.open(url, timeout=12) as resp:
-                raw_bytes = resp.read()
-                try:
-                    page = raw_bytes.decode("utf-8")
-                except UnicodeDecodeError:
-                    page = raw_bytes.decode("windows-1256", errors="ignore")
-
+                page = resp.read().decode("utf-8", errors="ignore")
                 clean_text = re.sub(r'<[^>]+>', ' | ', page)
                 clean_text = re.sub(r'(\s*\|\s*)+', ' | ', clean_text)
 
@@ -155,7 +146,6 @@ def fetch_btolat_commentators():
                         idx = clean_text.find(ar_name)
                         after_team = clean_text[idx:min(len(clean_text), idx + 220)]
                         parts = [p.strip() for p in after_team.split('|') if p.strip()]
-
                         for i, part in enumerate(parts):
                             if any(ch_kw in part.upper() for ch_kw in ["BEIN", "SSC", "ALKASS", "الرياضية", "الوطنية", "العراقية", "الشارقة"]):
                                 if i + 1 < len(parts):
@@ -163,18 +153,8 @@ def fetch_btolat_commentators():
                                     if re.match(r'^[\u0600-\u06FF\s]{4,30}$', cand) and not any(bad in cand for bad in ["لم تبدأ", "انتهت", "مباشر", "أخبار", "فيديو"]):
                                         comm_map[eng_key] = cand
                                         break
-                            if "تعليق" in part:
-                                m = re.search(r'تعليق\s*[:\-]*\s*([\u0600-\u06FF\s]{4,30})', part)
-                                if m:
-                                    comm_map[eng_key] = m.group(1).strip()
-                                    break
-                                elif i + 1 < len(parts) and re.match(r'^[\u0600-\u06FF\s]{4,30}$', parts[i + 1]):
-                                    comm_map[eng_key] = parts[i + 1]
-                                    break
-        except Exception as e:
-            print("Source error:", url, e)
-
-    print("Commentators found:", len(comm_map), comm_map)
+        except Exception:
+            pass
     return comm_map
 
 gmt1 = timezone(timedelta(hours=1))
@@ -182,8 +162,7 @@ now_gmt1 = datetime.now(gmt1)
 seen_ids = set()
 matches = []
 active_leagues = {}
-
-commentators_dict = fetch_btolat_commentators()
+commentators_dict = fetch_commentators()
 
 def find_commentator(home_name, away_name):
     h_low = home_name.lower()
@@ -194,21 +173,14 @@ def find_commentator(home_name, away_name):
     return "غير محدد بعد"
 
 def build_channels_guide(official_list, default_list, commentator):
-    final_list = []
-    final_list.append(f"🎙️ المعلق العربي: {commentator}")
-
+    final_list = [f"🎙️ المعلق العربي: {commentator}"]
     for d in default_list:
         final_list.append(f"🛰️ {d}")
-
     for ch in official_list:
         ch_clean = ch.strip()
-        if not ch_clean:
-            continue
-        if any(ch_clean.lower() in item.lower() for item in final_list):
-            continue
-        if len(final_list) < 8:
-            final_list.append(f"📺 {ch_clean} (بث رسمي / IPTV)")
-
+        if ch_clean and not any(ch_clean.lower() in item.lower() for item in final_list):
+            if len(final_list) < 8:
+                final_list.append(f"📺 {ch_clean} (بث رسمي / IPTV)")
     return final_list
 
 for code, league_name, default_channels in LEAGUES:
@@ -246,14 +218,11 @@ for code, league_name, default_channels in LEAGUES:
                         official_channels.append(media_name)
 
                 channels_guide = build_channels_guide(official_channels, default_channels, commentator)
-                short_badge = default_channels[0].split("(")[0].strip()
 
                 matches.append({
                     "ts": ev_dt.timestamp(),
                     "code": code,
                     "league": league_name,
-                    "short_badge": short_badge,
-                    "commentator": commentator,
                     "channels": channels_guide,
                     "date": ev_dt.strftime("%d/%m"),
                     "time": ev_dt.strftime("%H:%M"),
@@ -307,26 +276,21 @@ else:
         display_style = "flex" if ev["code"] == first_active_code else "none"
         h_logo = html.escape(ev["home_logo"]) if ev["home_logo"] else FALLBACK_SVG
         a_logo = html.escape(ev["away_logo"]) if ev["away_logo"] else FALLBACK_SVG
-        extra_count = len(ev["channels"]) - 2
-        ch_badge_text = ev["short_badge"] + (f" (+{extra_count})" if extra_count > 0 else "")
-        comm_badge_html = f'<div class="comm-badge">🎙️ {html.escape(ev["commentator"])}</div>' if ev["commentator"] != "غير محدد بعد" else ""
 
         cards_html += f'''
         <div class="match-card" style="display:{display_style};" data-league="{ev['code']}" data-state="{ev['state']}" data-title="{match_title}" data-channels="{channels_json}" tabindex="0" onclick="openChannelsModal(this)">
-            <div class="meta">
-                <div class="league-badge">🏆 {html.escape(ev['league'])}</div>
-                <div class="channel">📺 {html.escape(ch_badge_text)}</div>
-                {comm_badge_html}
-            </div>
             <div class="teams">
                 <div class="team home">
                     <span>{html.escape(ev['home_name'])}</span>
                     <img src="{h_logo}" onerror="this.onerror=null;this.src='{FALLBACK_SVG}';" alt="">
                 </div>
-                <div class="score-box">
-                    <div class="date-tag">{ev['date']}</div>
-                    <div class="score">{score_text}</div>
-                    {status_html}
+                <div class="center-col">
+                    <div class="league-top">{html.escape(ev['league'])}</div>
+                    <div class="score-box">
+                        <div class="date-tag">{ev['date']}</div>
+                        <div class="score">{score_text}</div>
+                        {status_html}
+                    </div>
                 </div>
                 <div class="team away">
                     <img src="{a_logo}" onerror="this.onerror=null;this.src='{FALLBACK_SVG}';" alt="">
@@ -347,14 +311,14 @@ html_template = f'''<!DOCTYPE html>
         body {{ background-color: #080b12; color: #ffffff; padding: 18px; }}
         
         .top-header {{
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 14px; padding: 0 5px;
+            display: flex; justify-content: center; align-items: center; gap: 15px;
+            margin-bottom: 14px; text-align: center;
         }}
         .top-header h1 {{ font-size: 24px; color: #38bdf8; }}
         .update-time {{ font-size: 16px; color: #94a3b8; background: #151c2c; padding: 6px 14px; border-radius: 8px; }}
 
         .leagues-bar {{
-            display: flex; flex-wrap: wrap; gap: 10px;
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
             background: #111827; padding: 14px; border-radius: 14px;
             margin-bottom: 18px; border: 1px solid #1f2937;
         }}
@@ -372,9 +336,9 @@ html_template = f'''<!DOCTYPE html>
         }}
 
         .match-card {{
-            background: #131b2e; border: 4px solid #1e293b; border-radius: 14px;
-            padding: 20px 26px; margin-bottom: 14px;
-            align-items: center; justify-content: space-between; cursor: pointer;
+            background: #131b2e; border: 4px solid #1e293b; border-radius: 16px;
+            padding: 18px 24px; margin: 0 auto 14px auto; max-width: 980px;
+            align-items: center; justify-content: center; cursor: pointer;
             transition: 0.15s;
         }}
         .match-card:focus, .match-card:hover {{
@@ -382,30 +346,27 @@ html_template = f'''<!DOCTYPE html>
             box-shadow: 0 0 18px rgba(255, 30, 45, 0.45);
         }}
 
-        .meta {{ width: 30%; display: flex; flex-direction: column; gap: 7px; }}
-        .league-badge {{ font-size: 17px; color: #cbd5e1; font-weight: bold; }}
-        .channel {{
-            display: inline-block; background: #090d16; color: #38bdf8;
-            padding: 5px 12px; border-radius: 8px; font-weight: bold; font-size: 16px;
-            border: 1px solid #1e293b; width: fit-content;
-        }}
-        .comm-badge {{
-            display: inline-block; background: #1e1b2e; color: #fbbf24;
-            padding: 5px 12px; border-radius: 8px; font-weight: bold; font-size: 15px;
-            border: 1px solid #4c1d95; width: fit-content;
-        }}
-
-        .teams {{ width: 70%; display: flex; align-items: center; justify-content: center; gap: 22px; }}
-        .team {{ width: 42%; display: flex; align-items: center; gap: 16px; font-weight: bold; font-size: 23px; }}
+        .teams {{ width: 100%; display: flex; align-items: center; justify-content: center; gap: 22px; }}
+        .team {{ width: 38%; display: flex; align-items: center; gap: 16px; font-weight: bold; font-size: 23px; }}
         .team.home {{ justify-content: flex-end; text-align: left; }}
         .team.away {{ justify-content: flex-start; text-align: right; }}
-        .team img {{ width: 60px; height: 60px; object-fit: contain; }}
+        .team img {{ width: 62px; height: 62px; object-fit: contain; }}
+
+        .center-col {{
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-width: 175px; gap: 6px;
+        }}
+        .league-top {{
+            font-size: 14px; font-weight: bold; color: #38bdf8;
+            background: #0f172a; padding: 4px 14px; border-radius: 20px;
+            border: 1px solid #1e293b; text-align: center;
+        }}
 
         .score-box {{
-            background: #080b12; padding: 12px 22px; border-radius: 12px;
-            text-align: center; min-width: 135px; border: 2px solid #1e293b;
+            background: #080b12; padding: 10px 22px; border-radius: 12px;
+            text-align: center; width: 100%; border: 2px solid #1e293b;
         }}
-        .date-tag {{ font-size: 14px; color: #94a3b8; margin-bottom: 4px; }}
+        .date-tag {{ font-size: 13px; color: #94a3b8; margin-bottom: 3px; }}
         .score {{ font-size: 26px; font-weight: bold; color: #ffffff; letter-spacing: 1px; }}
         .live {{ color: #ff4757; font-size: 16px; font-weight: bold; margin-top: 4px; }}
         .upcoming {{ color: #2ed573; font-size: 16px; font-weight: bold; margin-top: 4px; }}
