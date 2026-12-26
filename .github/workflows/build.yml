@@ -16,9 +16,8 @@ jobs:
         run: |
           git config user.name "bot"
           git config user.email "bot@github.com"
-          for i in {1..4}; do
-            python3 update_matches.py
-            git add matches.html
-            git commit -m "update $i" && git push || true
-            sleep 45
-          done
+          python3 update_matches.py
+          git add matches.html
+          git commit -m "update matches" || exit 0
+          git pull --rebase
+          git push
