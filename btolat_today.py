@@ -9,17 +9,23 @@ tom = now + timedelta(days=1)
 BASE = "".join(["http://", "www.", "btolat", ".com"])
 SEC = "".join(["https://", "www.", "btolat", ".com"])
 
-def get_sats(lg, ch):
-    sats = [f"🇸🇦 {ch} (Nilesat 7°W / Es'hailSat 26°E / IPTV)"] if ch else []
-    if "الجزائر" in lg: sats += ["🛰️ ENTV الأرضية / السادسة (Nilesat 7°W / IPTV)"]
-    elif "الإنجليزي" in lg: sats += ["🛰️ Sport 1 / 2 (Amos 4°W)", "🛰️ Canal+ PL / Viaplay (Hotbird 13°E)", "🛰️ DAZN 1 PT (Hispasat 30°W)"]
-    elif "الإسباني" in lg or "الاسباني" in lg: sats += ["🛰️ ONE Sport (Amos 4°W)", "🛰️ Eleven Sports 1 (Hotbird 13°E)", "🛰️ Movistar / DAZN (Astra 19.2°E)"]
-    elif "الإيطالي" in lg or "الايطالي" in lg: sats += ["🛰️ ONE 2 Sport (Amos 4°W)", "🛰️ Sky Calcio (Hotbird 13°E)", "🛰️ Sport TV (Hispasat 30°W)"]
-    elif "الفرنسي" in lg: sats += ["🛰️ 5 Sport (Amos 4°W)", "🛰️ Canal+ / DAZN FR (Astra 19.2°E)"]
-    elif "الألماني" in lg or "الالماني" in lg: sats += ["🛰️ Sport 1 / 2 (Amos 4°W)", "🛰️ Sky Bundesliga (Astra 19.2°E)"]
-    elif "أبطال" in lg or "ابطال" in lg: sats += ["🛰️ 5 Sport (Amos 4°W)", "🛰️ Canal+ / Polsat (Hotbird 13°E / Astra 19.2°E)"]
-    elif "السعودي" in lg: sats += ["🛰️ SSC 1 HD (Badr 26°E عرب سات / IPTV)"]
-    else: sats += ["🛰️ Nilesat 7°W / Astra 19.2°E / Hotbird 13°E / IPTV"]
+def get_sats(lg, ch, comm):
+    sats = []
+    if ch:
+        c_txt = f" - {comm}" if (comm and comm != "غير محدد") else ""
+        sats.append(f"📺 {ch} (7°W / 26°E){c_txt}")
+    elif comm and comm != "غير محدد":
+        sats.append(f"🎙️ {comm}")
+
+    if "الجزائر" in lg: sats += ["🛰️ ENTV / TV6 (7°W / IPTV)"]
+    elif "الإنجليزي" in lg: sats += ["🛰️ Sport 1 / 2 (4°W)", "🛰️ Canal+ PL / Viaplay (13°E)", "🛰️ DAZN 1 PT (30°W)"]
+    elif "الإسباني" in lg or "الاسباني" in lg: sats += ["🛰️ ONE Sport (4°W)", "🛰️ Eleven Sports 1 (13°E)", "🛰️ Movistar / DAZN (19.2°E)"]
+    elif "الإيطالي" in lg or "الايطالي" in lg: sats += ["🛰️ ONE 2 Sport (4°W)", "🛰️ Sky Calcio (13°E)", "🛰️ Sport TV (30°W)"]
+    elif "الفرنسي" in lg: sats += ["🛰️ 5 Sport (4°W)", "🛰️ Canal+ / DAZN FR (19.2°E)"]
+    elif "الألماني" in lg or "الالماني" in lg: sats += ["🛰️ Sport 1 / 2 (4°W)", "🛰️ Sky Bundesliga (19.2°E)"]
+    elif "أبطال" in lg or "ابطال" in lg: sats += ["🛰️ 5 Sport (4°W)", "🛰️ Canal+ / Polsat (13°E / 19.2°E)"]
+    elif "السعودي" in lg: sats += ["🛰️ SSC 1 HD (26°E / IPTV)"]
+    else: sats += ["🛰️ 7°W / 19.2°E / 13°E / IPTV"]
     return sats
 
 def to_gmt1(t):
@@ -29,6 +35,7 @@ def to_gmt1(t):
     if p == "م" and h < 12: h += 12
     elif p == "ص" and h == 12: h = 0
     return f"{(h - 1) % 24:02d}:{mn:02d}"
+
 HEADERS = {"Accept-Language": "ar,en;q=0.9", "Referer": SEC + "/"}
 
 def scrape_day(sc, d_param, day_key, lbl):
@@ -38,7 +45,6 @@ def scrape_day(sc, d_param, day_key, lbl):
         if r.status_code != 200: return items
         soup = BeautifulSoup(r.text, "html.parser")
         
-        # العودة لنفس طريقة البحث الناجحة (match-footer)
         for ft in soup.find_all("div", class_="match-footer"):
             box = ft.parent
             if not box: continue
@@ -78,12 +84,11 @@ def scrape_day(sc, d_param, day_key, lbl):
                 if len(pts) >= 1: ch = pts[0]
                 if len(pts) >= 2: comm = pts[1]
 
-            chs = [f"🎙️ المعلق العربي: {comm}"] + get_sats(lg, ch)
+            chs = get_sats(lg, ch, comm)
             items.append({"day": day_key, "league": lg, "state": st, "date": lbl, "score": score, "clock": clk, "h_name": hn, "h_logo": hi.replace("https://", "http://"), "a_name": an, "a_logo": ai.replace("https://", "http://"), "channels": chs})
     except Exception as e:
         print("Btolat err:", e)
     return items
-
 
 sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
 today_m = scrape_day(sc, now.strftime("%m.%d.%Y"), "today", now.strftime("%d/%m"))
