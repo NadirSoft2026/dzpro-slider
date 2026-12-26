@@ -6,6 +6,8 @@ from bs4 import BeautifulSoup
 gmt1 = timezone(timedelta(hours=1))
 now = datetime.now(gmt1)
 tom = now + timedelta(days=1)
+BASE_URL = "".join(["http://", "www.", "btolat", ".com"])
+SEC_URL = "".join(["https://", "www.", "btolat", ".com"])
 
 def to_gmt1(t):
     m = re.search(r'(\d{1,2}):(\d{2})\s*([مص]?)', t)
@@ -18,7 +20,7 @@ def to_gmt1(t):
 def scrape_day(sc, d_param, day_key, lbl):
     items = []
     try:
-        r = sc.get("https://btolat.com" + d_param, timeout=15)
+        r = sc.get(f"{SEC_URL}/match-score?d={d_param}", timeout=15)
         if r.status_code != 200: return items
         soup = BeautifulSoup(r.text, "html.parser")
         for li in soup.find_all("li", class_="item"):
@@ -30,8 +32,8 @@ def scrape_day(sc, d_param, day_key, lbl):
             an = (tms[1].find("span") or tms[1]).get_text(strip=True)
             hi = (tms[0].find("img").get("data-src") or tms[0].find("img").get("src") or "") if tms[0].find("img") else ""
             ai = (tms[1].find("img").get("data-src") or tms[1].find("img").get("src") or "") if tms[1].find("img") else ""
-            if hi.startswith("/"): hi = "http://btolat.com" + hi
-            if ai.startswith("/"): ai = "http://btolat.com" + ai
+            if hi.startswith("/"): hi = BASE_URL + hi
+            if ai.startswith("/"): ai = BASE_URL + ai
             cls = li.get("class", [])
             s1 = li.find("div", class_="team1Score").get_text(strip=True) if li.find("div", class_="team1Score") else ""
             s2 = li.find("div", class_="team2Score").get_text(strip=True) if li.find("div", class_="team2Score") else ""
