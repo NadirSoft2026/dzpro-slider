@@ -1,9 +1,15 @@
 import urllib.request
-import http.cookiejar
 import json
 import html
 import re
 from datetime import datetime, timedelta, timezone
+
+try:
+    import cloudscraper
+    from bs4 import BeautifulSoup
+    HAS_SCRAPER = True
+except ImportError:
+    HAS_SCRAPER = False
 
 HOST = "https://" + "site.api." + "espn.com"
 PATH = "/apis/site/v2/sports/soccer/"
@@ -34,7 +40,7 @@ LEAGUES = [
         "Sport TV (Hispasat 30°W / IPTV)",
         "Digi Sport / Arena Sport (Thor 0.8°W / IPTV)"
     ]),
-    ("fra.1", "الدوري الفرنسي", [
+    ("fra.1", "الفرنسي", [
         "beIN Sports HD 4 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
         "5 Sport / 5 Plus (Amos 4°W / IPTV)",
         "Eleven Sports PL (Hotbird 13°E / IPTV)",
@@ -123,38 +129,32 @@ TEAM_AR_KEYWORDS = {
 
 def fetch_commentators():
     comm_map = {}
-    cj = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-    opener.addheaders = [
-        ("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"),
-        ("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"),
-        ("Accept-Language", "ar,en-US;q=0.9,en;q=0.8")
-    ]
-    sources = [
-        "https://" + "btolat.com" + "/matches",
-        "https://" + "filgoal.com" + "/matches"
-    ]
-    for url in sources:
-        try:
-            with opener.open(url, timeout=12) as resp:
-                page = resp.read().decode("utf-8", errors="ignore")
-                clean_text = re.sub(r'<[^>]+>', ' | ', page)
-                clean_text = re.sub(r'(\s*\|\s*)+', ' | ', clean_text)
-
+    if not HAS_SCRAPER:
+        return comm_map
+    try:
+        scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
+        url = "https://" + "btolat.com" + "/match-score"
+        resp = scraper.get(url, timeout=15)
+        if resp.status_code == 200:
+            soup = BeautifulSoup(resp.text, "html.parser")
+            # استخراج كل عناصر المباريات في صفحة بطولات
+            for li in soup.find_all(["li", "div"]):
+                txt = li.get_text(" | ", strip=True)
+                if len(txt) < 15 or len(txt) > 250:
+                    continue
                 for eng_key, ar_name in TEAM_AR_KEYWORDS.items():
-                    if ar_name in clean_text and eng_key not in comm_map:
-                        idx = clean_text.find(ar_name)
-                        after_team = clean_text[idx:min(len(clean_text), idx + 220)]
-                        parts = [p.strip() for p in after_team.split('|') if p.strip()]
-                        for i, part in enumerate(parts):
-                            if any(ch_kw in part.upper() for ch_kw in ["BEIN", "SSC", "ALKASS", "الرياضية", "الوطنية", "العراقية", "الشارقة"]):
-                                if i + 1 < len(parts):
-                                    cand = parts[i + 1]
-                                    if re.match(r'^[\u0600-\u06FF\s]{4,30}$', cand) and not any(bad in cand for bad in ["لم تبدأ", "انتهت", "مباشر", "أخبار", "فيديو"]):
-                                        comm_map[eng_key] = cand
-                                        break
-        except Exception:
-            pass
+                    if ar_name in txt and eng_key not in comm_map:
+                        parts = [p.strip() for p in txt.split("|") if p.strip()]
+                        # في بطولات: آخر عنصر في سطر المباراة يكون اسم المعلق إذا لم يكن اسم قناة أو وقت
+                        if len(parts) >= 3:
+                            last_part = parts[-1]
+                            if re.match(r'^[\u0600-\u06FF\s]{4,30}$', last_part) and not any(
+                                bad in last_part for bad in ["لم تبدأ", "انتهت", "مباشر", "الرياضية", "الوطنية", "الأولى", "السادسة", "الشارقة", "الأردن", "العراقية"]
+                            ):
+                                comm_map[eng_key] = last_part
+    except Exception as e:
+        print("Scraper error:", e)
+    print("Commentators extracted:", comm_map)
     return comm_map
 
 gmt1 = timezone(timedelta(hours=1))
