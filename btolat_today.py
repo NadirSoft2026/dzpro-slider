@@ -46,7 +46,9 @@ def to_gmt1(txt):
     if p == "م" and h < 12: h += 12
     elif p == "ص" and h == 12: h = 0
     return f"{(h - 1) % 24:02d}:{mins:02d}"
-def parse_btolat_page(scraper, date_param, day_key, date_label):
+
+
+def parse_btolat_today(scraper, date_param, date_label):
     items = []
     try:
         url = "https://www." + "btolat" + ".com/match-score?d=" + date_param
@@ -86,26 +88,59 @@ def parse_btolat_page(scraper, date_param, day_key, date_label):
                 state = "pre"
                 clock, sc = "", to_gmt1(txt)
 
-            # استخراج القناة والمعلق من ذيل البطاقة (footer)
             footer_parts = [p.strip() for p in footer.get_text(" | ", strip=True).split("|") if p.strip()]
             ch = footer_parts[0] if len(footer_parts) >= 1 else ""
             comm = footer_parts[1] if len(footer_parts) >= 2 else "غير محدد بعد"
 
             items.append({
-                "day": day_key, "league": league, "state": state,
+                "day": "today", "league": league, "state": state,
                 "date": date_label, "score": sc, "clock": clock,
                 "h_name": hn, "h_logo": hi.replace("https://", "http://"),
                 "a_name": an, "a_logo": ai.replace("https://", "http://"),
                 "channels": [f"🎙️ المعلق العربي: {comm}"] + get_sats(code, ch)
             })
     except Exception as e:
-        print("Btolat error:", date_param, e)
+        print("Btolat error:", e)
+    return items
+
+def fetch_espn_tomorrow_all(tom_yyyymmdd, date_label):
+    """جلب كافة مباريات الغد في كل البطولات العالمية والعربية والوديات من ESPN"""
+    import urllib.request
+    items = []
+    seen = set()
+    try:
+        host = "https://site.api." + "espn" + ".com"
+        url = f"{host}/apis/site/v2/sports/soccer/all/scoreboard?dates={tom_yyyymmdd}&limit=100"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            for ev in data.get("events", []):
+                ev_id = ev.get("id")
+                if ev_id in seen: continue
+                seen.add(ev_id)
+                dt = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(gmt1)
+                league_name = ev.get("league", {}).get("name", "مباراة دولية")
+                code = map_code(league_name)
+                comp = ev["competitions"][0]
+                c0, c1 = comp["competitors"][0], comp["competitors"][1]
+                home = c0 if c0["homeAway"] == "home" else c1
+                away = c0 if c0["homeAway"] == "away" else c1
+                items.append({
+                    "day": "tomorrow", "league": league_name, "state": "pre",
+                    "date": date_label, "score": dt.strftime("%H:%M"), "clock": "",
+                    "h_name": home["team"]["shortDisplayName"],
+                    "h_logo": home["team"].get("logo", "").replace("https://", "http://"),
+                    "a_name": away["team"]["shortDisplayName"],
+                    "a_logo": away["team"].get("logo", "").replace("https://", "http://"),
+                    "channels": ["🎙️ المعلق العربي: يُحدد يوم المباراة"] + get_sats(code, "")
+                })
+    except Exception as e:
+        print("ESPN tomorrow error:", e)
     return items
 
 scraper = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-today_items = parse_btolat_page(scraper, today_param, "today", today_label)
-time.sleep(2)
-tom_items = parse_btolat_page(scraper, tom_param, "tomorrow", tom_label)
+today_items = parse_btolat_today(scraper, today_param, today_label)
+tom_items = fetch_espn_tomorrow_all(tom_dt.strftime("%Y%m%d"), tom_label)
 
 all_matches = today_items + tom_items
 
