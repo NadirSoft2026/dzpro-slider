@@ -16,7 +16,9 @@ jobs:
         run: |
           git config user.name "bot"
           git config user.email "bot@github.com"
-          python3 btolat_today.py
-          git add matches.html
-          git commit -m "update matches $(date +'%H:%M')" || exit 0
-          git push
+          for i in {1..4}; do
+            python3 update_matches.py
+            git add matches.html
+            git commit -m "update $i" && git push || true
+            sleep 45
+          done
