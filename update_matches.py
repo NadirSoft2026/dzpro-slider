@@ -7,23 +7,86 @@ HOST = "https://" + "site.api." + "espn.com"
 PATH = "/apis/site/v2/sports/soccer/"
 
 LEAGUES = [
-    ("alg.1", "الرابطة الجزائرية", ["ENTV الأرضية (Nilesat 7°W / IPTV)", "القناة الشبابية TV6 (Nilesat 7°W / IPTV)"]),
-    ("eng.1", "الإنجليزي", ["beIN Sports HD 1 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "Sky Sports / TNT (Astra 28.2°E / IPTV)"]),
-    ("esp.1", "الإسباني", ["beIN Sports HD 3 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "Movistar / DAZN LaLiga (Astra 19.2°E / IPTV)"]),
-    ("ita.1", "الإيطالي", ["AD Sports Premium 1 (Nilesat 7°W / IPTV)", "DAZN / Sky Calcio (Hotbird 13°E / IPTV)"]),
-    ("fra.1", "الفرنسي", ["beIN Sports HD 4 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "Canal+ / DAZN FR (Astra 19.2°E / IPTV)"]),
-    ("ger.1", "الألماني", ["beIN Sports HD 5 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "Sky Bundesliga (Astra 19.2°E / IPTV)"]),
-    ("ned.1", "الهولندي", ["beIN Sports (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "ESPN NL (Astra 23.5°E / IPTV)"]),
-    ("uefa.champions", "أبطال أوروبا", ["beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "Canal+ / DAZN (Astra 19.2°E / Hotbird 13°E)"]),
-    ("uefa.europa", "الدوري الأوروبي", ["beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "Canal+ / Sky Sport (Astra 19.2°E / Hotbird 13°E)"]),
-    ("caf.champions", "أبطال أفريقيا", ["beIN Sports HD 6 (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "قنوات IPTV الرياضية"]),
-    ("ksa.1", "السعودي", ["SSC 1 HD (Badr 26°E عرب سات / IPTV)", "قنوات شاهد / IPTV"]),
-    ("qat.1", "القطري", ["الكأس Alkass One (Nilesat 7°W / Es'hailSat 26°E / IPTV)", "beIN Sports (Nilesat 7°W / Es'hailSat 26°E)"]),
-    ("mar.1", "المغربي", ["الرياضية Arryadia (Nilesat 7°W / Hotbird 13°E / IPTV)"]),
-    ("egy.1", "المصري", ["OnTime Sports 1 (Nilesat 7°W / IPTV)"])
+    ("alg.1", "الرابطة الجزائرية", [
+        "ENTV الأرضية (Nilesat 7°W / IPTV)",
+        "القناة الشبابية TV6 (Nilesat 7°W / IPTV)"
+    ]),
+    ("eng.1", "الإنجليزي", [
+        "beIN Sports HD 1 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
+        "Canal+ Sport PL / Viaplay (Hotbird 13°E / IPTV)",
+        "DAZN 1 Portugal (Hispasat 30°W / IPTV)",
+        "Spiler TV / Match4 (Thor 0.8°W / IPTV)"
+    ]),
+    ("esp.1", "الإسباني", [
+        "beIN Sports HD 3 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "ONE Sport (Amos 4°W / IPTV)",
+        "Eleven Sports 1 / Canal+ PL (Hotbird 13°E / IPTV)",
+        "DAZN LaLiga / Movistar (Astra 19.2°E / Hispasat 30°W)",
+        "Digi Sport 1 / Nova Sport (Thor 0.8°W / IPTV)"
+    ]),
+    ("ita.1", "الإيطالي", [
+        "AD Sports Premium 1 (Nilesat 7°W / IPTV)",
+        "ONE 2 Sport (Amos 4°W / IPTV)",
+        "Eleven Sports 1 / Sky Calcio (Hotbird 13°E / IPTV)",
+        "Sport TV (Hispasat 30°W / IPTV)",
+        "Digi Sport / Arena Sport (Thor 0.8°W / IPTV)"
+    ]),
+    ("fra.1", "الفرنسي", [
+        "beIN Sports HD 4 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "5 Sport / 5 Plus (Amos 4°W / IPTV)",
+        "Eleven Sports PL (Hotbird 13°E / IPTV)",
+        "Sport TV (Hispasat 30°W / IPTV)",
+        "Canal+ / DAZN FR (Astra 19.2°E / IPTV)"
+    ]),
+    ("ger.1", "الألماني", [
+        "beIN Sports HD 5 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
+        "Eleven Sports PL (Hotbird 13°E / IPTV)",
+        "DAZN Portugal (Hispasat 30°W / IPTV)",
+        "Sky Bundesliga (Astra 19.2°E / Thor 0.8°W)"
+    ]),
+    ("ned.1", "الهولندي", [
+        "beIN Sports (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "Sport 1 / Sport 4 (Amos 4°W / IPTV)",
+        "Polsat Sport (Hotbird 13°E / IPTV)",
+        "ESPN NL (Astra 23.5°E / IPTV)"
+    ]),
+    ("uefa.champions", "أبطال أوروبا", [
+        "beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "5 Sport / 5 Stars (Amos 4°W / IPTV)",
+        "Canal+ Extra / Polsat (Hotbird 13°E / IPTV)",
+        "Sport TV 1 / DAZN PT (Hispasat 30°W / IPTV)",
+        "Canal+ / DAZN / Movistar (Astra 19.2°E / Thor 0.8°W)"
+    ]),
+    ("uefa.europa", "الدوري الأوروبي", [
+        "beIN Sports HD 1 / 2 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
+        "Polsat Sport Premium (Hotbird 13°E / IPTV)",
+        "Sport TV / DAZN PT (Hispasat 30°W / IPTV)",
+        "Canal+ / Sky Sport (Astra 19.2°E / Thor 0.8°W)"
+    ]),
+    ("caf.champions", "أبطال أفريقيا", [
+        "beIN Sports HD 6 (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "قنوات IPTV الرياضية"
+    ]),
+    ("ksa.1", "السعودي", [
+        "SSC 1 HD (Badr 26°E عرب سات / IPTV)",
+        "Sport 1 / Sport 2 (Amos 4°W / IPTV)",
+        "Polsat Sport (Hotbird 13°E / IPTV)",
+        "Sport TV (Hispasat 30°W / IPTV)"
+    ]),
+    ("qat.1", "القطري", [
+        "الكأس Alkass One (Nilesat 7°W / Es'hailSat 26°E / IPTV)",
+        "beIN Sports (Nilesat 7°W / Es'hailSat 26°E)"
+    ]),
+    ("mar.1", "المغربي", [
+        "الرياضية Arryadia (Nilesat 7°W / Hotbird 13°E / IPTV)"
+    ]),
+    ("egy.1", "المصري", [
+        "OnTime Sports 1 (Nilesat 7°W / IPTV)"
+    ])
 ]
-
-ARABIC_KEYWORDS = ["bein", "ssc", "alkass", "kass", "ad sports", "abu dhabi", "entv", "arryadia", "ontime", "on time", "dubai", "sharjah"]
 
 gmt1 = timezone(timedelta(hours=1))
 now_gmt1 = datetime.now(gmt1)
@@ -31,55 +94,22 @@ seen_ids = set()
 matches = []
 active_leagues = {}
 
-def detect_satellite(channel_name):
-    c = channel_name.lower()
-    if any(x in c for x in ["bein", "alkass", "kass"]):
-        return "Nilesat 7°W / Es'hailSat 26°E / IPTV"
-    if any(x in c for x in ["entv", "ontime", "on time", "ad sports", "abu dhabi"]):
-        return "Nilesat 7°W / IPTV"
-    if "arryadia" in c:
-        return "Nilesat 7°W / Hotbird 13°E / IPTV"
-    if "ssc" in c:
-        return "Badr 26°E (عرب سات) / IPTV"
-    if any(x in c for x in ["canal+", "dazn", "sky sport", "bundesliga", "movistar"]):
-        return "Astra 19.2°E / IPTV"
-    if any(x in c for x in ["espn nl", "ziggo"]):
-        return "Astra 23.5°E / IPTV"
-    if any(x in c for x in ["sky sports", "tnt sports"]):
-        return "Astra 28.2°E / IPTV"
-    if any(x in c for x in ["eleven", "polsat", "rai", "canale", "sky calcio"]):
-        return "Hotbird 13°E / IPTV"
-    return "IPTV / بث مباشر"
-
 def build_channels_guide(official_list, default_list):
-    arabic_chs = []
-    global_chs = []
+    final_list = []
+    # 1. إضافة الباقات والأقمار المخصصة للوطن العربي وأوروبا أولاً
+    for d in default_list:
+        final_list.append(f"🛰️ {d}")
 
+    # 2. إضافة القنوات الرسمية الإضافية من المصدر إن وجدت
     for ch in official_list:
         ch_clean = ch.strip()
         if not ch_clean:
             continue
-        sat_info = detect_satellite(ch_clean)
-        is_ar = any(kw in ch_clean.lower() for kw in ARABIC_KEYWORDS)
-        if is_ar:
-            label = f"🇸🇦 {ch_clean} ({sat_info})"
-            if label not in arabic_chs:
-                arabic_chs.append(label)
-        else:
-            label = f"🌍 {ch_clean} ({sat_info})"
-            if label not in global_chs:
-                global_chs.append(label)
-
-    final_list = []
-    if arabic_chs:
-        final_list.extend(arabic_chs)
-    else:
-        for d in default_list:
-            final_list.append(f"🛰️ {d}")
-
-    for g in global_chs:
-        if len(final_list) < 6:
-            final_list.append(g)
+        # تجنب التكرار مع القائمة الأساسية
+        if any(ch_clean.lower() in item.lower() for item in final_list):
+            continue
+        if len(final_list) < 7:
+            final_list.append(f"📺 {ch_clean} (بث رسمي / IPTV)")
 
     return final_list
 
@@ -115,8 +145,6 @@ for code, league_name, default_channels in LEAGUES:
 
                 channels_guide = build_channels_guide(official_channels, default_channels)
                 short_badge = default_channels[0].split("(")[0].strip()
-                if official_channels:
-                    short_badge = official_channels[0]
 
                 matches.append({
                     "ts": ev_dt.timestamp(),
@@ -280,18 +308,18 @@ html_template = f'''<!DOCTYPE html>
         }}
         .modal-box {{
             background: #131b2e; border: 3px solid #38bdf8; border-radius: 16px;
-            width: 100%; max-width: 650px; padding: 24px; text-align: center;
+            width: 100%; max-width: 680px; padding: 24px; text-align: center;
         }}
         .modal-title {{ font-size: 24px; color: #ffffff; margin-bottom: 6px; font-weight: bold; }}
         .modal-sub {{ font-size: 17px; color: #38bdf8; margin-bottom: 18px; font-weight: bold; }}
-        .channels-list {{ display: flex; flex-direction: column; gap: 12px; max-height: 55vh; overflow-y: auto; }}
+        .channels-list {{ display: flex; flex-direction: column; gap: 10px; max-height: 58vh; overflow-y: auto; }}
         .ch-item {{
             background: #1e293b; color: #ffffff; border: 2px solid #334155;
-            padding: 14px 18px; border-radius: 12px; font-size: 19px; font-weight: bold;
+            padding: 13px 18px; border-radius: 12px; font-size: 18px; font-weight: bold;
             text-align: right;
         }}
         .close-btn {{
-            margin-top: 20px; background: #e50914; color: #ffffff; border: 3px solid #ff4d57;
+            margin-top: 18px; background: #e50914; color: #ffffff; border: 3px solid #ff4d57;
             padding: 12px 24px; border-radius: 10px; font-size: 19px; font-weight: bold; width: 100%; cursor: pointer;
         }}
         .close-btn:focus, .close-btn:hover {{
