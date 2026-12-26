@@ -4,62 +4,72 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <meta http-equiv="refresh" content="90">
-    <title>جدول المباريات (GMT+1)</title>
+    <title>جدول المباريات المباشرة والقادمة (GMT+1)</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-        body { background: #080b12; color: #fff; padding: 18px; }
-        .top-header { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 14px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: #080b12; color: #ffffff; padding: 18px; }
+        .top-header { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 14px; text-align: center; }
         .top-header h1 { font-size: 24px; color: #38bdf8; }
         .update-time { font-size: 16px; color: #94a3b8; background: #151c2c; padding: 6px 14px; border-radius: 8px; }
-        .leagues-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; background: #111827; padding: 14px; border-radius: 14px; margin-bottom: 18px; }
-        .tab-btn { background: #1e293b; color: #e2e8f0; border: 3px solid transparent; padding: 10px 16px; border-radius: 10px; font-weight: bold; font-size: 17px; cursor: pointer; }
+        .leagues-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; background: #111827; padding: 14px; border-radius: 14px; margin-bottom: 18px; border: 1px solid #1f2937; }
+        .tab-btn { background: #1e293b; color: #e2e8f0; border: 3px solid transparent; padding: 10px 16px; border-radius: 10px; font-weight: bold; font-size: 17px; cursor: pointer; transition: 0.15s; text-decoration: none; display: inline-block; }
         .tab-btn.live-tab { color: #fca5a5; }
-        .tab-btn.active { background: #e50914; color: #fff; border-color: #ff4d57; }
-        .tab-btn:focus, .tab-btn:hover { border-color: #38bdf8; outline: none; }
-        .match-card { background: #131b2e; border: 4px solid #1e293b; border-radius: 16px; padding: 18px 24px; margin: 0 auto 14px auto; max-width: 980px; align-items: center; justify-content: center; cursor: pointer; }
-        .match-card:focus, .match-card:hover { border-color: #ff1e2d; background: #26121b; outline: none; }
+        .tab-btn.active { background: #e50914; color: #ffffff; border-color: #ff4d57; }
+        .tab-btn:focus, .tab-btn:hover { border-color: #38bdf8; transform: scale(1.05); outline: none; }
+        .match-card { background: #131b2e; border: 4px solid #1e293b; border-radius: 16px; padding: 18px 24px; margin: 0 auto 14px auto; max-width: 980px; align-items: center; justify-content: center; cursor: pointer; transition: 0.15s; }
+        .match-card:focus, .match-card:hover { border-color: #ff1e2d; background: #26121b; outline: none; transform: scale(1.015); box-shadow: 0 0 18px rgba(255, 30, 45, 0.45); }
         .teams { width: 100%; display: flex; align-items: center; justify-content: center; gap: 22px; }
         .team { width: 38%; display: flex; align-items: center; gap: 16px; font-weight: bold; font-size: 23px; }
         .team.home { justify-content: flex-end; text-align: left; }
         .team.away { justify-content: flex-start; text-align: right; }
         .team img { width: 62px; height: 62px; object-fit: contain; }
-        .center-col { display: flex; flex-direction: column; align-items: center; min-width: 185px; gap: 6px; }
-        .league-top { font-size: 14px; font-weight: bold; color: #38bdf8; background: #0f172a; padding: 4px 14px; border-radius: 20px; }
+        .center-col { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 185px; gap: 6px; }
+        .league-top { font-size: 14px; font-weight: bold; color: #38bdf8; background: #0f172a; padding: 4px 14px; border-radius: 20px; border: 1px solid #1e293b; text-align: center; }
         .score-box { background: #080b12; padding: 10px 22px; border-radius: 12px; text-align: center; width: 100%; border: 2px solid #1e293b; }
-        .date-tag { font-size: 13px; color: #94a3b8; }
-        .score { font-size: 26px; font-weight: bold; }
+        .date-tag { font-size: 13px; color: #94a3b8; margin-bottom: 3px; }
+        .score { font-size: 26px; font-weight: bold; color: #ffffff; letter-spacing: 1px; }
         .live { color: #ff4757; font-size: 16px; font-weight: bold; margin-top: 4px; }
         .upcoming { color: #2ed573; font-size: 16px; font-weight: bold; margin-top: 4px; }
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.88); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.88); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
         .modal-box { background: #131b2e; border: 3px solid #38bdf8; border-radius: 16px; width: 100%; max-width: 680px; padding: 24px; text-align: center; }
-        .modal-title { font-size: 24px; margin-bottom: 6px; font-weight: bold; }
+        .modal-title { font-size: 24px; color: #ffffff; margin-bottom: 6px; font-weight: bold; }
         .modal-sub { font-size: 17px; color: #38bdf8; margin-bottom: 18px; font-weight: bold; }
         .channels-list { display: flex; flex-direction: column; gap: 10px; max-height: 58vh; overflow-y: auto; }
-        .ch-item { background: #1e293b; border: 2px solid #334155; padding: 13px 18px; border-radius: 12px; font-size: 18px; font-weight: bold; text-align: right; }
+        .ch-item { background: #1e293b; color: #ffffff; border: 2px solid #334155; padding: 13px 18px; border-radius: 12px; font-size: 18px; font-weight: bold; text-align: right; }
         .ch-item.comm-item { background: #271a38; border-color: #fbbf24; color: #fde68a; }
-        .close-btn { margin-top: 18px; background: #e50914; color: #fff; border: 3px solid #ff4d57; padding: 12px 24px; border-radius: 10px; font-size: 19px; font-weight: bold; width: 100%; cursor: pointer; }
-        .close-btn:focus { outline: none; background: #ff1e2d; }
+        .close-btn { margin-top: 18px; background: #e50914; color: #ffffff; border: 3px solid #ff4d57; padding: 12px 24px; border-radius: 10px; font-size: 19px; font-weight: bold; width: 100%; cursor: pointer; }
+        .close-btn:focus, .close-btn:hover { background: #ff1e2d; outline: none; transform: scale(1.02); }
     </style>
 </head>
 <body>
+
 <div class="top-header">
-    <h1>⚽ دليل المباريات المباشرة والقادمة</h1>
+    <h1>⚽ دليل المباريات والمعلقين والأقمار</h1>
     <div class="update-time">تحديث: __TIME__ (GMT+1)</div>
 </div>
-<div class="leagues-bar">__BUTTONS__</div>
+
+<div class="leagues-bar">
+    <a href="upcoming.html" class="tab-btn" style="background:#0284c7; color:#ffffff;">📅 المباريات القادمة ➡</a>
+    __BUTTONS__
+</div>
+
 <div id="matches-container">
     <p id="empty-msg" style="display:none; text-align:center; padding:40px; font-size:20px; color:#94a3b8;">لا توجد مباريات مجدولة في هذا القسم حالياً.</p>
     __CARDS__
 </div>
-<div class="modal-overlay" id="channels-modal" onclick="closeChannelsModal()">
+
+<div class="modal-overlay" id="channels-modal" onclick="closeModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
         <div class="modal-title" id="modal-match-title"></div>
         <div class="modal-sub">📡 المعلق العربي والقنوات والأقمار الصناعية:</div>
         <div class="channels-list" id="modal-channels-list"></div>
-        <button class="close-btn" id="modal-close-btn" tabindex="0" onclick="closeChannelsModal()">إغلاق والعودة للمباريات ✖</button>
+        <button class="close-btn" id="modal-close-btn" tabindex="0" onclick="closeModal()">إغلاق والعودة للمباريات ✖</button>
     </div>
 </div>
+
 <script>
 var lastCard = null;
 function filterLeague(key, btn) {
@@ -74,7 +84,7 @@ function filterLeague(key, btn) {
     }
     document.getElementById('empty-msg').style.display = (count === 0) ? 'block' : 'none';
 }
-function openChannelsModal(el) {
+function openModal(el) {
     lastCard = el;
     document.getElementById('modal-match-title').innerText = el.getAttribute('data-title');
     var list = JSON.parse(el.getAttribute('data-channels') || '[]'), box = document.getElementById('modal-channels-list');
@@ -88,11 +98,14 @@ function openChannelsModal(el) {
     document.getElementById('channels-modal').style.display = 'flex';
     document.getElementById('modal-close-btn').focus();
 }
-function closeChannelsModal() {
+function closeModal() {
     document.getElementById('channels-modal').style.display = 'none';
     if (lastCard) lastCard.focus();
 }
-window.onload = function() { var b = document.querySelector('.tab-btn.active'); if (b) b.click(); };
+window.onload = function() {
+    var b = document.querySelector('.tab-btn.active');
+    if (b) b.click();
+};
 </script>
 </body>
 </html>
