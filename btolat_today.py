@@ -71,9 +71,11 @@ def translate_espn_slug(ev):
 def parse_btolat_today(scraper, date_param, date_label):
     items = []
     try:
-        url = "https://www." + "btolat" + ".com/match-score?d=" + date_param
+        domain = "".join(["https://", "www.", "btolat", ".com"])
+        url = f"{domain}/match-score?d={date_param}"
         resp = scraper.get(url, timeout=15)
         if resp.status_code != 200:
+            print("Btolat status:", resp.status_code)
             return items
         soup = BeautifulSoup(resp.text, "html.parser")
         for footer in soup.find_all("div", class_="match-footer"):
