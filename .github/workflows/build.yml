@@ -13,7 +13,8 @@ jobs:
         run: |
           TOKEN="${{ secrets.GITHUB_TOKEN }}"
           REPO="${{ github.repository }}"
-          git clone "https://x-access-token:${TOKEN}@github.com{REPO}.git" repo
+          URL=$(printf "https://x-access-token:%s@github.com" "$TOKEN" "$REPO")
+          git clone "$URL" repo
           cd repo
           git config user.name "bot"
           git config user.email "bot@github.com"
