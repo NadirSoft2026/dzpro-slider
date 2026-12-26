@@ -13,18 +13,38 @@ LEAGUES = [
     ("ita.1", "الإيطالي", "AD Sports"),
     ("fra.1", "الفرنسي", "beIN Sports 4"),
     ("ger.1", "الألماني", "beIN Sports 5"),
+    ("ned.1", "الهولندي", "beIN Sports"),
     ("uefa.champions", "أبطال أوروبا", "beIN Sports 1"),
+    ("uefa.europa", "الدوري الأوروبي", "beIN Sports 2"),
     ("caf.champions", "أبطال أفريقيا", "beIN Sports 6"),
     ("ksa.1", "السعودي", "SSC"),
+    ("qat.1", "القطري", "Alkass"),
     ("mar.1", "المغربي", "Arryadia"),
     ("egy.1", "المصري", "OnTime Sports")
 ]
+
+# كلمات مفتاحية للقنوات العربية / IPTV لإعطائها الأولوية القصوى
+ARABIC_IPTV_KEYWORDS = ["bein", "ssc", "alkass", "kass", "ad sports", "abu dhabi", "entv", "arryadia", "ontime", "on time", "dubai", "sharjah"]
 
 gmt1 = timezone(timedelta(hours=1))
 now_gmt1 = datetime.now(gmt1)
 seen_ids = set()
 matches = []
 active_leagues = {}
+
+def pick_best_channel(official_list, fallback_channel):
+    # 1. البحث أولاً عن قناة عربية في البث الرسمي للمباراة
+    for ch in official_list:
+        ch_low = ch.lower()
+        for kw in ARABIC_IPTV_KEYWORDS:
+            if kw in ch_low:
+                return ch
+    # 2. إذا وجدنا قناة عربية افتراضية للدوري نستخدمها، وإن لم نجد نأخذ أول قناة عالمية متوفرة في IPTV
+    if fallback_channel:
+        return fallback_channel
+    if official_list:
+        return official_list[0]
+    return "beIN Sports"
 
 for code, league_name, fallback_channel in LEAGUES:
     try:
@@ -46,26 +66,33 @@ for code, league_name, fallback_channel in LEAGUES:
                 home = c0 if c0["homeAway"] == "home" else c1
                 away = c0 if c0["homeAway"] == "away" else c1
 
-                # استخراج القناة الناقلة الرسمية من بيانات المباراة إن وجدت
                 official_channels = []
                 for b in comp.get("broadcasts", []):
                     for name in b.get("names", []):
                         if name and name not in official_channels:
                             official_channels.append(name)
-                
-                if not official_channels:
-                    for gb in comp.get("geoBroadcasts", []):
-                        media_name = gb.get("media", {}).get("shortName", "")
-                        if media_name and media_name not in official_channels:
-                            official_channels.append(media_name)
+                for gb in comp.get("geoBroadcasts", []):
+                    media_name = gb.get("media", {}).get("shortName", "")
+                    if media_name and media_name not in official_channels:
+                        official_channels.append(media_name)
 
-                channel_display = " / ".join(official_channels[:2]) if official_channels else fallback_channel
+                # اختيار القناة العربية أولاً، وإذا لم توجد يأخذ القناة العالمية المتاحة في IPTV
+                primary_channel = pick_best_channel(official_channels, fallback_channel)
+                # إضافة قناة IPTV عالمية بديلة بجانبها إن وجدت لتسهيل البحث
+                extra_iptv = ""
+                for oc in official_channels:
+                    if oc.lower() != primary_channel.lower():
+                        extra_iptv = f" / {oc}"
+                        break
+
+                channel_display = primary_channel + extra_iptv
 
                 matches.append({
                     "ts": ev_dt.timestamp(),
                     "code": code,
                     "league": league_name,
                     "channel": channel_display,
+                    "search_primary": primary_channel,
                     "date": ev_dt.strftime("%d/%m"),
                     "time": ev_dt.strftime("%H:%M"),
                     "state": state,
@@ -80,18 +107,24 @@ for code, league_name, fallback_channel in LEAGUES:
     except Exception:
         pass
 
-# ترتيب: المباشر أولاً ثم القادمة ثم المنتهية
 order = {"in": 1, "pre": 2, "post": 3}
 matches.sort(key=lambda x: (order.get(x["state"], 4), x["ts"]))
 
-# بناء أزرار الدوريات المتاحة ديناميكياً
-league_buttons_html = '''
-    <button class="tab-btn active" tabindex="0" onclick="filterLeague('all', this)">الكل</button>
-    <button class="tab-btn live-tab" tabindex="0" onclick="filterLeague('live', this)">● مباشر</button>
-'''
+# تحديد أول دوري متاح ليُفتح تلقائياً (بدون زر الكل)
+first_active_code = ""
 for code, name, _ in LEAGUES:
     if code in active_leagues:
-        league_buttons_html += f'<button class="tab-btn" tabindex="0" onclick="filterLeague(\'{code}\', this)">{html.escape(name)}</button>\n'
+        first_active_code = code
+        break
+
+league_buttons_html = '<button class="tab-btn live-tab" tabindex="0" onclick="filterLeague(\'live\', this)">● مباشر</button>\n'
+for code, name, _ in LEAGUES:
+    if code in active_leagues:
+        active_cls = " active" if code == first_active_code else ""
+        league_buttons_html += f'<button class="tab-btn{active_cls}" tabindex="0" onclick="filterLeague(\'{code}\', this)">{html.escape(name)}</button>\n'
+
+# شعار بديل مدمج يظهر فوراً دون تأخير إذا تعذر تحميل صورة النادي
+FALLBACK_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
 
 cards_html = ""
 if not matches:
@@ -109,10 +142,13 @@ else:
         else:
             status_html = '<div class="upcoming">قادمة</div>'
 
-        safe_channel = html.escape(ev["channel"]).replace("'", "\\'")
+        safe_search = html.escape(ev["search_primary"]).replace("'", "\\'")
+        display_style = "flex" if ev["code"] == first_active_code else "none"
+        h_logo = html.escape(ev["home_logo"]) if ev["home_logo"] else FALLBACK_SVG
+        a_logo = html.escape(ev["away_logo"]) if ev["away_logo"] else FALLBACK_SVG
 
         cards_html += f'''
-        <div class="match-card" data-league="{ev['code']}" data-state="{ev['state']}" tabindex="0" onclick="searchInApp('{safe_channel}')">
+        <div class="match-card" style="display:{display_style};" data-league="{ev['code']}" data-state="{ev['state']}" tabindex="0" onclick="searchInApp('{safe_search}')">
             <div class="meta">
                 <div class="league-badge">🏆 {html.escape(ev['league'])}</div>
                 <div class="channel">📺 {html.escape(ev['channel'])}</div>
@@ -120,7 +156,7 @@ else:
             <div class="teams">
                 <div class="team home">
                     <span>{html.escape(ev['home_name'])}</span>
-                    <img src="{html.escape(ev['home_logo'])}" alt="">
+                    <img src="{h_logo}" onerror="this.onerror=null;this.src='{FALLBACK_SVG}';" alt="">
                 </div>
                 <div class="score-box">
                     <div class="date-tag">{ev['date']}</div>
@@ -128,7 +164,7 @@ else:
                     {status_html}
                 </div>
                 <div class="team away">
-                    <img src="{html.escape(ev['away_logo'])}" alt="">
+                    <img src="{a_logo}" onerror="this.onerror=null;this.src='{FALLBACK_SVG}';" alt="">
                     <span>{html.escape(ev['away_name'])}</span>
                 </div>
             </div>
@@ -153,7 +189,6 @@ html_template = f'''<!DOCTYPE html>
         .top-header h1 {{ font-size: 24px; color: #38bdf8; }}
         .update-time {{ font-size: 16px; color: #94a3b8; background: #151c2c; padding: 6px 14px; border-radius: 8px; }}
 
-        /* شريط أزرار الدوريات الكبير */
         .leagues-bar {{
             display: flex; flex-wrap: wrap; gap: 10px;
             background: #111827; padding: 14px; border-radius: 14px;
@@ -172,10 +207,9 @@ html_template = f'''<!DOCTYPE html>
             border-color: #38bdf8; transform: scale(1.05); outline: none;
         }}
 
-        /* بطاقة المباراة بحجم تلفزيوني واضح عن بعد */
         .match-card {{
             background: #131b2e; border: 3px solid #1e293b; border-radius: 14px;
-            padding: 18px 22px; margin-bottom: 14px; display: flex;
+            padding: 18px 22px; margin-bottom: 14px;
             align-items: center; justify-content: space-between; cursor: pointer;
             transition: 0.15s;
         }}
@@ -183,7 +217,7 @@ html_template = f'''<!DOCTYPE html>
             border-color: #ff2e3b; background: #1b2640; outline: none; transform: scale(1.015);
         }}
 
-        .meta {{ width: 24%; display: flex; flex-direction: column; gap: 8px; }}
+        .meta {{ width: 25%; display: flex; flex-direction: column; gap: 8px; }}
         .league-badge {{ font-size: 16px; color: #cbd5e1; font-weight: bold; }}
         .channel {{
             display: inline-block; background: #090d16; color: #38bdf8;
@@ -191,15 +225,15 @@ html_template = f'''<!DOCTYPE html>
             border: 1px solid #1e293b; width: fit-content;
         }}
 
-        .teams {{ width: 58%; display: flex; align-items: center; justify-content: center; gap: 18px; }}
+        .teams {{ width: 57%; display: flex; align-items: center; justify-content: center; gap: 18px; }}
         .team {{ width: 42%; display: flex; align-items: center; gap: 14px; font-weight: bold; font-size: 20px; }}
         .team.home {{ justify-content: flex-end; text-align: left; }}
         .team.away {{ justify-content: flex-start; text-align: right; }}
-        .team img {{ width: 52px; height: 52px; object-fit: contain; }}
+        .team img {{ width: 54px; height: 54px; object-fit: contain; }}
 
         .score-box {{
             background: #080b12; padding: 10px 18px; border-radius: 12px;
-            text-align: center; min-width: 120px; border: 1px solid #1e293b;
+            text-align: center; min-width: 125px; border: 1px solid #1e293b;
         }}
         .date-tag {{ font-size: 13px; color: #94a3b8; margin-bottom: 4px; }}
         .score {{ font-size: 24px; font-weight: bold; color: #ffffff; letter-spacing: 1px; }}
@@ -225,6 +259,7 @@ html_template = f'''<!DOCTYPE html>
 </div>
 
 <div id="matches-container">
+    <p id="empty-msg" style="display:none; text-align:center; padding:40px; font-size:20px; color:#94a3b8;">لا توجد مباريات في هذا القسم حالياً.</p>
     {cards_html}
 </div>
 
@@ -235,25 +270,22 @@ function filterLeague(filterKey, btn) {{
     btn.classList.add('active');
 
     var cards = document.querySelectorAll('.match-card');
+    var visibleCount = 0;
     for (var i = 0; i < cards.length; i++) {{
         var card = cards[i];
         var lg = card.getAttribute('data-league');
         var st = card.getAttribute('data-state');
+        var show = (filterKey === 'live') ? (st === 'in') : (lg === filterKey);
 
-        if (filterKey === 'all') {{
-            card.style.display = 'flex';
-        }} else if (filterKey === 'live') {{
-            card.style.display = (st === 'in') ? 'flex' : 'none';
-        }} else {{
-            card.style.display = (lg === filterKey) ? 'flex' : 'none';
-        }}
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visibleCount++;
     }}
+    var emptyMsg = document.getElementById('empty-msg');
+    if (emptyMsg) emptyMsg.style.display = (visibleCount === 0) ? 'block' : 'none';
 }}
 
 function searchInApp(ch) {{
-    // أخذ اسم القناة الأولى قبل علامة / وتنظيفه للبحث في التطبيق
-    var firstChannel = ch.split('/')[0].trim();
-    var q = firstChannel.split(' ')[0];
+    var q = ch.split(' ')[0];
     for (var k in window) {{
         try {{
             if (window[k] && typeof window[k].showToast === 'function') {{
