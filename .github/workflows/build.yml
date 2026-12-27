@@ -17,6 +17,7 @@ jobs:
           git config user.name "bot"
           git config user.email "bot@github.com"
           python3 btolat_today.py
-          git add matches.html
+          python3 build_launcher_feed.py
+          git add matches.html launcher_matches.json
           git commit -m "update matches $(date +'%H:%M')" || exit 0
           git push
