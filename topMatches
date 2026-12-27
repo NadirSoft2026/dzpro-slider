@@ -47,8 +47,8 @@
       "Team2": "نوتينجهام فورست",
       "Team1Logo": "https://img.btolat.com/teamslogo/9260.png?v=384",
       "Team2Logo": "https://img.btolat.com/teamslogo/9297.png?v=610",
-      "Period": 0,
-      "Kickoff": "27/12 17:30",
+      "Period": 1,
+      "Kickoff": "none",
       "Score1": 0,
       "Score2": 0
     },
@@ -76,7 +76,7 @@
       "Period": 1,
       "Kickoff": "none",
       "Score1": 0,
-      "Score2": 0
+      "Score2": 1
     },
     {
       "Id": 7,
@@ -140,7 +140,7 @@
       "Team2Logo": "https://img.btolat.com/teamslogo/34143.png?v=22",
       "Period": 1,
       "Kickoff": "none",
-      "Score1": 0,
+      "Score1": 4,
       "Score2": 0
     },
     {
