@@ -60,8 +60,8 @@
       "Team2": "آرسنال",
       "Team1Logo": "https://img.btolat.com/teamslogo/9127.png?v=372",
       "Team2Logo": "https://img.btolat.com/teamslogo/9002.png?v=982",
-      "Period": 0,
-      "Kickoff": "27/12 20:00",
+      "Period": 1,
+      "Kickoff": "none",
       "Score1": 0,
       "Score2": 0
     },
@@ -101,7 +101,7 @@
       "Team2Logo": "https://img.btolat.com/teamslogo/13110.png?v=68",
       "Period": 1,
       "Kickoff": "none",
-      "Score1": 0,
+      "Score1": 1,
       "Score2": 0
     },
     {
@@ -114,7 +114,7 @@
       "Team2Logo": "https://img.btolat.com/teamslogo/13108.png?v=914",
       "Period": 1,
       "Kickoff": "none",
-      "Score1": 0,
+      "Score1": 1,
       "Score2": 2
     },
     {
