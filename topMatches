@@ -62,8 +62,8 @@
       "Team2Logo": "https://img.btolat.com/teamslogo/9002.png?v=982",
       "Period": 1,
       "Kickoff": "none",
-      "Score1": 0,
-      "Score2": 0
+      "Score1": 1,
+      "Score2": 1
     },
     {
       "Id": 6,
