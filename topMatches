@@ -49,7 +49,7 @@
       "Team2Logo": "https://img.btolat.com/teamslogo/9297.png?v=610",
       "Period": 1,
       "Kickoff": "none",
-      "Score1": 0,
+      "Score1": 2,
       "Score2": 0
     },
     {
@@ -76,7 +76,7 @@
       "Period": 1,
       "Kickoff": "none",
       "Score1": 0,
-      "Score2": 1
+      "Score2": 2
     },
     {
       "Id": 7,
@@ -88,7 +88,7 @@
       "Team2Logo": "https://img.btolat.com/teamslogo/13126.png?v=332",
       "Period": 1,
       "Kickoff": "none",
-      "Score1": 1,
+      "Score1": 2,
       "Score2": 1
     },
     {
