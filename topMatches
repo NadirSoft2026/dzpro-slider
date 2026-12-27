@@ -102,7 +102,7 @@
       "Period": 1,
       "Kickoff": "none",
       "Score1": 1,
-      "Score2": 0
+      "Score2": 1
     },
     {
       "Id": 9,
@@ -114,7 +114,7 @@
       "Team2Logo": "https://img.btolat.com/teamslogo/13108.png?v=914",
       "Period": 1,
       "Kickoff": "none",
-      "Score1": 1,
+      "Score1": 2,
       "Score2": 2
     },
     {
@@ -125,8 +125,8 @@
       "Team2": "نهضة بركان",
       "Team1Logo": "https://img.btolat.com/teamslogo/13104.png?v=104",
       "Team2Logo": "https://img.btolat.com/teamslogo/13127.png?v=143",
-      "Period": 0,
-      "Kickoff": "27/12 21:00",
+      "Period": 1,
+      "Kickoff": "none",
       "Score1": 0,
       "Score2": 0
     },
