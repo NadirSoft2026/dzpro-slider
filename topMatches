@@ -21,9 +21,9 @@
       "Team2": "الزمالك",
       "Team1Logo": "https://img.btolat.com/teamslogo/23165.png?v=499",
       "Team2Logo": "https://img.btolat.com/teamslogo/8959.png?v=208",
-      "Period": 0,
-      "Kickoff": "27/12 19:00",
-      "Score1": 0,
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
       "Score2": 0
     },
     {
@@ -75,7 +75,7 @@
       "Team2Logo": "https://img.btolat.com/teamslogo/17247.png?v=273",
       "Period": 1,
       "Kickoff": "none",
-      "Score1": 0,
+      "Score1": 1,
       "Score2": 2
     },
     {
@@ -99,8 +99,8 @@
       "Team2": "اتحاد طنجة",
       "Team1Logo": "https://img.btolat.com/teamslogo/23815.png?v=988",
       "Team2Logo": "https://img.btolat.com/teamslogo/13110.png?v=68",
-      "Period": 0,
-      "Kickoff": "27/12 19:00",
+      "Period": 1,
+      "Kickoff": "none",
       "Score1": 0,
       "Score2": 0
     },
@@ -112,10 +112,10 @@
       "Team2": "حسنية أغادير",
       "Team1Logo": "https://img.btolat.com/teamslogo/13137.png?v=838",
       "Team2Logo": "https://img.btolat.com/teamslogo/13108.png?v=914",
-      "Period": 0,
-      "Kickoff": "27/12 19:00",
+      "Period": 1,
+      "Kickoff": "none",
       "Score1": 0,
-      "Score2": 0
+      "Score2": 2
     },
     {
       "Id": 10,
