@@ -8,10 +8,10 @@
       "Team2": "غزل المحلة",
       "Team1Logo": "https://img.btolat.com/teamslogo/8902.png?v=643",
       "Team2Logo": "https://img.btolat.com/teamslogo/8924.png?v=66",
-      "Period": 0,
-      "Kickoff": "28/12 16:00",
+      "Period": 1,
+      "Kickoff": "none",
       "Score1": 0,
-      "Score2": 0
+      "Score2": 1
     },
     {
       "Id": 2,
@@ -21,9 +21,9 @@
       "Team2": "أبو قير للأسمدة",
       "Team1Logo": "https://img.btolat.com/teamslogo/8884.png?v=514",
       "Team2Logo": "https://img.btolat.com/teamslogo/8881.png?v=976",
-      "Period": 0,
-      "Kickoff": "28/12 16:00",
-      "Score1": 0,
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
       "Score2": 0
     },
     {
