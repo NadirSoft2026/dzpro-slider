@@ -8,10 +8,10 @@
       "Team2": "بترول أسيوط",
       "Team1Logo": "https://img.btolat.com/teamslogo/8958.png?v=88",
       "Team2Logo": "https://img.btolat.com/teamslogo/8892.png?v=667",
-      "Period": 0,
-      "Kickoff": "29/12 16:00",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
+      "Score2": 1
     },
     {
       "Id": 2,
@@ -21,10 +21,10 @@
       "Team2": "سيراميكا كليوباترا",
       "Team1Logo": "https://img.btolat.com/teamslogo/8901.png?v=388",
       "Team2Logo": "https://img.btolat.com/teamslogo/33716.png?v=498",
-      "Period": 0,
-      "Kickoff": "29/12 16:00",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
+      "Score2": 1
     },
     {
       "Id": 3,
@@ -99,10 +99,10 @@
       "Team2": "الموصل",
       "Team1Logo": "https://img.btolat.com/teamslogo/11517.png?v=671",
       "Team2Logo": "https://img.btolat.com/",
-      "Period": 0,
-      "Kickoff": "29/12 16:00",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
+      "Score2": 1
     },
     {
       "Id": 9,
@@ -112,8 +112,8 @@
       "Team2": "اتحاد العاصمة",
       "Team1Logo": "https://img.btolat.com/teamslogo/5807.png?v=841",
       "Team2Logo": "https://img.btolat.com/teamslogo/5811.png?v=397",
-      "Period": 0,
-      "Kickoff": "29/12 17:45",
+      "Period": 1,
+      "Kickoff": "none",
       "Score1": 0,
       "Score2": 0
     },
@@ -164,10 +164,10 @@
       "Team2": "الحسين",
       "Team1Logo": "https://img.btolat.com/teamslogo/12200.png?v=512",
       "Team2Logo": "https://img.btolat.com/teamslogo/12203.png?v=655",
-      "Period": 0,
-      "Kickoff": "29/12 14:00",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 2,
+      "Score2": 3
     },
     {
       "Id": 14,
@@ -177,10 +177,10 @@
       "Team2": "الجزيرة",
       "Team1Logo": "https://img.btolat.com/teamslogo/12205.png?v=669",
       "Team2Logo": "https://img.btolat.com/teamslogo/12199.png?v=74",
-      "Period": 0,
-      "Kickoff": "29/12 17:00",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 3,
+      "Score2": 2
     },
     {
       "Id": 15,
@@ -697,9 +697,9 @@
       "Team2": "الإنتاج الحربي",
       "Team1Logo": "https://img.btolat.com/teamslogo/8931.png?v=987",
       "Team2Logo": "https://img.btolat.com/teamslogo/8900.png?v=117",
-      "Period": 0,
-      "Kickoff": "30/12 13:30",
-      "Score1": 0,
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
       "Score2": 0
     },
     {
