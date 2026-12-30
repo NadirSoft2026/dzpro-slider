@@ -8,10 +8,10 @@
       "Team2": "برينتفورد",
       "Team1Logo": "https://img.btolat.com/teamslogo/9116.png?v=255",
       "Team2Logo": "https://img.btolat.com/teamslogo/9059.png?v=594",
-      "Period": 0,
-      "Kickoff": "30/12 20:30",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
+      "Score2": 3
     },
     {
       "Id": 2,
@@ -21,10 +21,10 @@
       "Team2": "بورنموث",
       "Team1Logo": "https://img.btolat.com/teamslogo/9127.png?v=372",
       "Team2Logo": "https://img.btolat.com/teamslogo/9053.png?v=387",
-      "Period": 0,
-      "Kickoff": "30/12 20:30",
+      "Period": 1,
+      "Kickoff": "none",
       "Score1": 0,
-      "Score2": 0
+      "Score2": 2
     },
     {
       "Id": 3,
@@ -34,10 +34,10 @@
       "Team2": "آرسنال",
       "Team1Logo": "https://img.btolat.com/teamslogo/9175.png?v=812",
       "Team2Logo": "https://img.btolat.com/teamslogo/9002.png?v=982",
-      "Period": 0,
-      "Kickoff": "30/12 20:30",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
+      "Score2": 2
     },
     {
       "Id": 4,
@@ -47,9 +47,9 @@
       "Team2": "سندرلاند",
       "Team1Logo": "https://img.btolat.com/teamslogo/9260.png?v=384",
       "Team2Logo": "https://img.btolat.com/teamslogo/9384.png?v=941",
-      "Period": 0,
-      "Kickoff": "30/12 20:30",
-      "Score1": 0,
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 2,
       "Score2": 0
     },
     {
@@ -60,10 +60,10 @@
       "Team2": "نوتينجهام فورست",
       "Team1Logo": "https://img.btolat.com/teamslogo/9287.png?v=690",
       "Team2Logo": "https://img.btolat.com/teamslogo/9297.png?v=610",
-      "Period": 0,
-      "Kickoff": "30/12 20:30",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 2,
+      "Score2": 2
     },
     {
       "Id": 6,
@@ -73,10 +73,10 @@
       "Team2": "ليفربول",
       "Team1Logo": "https://img.btolat.com/teamslogo/9008.png?v=433",
       "Team2Logo": "https://img.btolat.com/teamslogo/9249.png?v=765",
-      "Period": 0,
-      "Kickoff": "30/12 21:15",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 2,
+      "Score2": 5
     },
     {
       "Id": 7,
@@ -86,10 +86,10 @@
       "Team2": "تشيلسي",
       "Team1Logo": "https://img.btolat.com/teamslogo/9227.png?v=954",
       "Team2Logo": "https://img.btolat.com/teamslogo/9092.png?v=794",
-      "Period": 0,
-      "Kickoff": "30/12 21:15",
+      "Period": 1,
+      "Kickoff": "none",
       "Score1": 0,
-      "Score2": 0
+      "Score2": 4
     },
     {
       "Id": 8,
@@ -151,10 +151,10 @@
       "Team2": "شباب قسنطينة",
       "Team1Logo": "https://img.btolat.com/teamslogo/5743.png?v=328",
       "Team2Logo": "https://img.btolat.com/teamslogo/5754.png?v=781",
-      "Period": 0,
-      "Kickoff": "30/12 20:00",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
+      "Score2": 1
     },
     {
       "Id": 13,
@@ -167,7 +167,7 @@
       "Period": 1,
       "Kickoff": "none",
       "Score1": 1,
-      "Score2": 0
+      "Score2": 1
     },
     {
       "Id": 14,
@@ -177,9 +177,9 @@
       "Team2": "الجيش الملكي",
       "Team1Logo": "https://img.btolat.com/teamslogo/13137.png?v=838",
       "Team2Logo": "https://img.btolat.com/teamslogo/13105.png?v=756",
-      "Period": 0,
-      "Kickoff": "30/12 19:00",
-      "Score1": 0,
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
       "Score2": 0
     },
     {
@@ -190,9 +190,9 @@
       "Team2": "الفتح الرباطي",
       "Team1Logo": "https://img.btolat.com/teamslogo/13127.png?v=143",
       "Team2Logo": "https://img.btolat.com/teamslogo/13106.png?v=441",
-      "Period": 0,
-      "Kickoff": "30/12 21:00",
-      "Score1": 0,
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
       "Score2": 0
     },
     {
@@ -203,8 +203,8 @@
       "Team2": "المغرب الفاسي",
       "Team1Logo": "https://img.btolat.com/teamslogo/13104.png?v=104",
       "Team2Logo": "https://img.btolat.com/teamslogo/13116.png?v=275",
-      "Period": 0,
-      "Kickoff": "30/12 21:00",
+      "Period": 1,
+      "Kickoff": "none",
       "Score1": 0,
       "Score2": 0
     },
@@ -229,10 +229,10 @@
       "Team2": "إف سي ألفيركا",
       "Team1Logo": "https://img.btolat.com/teamslogo/14317.png?v=547",
       "Team2Logo": "https://img.btolat.com/teamslogo/14255.png?v=992",
-      "Period": 0,
-      "Kickoff": "30/12 21:15",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
+      "Score2": 1
     },
     {
       "Id": 19,
@@ -398,10 +398,10 @@
       "Team2": "ماذرويل",
       "Team1Logo": "https://img.btolat.com/teamslogo/15033.png?v=262",
       "Team2Logo": "https://img.btolat.com/teamslogo/15102.png?v=549",
-      "Period": 0,
-      "Kickoff": "30/12 20:45",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
+      "Score2": 1
     },
     {
       "Id": 32,
@@ -411,10 +411,10 @@
       "Team2": "سيلتيك",
       "Team1Logo": "https://img.btolat.com/teamslogo/15064.png?v=34",
       "Team2Logo": "https://img.btolat.com/teamslogo/15049.png?v=101",
-      "Period": 0,
-      "Kickoff": "30/12 20:45",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
+      "Score2": 2
     },
     {
       "Id": 33,
@@ -424,9 +424,9 @@
       "Team2": "سانت ميرين",
       "Team1Logo": "https://img.btolat.com/teamslogo/15088.png?v=278",
       "Team2Logo": "https://img.btolat.com/teamslogo/15120.png?v=856",
-      "Period": 0,
-      "Kickoff": "30/12 20:45",
-      "Score1": 0,
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
       "Score2": 0
     },
     {
@@ -437,10 +437,10 @@
       "Team2": "فالكيرك",
       "Team1Logo": "https://img.btolat.com/teamslogo/15095.png?v=550",
       "Team2Logo": "https://img.btolat.com/teamslogo/15072.png?v=248",
-      "Period": 0,
-      "Kickoff": "30/12 20:45",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 2,
+      "Score2": 1
     },
     {
       "Id": 35,
@@ -450,9 +450,9 @@
       "Team2": "دوندي",
       "Team1Logo": "https://img.btolat.com/teamslogo/15113.png?v=656",
       "Team2Logo": "https://img.btolat.com/teamslogo/15063.png?v=554",
-      "Period": 0,
-      "Kickoff": "30/12 20:45",
-      "Score1": 0,
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 3,
       "Score2": 0
     },
     {
@@ -463,8 +463,8 @@
       "Team2": "هارتس",
       "Team1Logo": "https://img.btolat.com/teamslogo/15119.png?v=569",
       "Team2Logo": "https://img.btolat.com/teamslogo/15086.png?v=460",
-      "Period": 0,
-      "Kickoff": "30/12 20:45",
+      "Period": 1,
+      "Kickoff": "none",
       "Score1": 0,
       "Score2": 0
     },
@@ -550,12 +550,12 @@
       "Id": 43,
       "League": "الدوري العراقي",
       "LeagueLogo": "",
-      "Team1": "غراف",
-      "Team2": "الكرمة",
-      "Team1Logo": "https://img.btolat.com/",
-      "Team2Logo": "https://img.btolat.com/teamslogo/41313.png?v=470",
+      "Team1": "دهوك",
+      "Team2": "الكهرباء",
+      "Team1Logo": "https://img.btolat.com/teamslogo/11521.png?v=259",
+      "Team2Logo": "https://img.btolat.com/teamslogo/11523.png?v=30",
       "Period": 0,
-      "Kickoff": "31/12 14:30",
+      "Kickoff": "31/12 12:15",
       "Score1": 0,
       "Score2": 0
     },
@@ -563,12 +563,12 @@
       "Id": 44,
       "League": "الدوري العراقي",
       "LeagueLogo": "",
-      "Team1": "دهوك",
-      "Team2": "الكهرباء",
-      "Team1Logo": "https://img.btolat.com/teamslogo/11521.png?v=259",
-      "Team2Logo": "https://img.btolat.com/teamslogo/11523.png?v=30",
+      "Team1": "غراف",
+      "Team2": "الكرمة",
+      "Team1Logo": "https://img.btolat.com/",
+      "Team2Logo": "https://img.btolat.com/teamslogo/41313.png?v=470",
       "Period": 0,
-      "Kickoff": "31/12 15:00",
+      "Kickoff": "31/12 14:30",
       "Score1": 0,
       "Score2": 0
     },
