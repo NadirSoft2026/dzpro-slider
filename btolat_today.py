@@ -119,14 +119,18 @@ def fetch_btolat_page(sc, target_url):
             pass
     return ""
 def scrape_day(sc, dt_obj, day_key):
-    # صيغة التاريخ بدون أصفار كما يطلبها موقع بطولات: 12.31.2026 و 1.1.2027
-    d_param = f"{dt_obj.month}.{dt_obj.day}.{dt_obj.year}"
     lbl = dt_obj.strftime("%d/%m")
     items = []
 
-    html_text = fetch_btolat_page(sc, f"{SEC_URL}/match-score?d={d_param}")
+    # تجربة صيغتي التاريخ في بطولات (بدون أصفار 1.1.2027 ثم بأصفار 01.01.2027)
+    d_formats = [f"{dt_obj.month}.{dt_obj.day}.{dt_obj.year}", dt_obj.strftime("%m.%d.%Y")]
+    html_text = ""
+    for d_param in dict.fromkeys(d_formats):
+        html_text = fetch_btolat_page(sc, f"{SEC_URL}/match-score?d={d_param}")
+        if html_text:
+            break
+
     if not html_text:
-        print(f"Btolat empty for {d_param}")
         return items
 
     soup = BeautifulSoup(html_text, "html.parser")
@@ -152,29 +156,38 @@ def scrape_day(sc, dt_obj, day_key):
         if hi.startswith("/"): hi = BASE_URL + hi
         if ai.startswith("/"): ai = BASE_URL + ai
 
-        txt = box.get_text(" ", strip=True)
+        # قراءة النتيجة والحالة بدقة من عناصر بطولات
         s1_el = box.find("div", class_="team1Score")
         s2_el = box.find("div", class_="team2Score")
         s1 = s1_el.get_text(strip=True) if s1_el else ""
         s2 = s2_el.get_text(strip=True) if s2_el else ""
+
+        # استخراج نص الحالة/الوقت فقط (بدون نص القنوات والمعلقين الموجود في match-footer)
+        ft_txt = ft.get_text(" ", strip=True)
+        head_txt = box.get_text(" ", strip=True).replace(ft_txt, "").strip()
         bdg_el = box.find("span", class_="status-badge")
         bdg = bdg_el.get_text(strip=True) if bdg_el else ""
 
-        if "تأجلت" in bdg or "تأجلت" in txt:
-            st, clk, score = "pre", "", "تأجلت"
-        elif "انتهت" in bdg or "انتهت" in txt:
-            st, clk, score = "post", "انتهت", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "انتهت"
-        elif re.search(r"مباشر|\d+\s*'", bdg + txt):
-            st, clk, score = "in", bdg or "مباشر", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
-        else:
-            st, clk, score = "pre", "", to_gmt1(txt)
+        min_m = re.search(r"(\d+\+?\s*')", head_txt)
+        time_m = re.search(r'(\d{1,2}:\d{2}\s*[مص])', head_txt)
 
+        if "تأجلت" in head_txt:
+            st, clk, score = "pre", "", "تأجلت"
+        elif "انتهت" in head_txt:
+            st, clk, score = "post", "انتهت", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "انتهت"
+        elif "مباشر" in head_txt or min_m or "بين الشوطين" in head_txt:
+            clk_val = min_m.group(1).strip() if min_m else (bdg or "مباشر")
+            st, clk, score = "in", clk_val, f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
+        else:
+            st, clk, score = "pre", "", to_gmt1(time_m.group(1)) if time_m else ""
+
+        # استخراج جميع القنوات والمعلقين في سطور منفصلة
         interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
         pairs = [(interps[i], interps[i + 1] if i + 1 < len(interps) else "غير محدد") for i in range(0, len(interps), 2)]
         if not pairs:
             pts = [p.strip() for p in ft.get_text("|", strip=True).split("|") if p.strip()]
-            if pts:
-                pairs = [(pts[0], pts[1] if len(pts) > 1 else "غير محدد")]
+            for i in range(0, len(pts), 2):
+                pairs.append((pts[i], pts[i + 1] if i + 1 < len(pts) else "غير محدد"))
 
         items.append({
             "day": day_key, "league": lg, "state": st, "date": lbl,
@@ -184,6 +197,7 @@ def scrape_day(sc, dt_obj, day_key):
 
     items.sort(key=lambda x: 0 if x["state"] == "in" else 1)
     return items
+
 
 sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
 today_m = scrape_day(sc, now, "today")
