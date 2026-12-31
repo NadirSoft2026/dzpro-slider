@@ -12,6 +12,7 @@ P_HTTP = "".join(["ht", "tp", "://"])
 P_HTTPS = "".join(["ht", "tps", "://"])
 ESPN_API = P_HTTPS + "".join(["site.api.", "espn", ".com", "/apis/site/v2/sports/soccer/"])
 LSTV_URL = P_HTTPS + "".join(["www.", "livesoccertv", ".com", "/schedules/"])
+YS_URL = P_HTTPS + "".join(["www.", "yalla", "-shoot", ".com"])
 SVG_NS = P_HTTP + "".join(["www.", "w3", ".org", "/2000/svg"])
 
 LEAGUES = [
@@ -26,82 +27,150 @@ LEAGUES = [
     ("caf.nations", "Africa Cup of Nations"),
 ]
 
+# قاموس ترجمة مبسط لربط أسماء الفرق الإنجليزية بالعربية لجلب المعلق
+TEAM_AR_MAP = {
+    "arsenal": "ارسنال", "liverpool": "ليفربول", "manchester city": "مانشستر سيتي",
+    "man city": "مانشستر سيتي", "manchester united": "مانشستر يونايتد", "man united": "مانشستر يونايتد",
+    "chelsea": "تشيلسي", "tottenham": "توتنهام", "aston villa": "استون فيلا",
+    "newcastle": "نيوكاسل", "real madrid": "ريال مدريد", "barcelona": "برشلونة",
+    "atletico madrid": "اتلتيكو مدريد", "athletic club": "اتلتيك بلباو", "real sociedad": "ريال سوسيداد",
+    "villarreal": "فياريال", "real betis": "ريال بيتيس", "sevilla": "اشبيلية",
+    "inter": "انتر", "milan": "ميلان", "ac milan": "ميلان", "juventus": "يوفنتوس",
+    "napoli": "نابولي", "roma": "روما", "lazio": "لاتسيو", "atalanta": "اتالانتا",
+    "bayern": "بايرن", "dortmund": "دورتموند", "leverkusen": "ليفركوزن",
+    "psg": "باريس", "paris": "باريس", "marseille": "مارسيليا", "lyon": "ليون",
+    "monaco": "موناكو", "lille": "ليل", "al hilal": "الهلال", "al nassr": "النصر",
+    "al ittihad": "الاتحاد", "al ahli": "الاهلي", "al shabab": "الشباب",
+    "algeria": "الجزائر", "egypt": "مصر", "morocco": "المغرب", "tunisia": "تونس"
+}
+
+# ربط كل قناة بقمرها الصناعي (كل قناة وحدها بدون ترددات)
 SAT_MAP = {
-    "bein sports": "7°W / 26°E / 19.2°E",
-    "ssc": "26°E (Badr)",
+    "bein sports": "7°W / 26°E",
+    "ssc": "26°E",
     "ad sports": "7°W / 26°E",
+    "canal+ sport": "13°E / 19.2°E",
     "canal+": "19.2°E / 13°E",
-    "movistar": "19.2°E (Astra)",
+    "movistar": "19.2°E",
     "dazn": "19.2°E / 30°W",
-    "sky sport": "19.2°E / 13°E / 28.2°E",
+    "sky sport": "19.2°E / 13°E",
     "eleven sports": "13°E / 30°W",
-    "polsat": "13°E (Hotbird)",
-    "sport tv": "30°W (Hispasat)",
+    "polsat": "13°E",
+    "sport tv": "30°W",
     "sport 1": "4°W / 19.2°E",
     "sport 2": "4°W",
-    "5 sport": "4°W (Amos)",
-    "one": "4°W (Amos)",
-    "arena sport": "16°E / 1.9°E",
-    "sport klub": "16°E (Eutelsat)",
-    "tnt sports": "28.2°E (Astra)",
-    "supersport": "36°E / 68.5°E",
+    "5 sport": "4°W",
+    "one": "4°W",
+    "arena sport": "16°E",
+    "sport klub": "16°E",
+    "tnt sports": "28.2°E",
     "entv": "7°W / 22°W",
     "programme national": "7°W / 22°W"
 }
 
-# القنوات والأقمار الرسمية لكل بطولة كبديل ذكي عند حظر LiveSoccerTV
+# كل قناة منفصلة في سطر مستقل لكل بطولة
 LEAGUE_SATS = {
     "Premier League": [
-        "🛰️ beIN Sports HD 1/2 (7°W / 26°E)",
-        "🛰️ Sport 1 / Sport 2 (4°W Amos)",
-        "🛰️ Canal+ Foot / PL (19.2°E / 13°E)",
-        "🛰️ DAZN 1 PT (30°W Hispasat)"
+        "🛰️ beIN Sports HD 1 (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport 1 (4°W)",
+        "🛰️ DAZN 1 PT (30°W)"
     ],
     "LaLiga": [
-        "🛰️ beIN Sports HD 1/3 (7°W / 26°E)",
-        "🛰️ ONE Sport (4°W Amos)",
-        "🛰️ Movistar LaLiga / DAZN (19.2°E)",
-        "🛰️ Eleven Sports 1 (13°E Hotbird)"
+        "🛰️ beIN Sports HD 3 (7°W / 26°E)",
+        "🛰️ Movistar LaLiga (19.2°E)",
+        "🛰️ Eleven Sports 1 (13°E)",
+        "🛰️ ONE Sport (4°W)"
     ],
     "Serie A": [
         "🛰️ AD Sports Premium 1 (7°W / IPTV)",
-        "🛰️ ONE 2 Sport (4°W Amos)",
-        "🛰️ Sky Sport Calcio (13°E Hotbird)",
-        "🛰️ Sport TV 2 (30°W Hispasat)"
+        "🛰️ Sky Sport Calcio (13°E)",
+        "🛰️ Sport TV 2 (30°W)",
+        "🛰️ ONE 2 Sport (4°W)"
     ],
     "Bundesliga": [
         "🛰️ beIN Sports HD 5 (7°W / 26°E)",
-        "🛰️ Sport 1 / Sport 2 (4°W Amos)",
-        "🛰️ Sky Sport Bundesliga (19.2°E Astra)"
+        "🛰️ Sky Sport Bundesliga (19.2°E)",
+        "🛰️ Sport 2 (4°W)"
     ],
     "Ligue 1": [
         "🛰️ beIN Sports HD 4 (7°W / 26°E)",
-        "🛰️ 5 Sport / 5 PLUS (4°W Amos)",
-        "🛰️ DAZN 1 FR / Canal+ (19.2°E Astra)"
+        "🛰️ DAZN 1 FR (19.2°E)",
+        "🛰️ 5 Sport (4°W)"
     ],
     "UEFA Champions League": [
-        "🛰️ beIN Sports HD 1-9 (7°W / 26°E)",
-        "🛰️ 5 Sport / 5 LIVE (4°W Amos)",
-        "🛰️ Canal+ / Movistar (19.2°E Astra)",
-        "🛰️ Polsat Sport Premium (13°E Hotbird)"
+        "🛰️ beIN Sports HD 1 (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E / 19.2°E)",
+        "🛰️ Sport TV 1 (30°W)",
+        "🛰️ 5 Sport (4°W)"
     ],
     "UEFA Europa League": [
-        "🛰️ beIN Sports HD (7°W / 26°E)",
-        "🛰️ Sport 1 / 5 Sport (4°W Amos)",
-        "🛰️ Canal+ Foot / RTL (19.2°E Astra)"
+        "🛰️ beIN Sports HD 2 (7°W / 26°E)",
+        "🛰️ Canal+ Foot (19.2°E)",
+        "🛰️ Sport TV 2 (30°W)",
+        "🛰️ Sport 1 (4°W)"
     ],
     "Saudi Pro League": [
-        "🛰️ SSC 1 HD / SSC Extra (26°E Badr / IPTV)",
-        "🛰️ Canal+ Sport / Sport TV (13°E / 30°W)"
+        "🛰️ SSC 1 HD (26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV 1 (30°W)"
     ],
     "Africa Cup of Nations": [
         "🛰️ ENTV Programme National (7°W / 22°W)",
-        "🛰️ beIN Sports MAX (7°W / 26°E)",
-        "🛰️ Sport 1 / 5 Sport (4°W Amos)"
+        "🛰️ beIN Sports MAX 1 (7°W / 26°E)",
+        "🛰️ Sport 1 (4°W)"
     ]
 }
 
 sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
+
+def clean_ar(txt):
+    txt = txt.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه").replace("ى", "ي")
+    return txt.strip()
+
+def get_arabic_commentators():
+    """جلب أسماء المعلقين والقنوات العربية من الموقع العربي"""
+    ar_data = []
+    try:
+        r = sc.get(YS_URL, timeout=15)
+        if r.status_code != 200:
+            return ar_data
+        soup = BeautifulSoup(r.text, "html.parser")
+        for m in soup.select(".match-container, .AY_Match, .match-event, a[title]"):
+            txt = clean_ar(m.get_text(" ", strip=True))
+            if len(txt) < 10:
+                continue
+            # استخراج اسم المعلق والقناة من أيقونات أو نصوص البطاقة
+            comm = ""
+            ch = ""
+            for sp in m.find_all(["span", "div", "li", "i"]):
+                stxt = sp.get_text(strip=True)
+                if not stxt or len(stxt) > 45:
+                    continue
+                if any(k in stxt.lower() for k in ["bein", "ssc", "بي ان", "الرياضية", "أبو ظبي", "ابوظبي", "الكأس", "الجزائرية"]):
+                    ch = stxt
+                elif sp.find("i", class_=re.compile("mic|comment|user")) or "معلق" in stxt:
+                    comm = stxt.replace("المعلق :", "").replace("معلق :", "").strip()
+            if txt and (comm or ch):
+                ar_data.append({"text": txt, "channel": ch, "commentator": comm})
+    except Exception as e:
+        print("Arabic source err:", e)
+    return ar_data
+
+def find_arabic_info(h_en, a_en, ar_list):
+    h_low, a_low = h_en.lower(), a_en.lower()
+    h_ar = next((v for k, v in TEAM_AR_MAP.items() if k in h_low), "")
+    a_ar = next((v for k, v in TEAM_AR_MAP.items() if k in a_low), "")
+    if not h_ar and not a_ar:
+        return None
+    for item in ar_list:
+        t = item["text"]
+        if (h_ar and h_ar in t) and (a_ar and a_ar in t):
+            return item
+        if (h_ar and h_ar in t) or (a_ar and a_ar in t):
+            if item["commentator"]:
+                return item
+    return None
 
 def format_channel_with_sat(ch_name):
     low = ch_name.lower()
@@ -117,7 +186,6 @@ def get_livesoccertv_channels(dt_obj):
     try:
         r = sc.get(url, timeout=20)
         if r.status_code != 200:
-            print(f"LiveSoccerTV blocked/status {r.status_code} for {date_str}")
             return matches_channels
         soup = BeautifulSoup(r.text, "html.parser")
         for row in soup.select("tr.matchrow"):
@@ -151,12 +219,11 @@ def find_channels_for_match(h_name, a_name, lstv_map):
             return chs
     return []
 
-def scrape_all(dt_obj, day_key):
+def scrape_all(dt_obj, day_key, ar_list):
     items = []
     date_str = dt_obj.strftime("%Y%m%d")
     lbl = dt_obj.strftime("%d/%m")
     lstv_map = get_livesoccertv_channels(dt_obj)
-    print(f"LiveSoccerTV fetched {len(lstv_map)} matches for {date_str}")
 
     for slug, lg_name in LEAGUES:
         url = f"{ESPN_API}{slug}/scoreboard?dates={date_str}"
@@ -201,18 +268,28 @@ def scrape_all(dt_obj, day_key):
                 else:
                     st, clock_txt, score = "pre", "", match_time
 
-                # 1. محاولة جلب القنوات من LiveSoccerTV
-                chs = find_channels_for_match(hn, an, lstv_map)
+                chs = []
+                # 1. جلب المعلق والقناة العربية من المصدر العربي
+                ar_info = find_arabic_info(hn, an, ar_list)
+                if ar_info:
+                    if ar_info.get("commentator"):
+                        chs.append(f"🎙️ المعلق: {ar_info['commentator']}")
+                    if ar_info.get("channel"):
+                        chs.append(f"🛰️ {ar_info['channel']} (7°W / 26°E)")
 
-                # 2. إضافة قنوات الأقمار الخاصة بالبطولة إن لم ينجح LiveSoccerTV
-                if not chs:
-                    chs = list(LEAGUE_SATS.get(lg_name, []))
-                    for b in comp.get("broadcasts", []):
-                        for n in b.get("names", []):
-                            chs.append(f"📺 {n} (USA/INT)")
+                # 2. جلب القنوات الأجنبية كل قناة وحدها
+                lstv_chs = find_channels_for_match(hn, an, lstv_map)
+                if lstv_chs:
+                    chs.extend(lstv_chs)
+                else:
+                    chs.extend(LEAGUE_SATS.get(lg_name, []))
 
                 if not chs:
-                    chs = ["🛰️ beIN Sports (7°W/26°E)", "🛰️ Sport 1/2 (4°W)", "🛰️ Canal+ / DAZN (19.2°E)"]
+                    chs = [
+                        "🛰️ beIN Sports (7°W / 26°E)",
+                        "🛰️ Canal+ Sport (13°E)",
+                        "🛰️ Sport TV (30°W)"
+                    ]
 
                 items.append({
                     "day": day_key,
@@ -233,8 +310,9 @@ def scrape_all(dt_obj, day_key):
 
     return items
 
-today_m = scrape_all(now, "today")
-tom_m = scrape_all(tom, "tomorrow")
+ar_list = get_arabic_commentators()
+today_m = scrape_all(now, "today", ar_list)
+tom_m = scrape_all(tom, "tomorrow", ar_list)
 all_m = today_m + tom_m
 
 SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
