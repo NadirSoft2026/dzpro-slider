@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 19:49",
+  "updated_at": "2026-12-31 19:58",
   "timezone": "GMT+1",
   "count": 22,
   "matches": [
@@ -13,16 +13,14 @@
       "home_logo": "http://img.btolat.com/teamslogo/15003.png?v=638",
       "away": "التعاون",
       "away_logo": "http://img.btolat.com/teamslogo/15019.png?v=107",
-      "score": "1 - 1",
+      "score": "3 - 2",
       "date": "31/12",
       "channels": [
-        "🎙️ المعلق: خالد المديفر",
-        "📺 ثمانية 1 (26°E / IPTV)",
-        "🎙️ المعلق: مشاري القرني",
-        "📺 تطبيق ثمانية (26°E / IPTV)",
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
+        "‪📺 ثمانية 1 (26°E / IPTV) | 🎙️ خالد المديفر‬",
+        "‪📺 تطبيق ثمانية (26°E / IPTV) | 🎙️ مشاري القرني‬",
+        "‪🛰️ SSC 1 HD (26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport TV 1 (30°W)‬"
       ]
     },
     {
@@ -38,9 +36,8 @@
       "score": "1 - 0",
       "date": "31/12",
       "channels": [
-        "🎙️ المعلق: أيمن الكاشف",
-        "📺 أون سبورت ماكس (7°W)",
-        "🛰️ OnTime Sports 1 (7°W)"
+        "‪📺 أون سبورت ماكس (7°W) | 🎙️ أيمن الكاشف‬",
+        "‪🛰️ OnTime Sports 1 (7°W)‬"
       ]
     },
     {
@@ -56,9 +53,8 @@
       "score": "0 - 1",
       "date": "31/12",
       "channels": [
-        "🎙️ المعلق: محمد الكواليني",
-        "📺 On Sport (7°W)",
-        "🛰️ OnTime Sports 1 (7°W)"
+        "‪📺 On Sport (7°W) | 🎙️ محمد الكواليني‬",
+        "‪🛰️ OnTime Sports 1 (7°W)‬"
       ]
     },
     {
@@ -74,12 +70,11 @@
       "score": "2 - 1",
       "date": "31/12",
       "channels": [
-        "🎙️ المعلق: محمد معنوزة",
-        "📺 ثمانية 1 (26°E / IPTV)",
-        "📺 تطبيق ثمانية (26°E / IPTV)",
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
+        "‪📺 ثمانية 1 (26°E / IPTV) | 🎙️ محمد معنوزة‬",
+        "‪📺 تطبيق ثمانية (26°E / IPTV) | 🎙️ محمد معنوزة‬",
+        "‪🛰️ SSC 1 HD (26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport TV 1 (30°W)‬"
       ]
     },
     {
@@ -95,12 +90,11 @@
       "score": "1 - 3",
       "date": "31/12",
       "channels": [
-        "🎙️ المعلق: عبدالله الحربي",
-        "📺 ثمانية 2 (26°E / IPTV)",
-        "📺 تطبيق ثمانية (26°E / IPTV)",
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
+        "‪📺 ثمانية 2 (26°E / IPTV) | 🎙️ عبدالله الحربي‬",
+        "‪📺 تطبيق ثمانية (26°E / IPTV) | 🎙️ عبدالله الحربي‬",
+        "‪🛰️ SSC 1 HD (26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport TV 1 (30°W)‬"
       ]
     },
     {
@@ -116,10 +110,10 @@
       "score": "21:00",
       "date": "01/01",
       "channels": [
-        "📺 BEIN SPORTS 1 (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪📺 BEIN SPORTS 1 (7°W / 26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     },
     {
@@ -135,9 +129,8 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "🎙️ المعلق: مؤمن حسن",
-        "📺 On Sport (7°W)",
-        "🛰️ OnTime Sports 1 (7°W)"
+        "‪📺 On Sport (7°W) | 🎙️ مؤمن حسن‬",
+        "‪🛰️ OnTime Sports 1 (7°W)‬"
       ]
     },
     {
@@ -153,10 +146,10 @@
       "score": "13:50",
       "date": "01/01",
       "channels": [
-        "📺 ثمانية 3 (26°E / IPTV)",
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
+        "‪📺 ثمانية 3 (26°E / IPTV)‬",
+        "‪🛰️ SSC 1 HD (26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport TV 1 (30°W)‬"
       ]
     },
     {
@@ -172,10 +165,10 @@
       "score": "15:00",
       "date": "01/01",
       "channels": [
-        "📺 ثمانية 2 (26°E / IPTV)",
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
+        "‪📺 ثمانية 2 (26°E / IPTV)‬",
+        "‪🛰️ SSC 1 HD (26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport TV 1 (30°W)‬"
       ]
     },
     {
@@ -191,10 +184,10 @@
       "score": "17:30",
       "date": "01/01",
       "channels": [
-        "📺 ثمانية 1 (26°E / IPTV)",
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
+        "‪📺 ثمانية 1 (26°E / IPTV)‬",
+        "‪🛰️ SSC 1 HD (26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport TV 1 (30°W)‬"
       ]
     },
     {
@@ -210,10 +203,10 @@
       "score": "13:30",
       "date": "01/01",
       "channels": [
-        "📺 BEIN SPORTS 1 (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪📺 BEIN SPORTS 1 (7°W / 26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     },
     {
@@ -229,9 +222,9 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     },
     {
@@ -247,10 +240,10 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "📺 Sky Sports+ (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪📺 Sky Sports+ (7°W / 26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     },
     {
@@ -266,9 +259,9 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     },
     {
@@ -284,10 +277,10 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "📺 Sky Sports+ (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪📺 Sky Sports+ (7°W / 26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     },
     {
@@ -303,10 +296,10 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "📺 Sky Sports+ (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪📺 Sky Sports+ (7°W / 26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     },
     {
@@ -322,9 +315,9 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     },
     {
@@ -340,10 +333,10 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "📺 Sky Sports+ (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪📺 Sky Sports+ (7°W / 26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     },
     {
@@ -359,10 +352,10 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "📺 Sky Sports+ (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪📺 Sky Sports+ (7°W / 26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     },
     {
@@ -378,10 +371,10 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "📺 Sky Sports+ (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪📺 Sky Sports+ (7°W / 26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     },
     {
@@ -397,10 +390,10 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "📺 BEIN SPORTS 1 (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪📺 BEIN SPORTS 1 (7°W / 26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     },
     {
@@ -416,10 +409,10 @@
       "score": "18:30",
       "date": "01/01",
       "channels": [
-        "📺 BEIN SPORTS 2 (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
+        "‪📺 BEIN SPORTS 2 (7°W / 26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport 1 (4°W)‬",
+        "‪🛰️ DAZN 1 PT (30°W)‬"
       ]
     }
   ]
