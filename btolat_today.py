@@ -1,8 +1,13 @@
-import json, html, re, time
+import json, html, re, time, subprocess, sys
 from datetime import datetime, timedelta, timezone
 import requests
-from curl_cffi import requests as c_requests
 from bs4 import BeautifulSoup
+
+try:
+    from curl_cffi import requests as c_requests
+except ImportError:
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "curl_cffi"])
+    from curl_cffi import requests as c_requests
 
 gmt1 = timezone(timedelta(hours=1))
 now = datetime.now(gmt1)
@@ -121,16 +126,13 @@ def fetch_btolat_page(target_url):
         except Exception:
             pass
     return ""
-    
-    #-------------2--------------
-
-def scrape_day(sc, dt_obj, day_key, is_today=False):
+def scrape_day(dt_obj, day_key, is_today=False):
     d_param = dt_obj.strftime("%m.%d.%Y")
     lbl = dt_obj.strftime("%d/%m")
     urls = [f"{SEC_URL}/match-score", f"{SEC_URL}/match-score?d={d_param}"] if is_today else [f"{SEC_URL}/match-score?d={d_param}"]
     html_text = ""
     for u in urls:
-        html_text = fetch_btolat_page(sc, u)
+        html_text = fetch_btolat_page(u)
         if html_text:
             break
 
@@ -141,16 +143,13 @@ def scrape_day(sc, dt_obj, day_key, is_today=False):
     soup = BeautifulSoup(html_text, "html.parser")
     for ft in soup.find_all("div", class_="match-footer"):
         box = ft.parent
-        if not box:
-            continue
+        if not box: continue
         tms = box.find_all("a", class_="team")
-        if len(tms) < 2:
-            continue
+        if len(tms) < 2: continue
 
         h2 = box.find_previous("h2")
         lg = h2.get_text(strip=True) if h2 else "مباراة"
-        if not is_wanted_league(lg):
-            continue
+        if not is_wanted_league(lg): continue
 
         hn = (tms[0].find("span") or tms[0]).get_text(strip=True)
         an = (tms[1].find("span") or tms[1]).get_text(strip=True)
@@ -161,15 +160,12 @@ def scrape_day(sc, dt_obj, day_key, is_today=False):
         if hi.startswith("/"): hi = BASE_URL + hi
         if ai.startswith("/"): ai = BASE_URL + ai
 
-        s1_el = box.find("div", class_="team1Score")
-        s2_el = box.find("div", class_="team2Score")
-        s1 = s1_el.get_text(strip=True) if s1_el else ""
-        s2 = s2_el.get_text(strip=True) if s2_el else ""
+        s1 = (box.find("div", class_="team1Score") or BeautifulSoup("", "html.parser")).get_text(strip=True)
+        s2 = (box.find("div", class_="team2Score") or BeautifulSoup("", "html.parser")).get_text(strip=True)
 
         ft_txt = ft.get_text(" ", strip=True)
         head_txt = box.get_text(" ", strip=True).replace(ft_txt, "").strip()
-        bdg_el = box.find("span", class_="status-badge")
-        bdg = bdg_el.get_text(strip=True) if bdg_el else ""
+        bdg = (box.find("span", class_="status-badge") or BeautifulSoup("", "html.parser")).get_text(strip=True)
 
         min_m = re.search(r"(\d+\+?\s*')", head_txt)
         time_m = re.search(r'(\d{1,2}:\d{2}\s*[مص])', head_txt)
@@ -181,7 +177,6 @@ def scrape_day(sc, dt_obj, day_key, is_today=False):
         elif "لم تبدأ" in head_txt:
             st, clk, score = "pre", "", to_gmt1(time_m.group(1)) if time_m else ""
         else:
-            # استثناء (تأجلت / انتهت / لم تبدأ) => المباراة جارية الآن حتماً
             clk_val = min_m.group(1).strip() if min_m else (bdg or "مباشر")
             st, clk, score = "in", clk_val, f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
 
@@ -201,10 +196,9 @@ def scrape_day(sc, dt_obj, day_key, is_today=False):
     items.sort(key=lambda x: 0 if x["state"] == "in" else 1)
     return items
 
-sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-today_m = scrape_day(sc, now, "today", is_today=True)
-time.sleep(4)
-tom_m = scrape_day(sc, tom, "tomorrow", is_today=False)
+today_m = scrape_day(now, "today", is_today=True)
+time.sleep(3)
+tom_m = scrape_day(tom, "tomorrow", is_today=False)
 live_m = [m for m in today_m if m["state"] == "in"]
 all_m = today_m + tom_m
 
