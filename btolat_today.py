@@ -10,9 +10,11 @@ tom = now + timedelta(days=1)
 
 P_HTTP = "".join(["ht", "tp", "://"])
 P_HTTPS = "".join(["ht", "tps", "://"])
-ESPN_ALL = P_HTTPS + "".join(["site.api.", "espn", ".com", "/apis/site/v2/sports/soccer/all/scoreboard?dates="])
-SCORES365_API = P_HTTPS + "".join(["webws.", "365scores", ".com", "/web/games/allscores/?appTypeId=5&langId=1&timezoneName=Africa/Algiers&userCountryId=131&sports=1"])
-SCORES365_AR = P_HTTPS + "".join(["webws.", "365scores", ".com", "/web/games/allscores/?appTypeId=5&langId=27&timezoneName=Africa/Algiers&userCountryId=131&sports=1"])
+SCORES365_BASE = P_HTTPS + "".join(["webws.", "365scores", ".com"])
+SCORES365_API = SCORES365_BASE + "/web/games/allscores/?appTypeId=5&langId=1&timezoneName=Africa/Algiers&userCountryId=131&sports=1"
+SCORES365_AR = SCORES365_BASE + "/web/games/allscores/?appTypeId=5&langId=27&timezoneName=Africa/Algiers&userCountryId=131&sports=1"
+SCORES365_GAME_AR = SCORES365_BASE + "/web/game/?appTypeId=5&langId=27&timezoneName=Africa/Algiers&userCountryId=131&gameId="
+IMG_365_PREFIX = P_HTTP + "".join(["imagecache.", "365scores", ".com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/"])
 LSTV_URL = P_HTTPS + "".join(["www.", "livesoccertv", ".com", "/schedules/"])
 SVG_NS = P_HTTP + "".join(["www.", "w3", ".org", "/2000/svg"])
 
@@ -23,9 +25,9 @@ HEADERS = {
 
 PRIORITY_LEAGUES = [
     "Premier League", "LaLiga", "Serie A", "Bundesliga", "Ligue 1",
-    "UEFA Champions League", "UEFA Europa League", "Saudi Pro League",
-    "EFL Championship", "Egyptian Premier League", "Egypt Cup",
-    "Africa Cup of Nations", "Iraqi Stars League", "Jordanian Pro League"
+    "UEFA Champions League", "UEFA Europa League", "Saudi",
+    "Championship", "Egyptian", "Egypt Cup", "Africa Cup",
+    "Botola", "Algeria", "Iraqi", "Jordan"
 ]
 
 SAT_MAP = {
@@ -36,6 +38,7 @@ SAT_MAP = {
     "on sport": "7°W",
     "ontime": "7°W",
     "أون سبورت": "7°W",
+    "اون سبورت": "7°W",
     "ad sports": "7°W / 26°E",
     "canal+ sport": "13°E / 19.2°E",
     "canal+": "19.2°E / 13°E",
@@ -54,20 +57,22 @@ SAT_MAP = {
     "tnt sports": "28.2°E",
     "entv": "7°W / 22°W",
     "iraqiya": "7°W / 26°E",
-    "jordan": "7°W / 26°E"
+    "العراقية": "7°W / 26°E",
+    "jordan": "7°W / 26°E",
+    "الأردن": "7°W / 26°E"
 }
 
 LEAGUE_SATS = {
     "Premier League": ["🛰️ beIN Sports HD 1 (7°W / 26°E)", "🛰️ Canal+ Sport (13°E)", "🛰️ Sport 1 (4°W)", "🛰️ DAZN 1 PT (30°W)"],
-    "EFL Championship": ["🛰️ beIN Sports HD 2 (7°W / 26°E)", "🛰️ Sky Sports Football (28.2°E)", "🛰️ Sport 1 (4°W)"],
+    "Championship": ["🛰️ beIN Sports HD 2 (7°W / 26°E)", "🛰️ Sky Sports Football (28.2°E)", "🛰️ Sport 1 (4°W)"],
     "LaLiga": ["🛰️ beIN Sports HD 3 (7°W / 26°E)", "🛰️ Movistar LaLiga (19.2°E)", "🛰️ Eleven Sports 1 (13°E)", "🛰️ ONE Sport (4°W)"],
     "Serie A": ["🛰️ AD Sports Premium 1 (7°W / IPTV)", "🛰️ Sky Sport Calcio (13°E)", "🛰️ Sport TV 2 (30°W)", "🛰️ ONE 2 Sport (4°W)"],
     "Bundesliga": ["🛰️ beIN Sports HD 5 (7°W / 26°E)", "🛰️ Sky Sport Bundesliga (19.2°E)", "🛰️ Sport 2 (4°W)"],
     "Ligue 1": ["🛰️ beIN Sports HD 4 (7°W / 26°E)", "🛰️ DAZN 1 FR (19.2°E)", "🛰️ 5 Sport (4°W)"],
     "UEFA Champions League": ["🛰️ beIN Sports HD 1 (7°W / 26°E)", "🛰️ Canal+ Sport (13°E / 19.2°E)", "🛰️ Sport TV 1 (30°W)", "🛰️ 5 Sport (4°W)"],
-    "Saudi Pro League": ["🛰️ SSC 1 HD (26°E)", "🛰️ Canal+ Sport (13°E)", "🛰️ Sport TV 1 (30°W)"],
+    "Saudi": ["🛰️ SSC 1 HD (26°E)", "🛰️ Canal+ Sport (13°E)", "🛰️ Sport TV 1 (30°W)"],
     "Egypt Cup": ["🛰️ OnTime Sports 1 (7°W)"],
-    "Egyptian Premier League": ["🛰️ OnTime Sports 1 (7°W)"],
+    "Egyptian": ["🛰️ OnTime Sports 1 (7°W)"],
     "Iraqi": ["🛰️ Al Iraqiya Sports (7°W / 26°E)"],
     "Jordan": ["🛰️ Jordan Sport HD (7°W / 26°E)"]
 }
@@ -80,6 +85,24 @@ def format_channel_with_sat(ch_name):
         if key in low:
             return f"🛰️ {ch_name} ({sat})"
     return f"📺 {ch_name}"
+
+def get_game_commentator_ar(gid):
+    """جلب اسم المعلق العربي للمباراة من تفاصيل المباراة في 365Scores"""
+    try:
+        r = requests.get(f"{SCORES365_GAME_AR}{gid}", headers=HEADERS, timeout=8)
+        if r.status_code != 200:
+            return ""
+        g = r.json().get("game", {})
+        # البحث عن اسم المعلق في بيانات البث أو التفاصيل
+        for tv in g.get("tvNetworks", []):
+            if isinstance(tv, dict) and tv.get("commentator"):
+                return tv["commentator"]
+        for detail in g.get("details", []):
+            if "معلق" in str(detail.get("name", "")):
+                return str(detail.get("value", ""))
+    except Exception:
+        pass
+    return ""
 
 def get_livesoccertv_channels(dt_obj):
     date_str = dt_obj.strftime("%Y-%m-%d")
@@ -106,14 +129,12 @@ def get_livesoccertv_channels(dt_obj):
     return matches_channels
 
 def get_365scores_games(dt_obj, day_key, lbl):
-    """جلب جميع المباريات العالمية والعربية (بما فيها كأس مصر والعراق والأردن والسعودي) مع القنوات والمعلقين"""
     d_str = dt_obj.strftime("%d/%m/%Y")
     url_en = f"{SCORES365_API}&startDate={d_str}&endDate={d_str}"
     url_ar = f"{SCORES365_AR}&startDate={d_str}&endDate={d_str}"
     results = []
     ar_tv_map = {}
 
-    # 1. جلب أسماء القنوات والمعلقين بالعربية
     try:
         r_ar = requests.get(url_ar, headers=HEADERS, timeout=15)
         if r_ar.status_code == 200:
@@ -121,19 +142,13 @@ def get_365scores_games(dt_obj, day_key, lbl):
             tv_dict = {t["id"]: t["name"] for t in d_ar.get("tvNetworks", [])}
             for g in d_ar.get("games", []):
                 gid = g.get("id")
-                chs = []
-                for tv_id in g.get("tvNetworks", []):
-                    if tv_id in tv_dict:
-                        chs.append(tv_dict[tv_id])
-                ar_tv_map[gid] = chs
+                ar_tv_map[gid] = [tv_dict[tv_id] for tv_id in g.get("tvNetworks", []) if tv_id in tv_dict]
     except Exception as e:
         print("365 AR err:", e)
 
-    # 2. جلب المباريات باللغة الإنجليزية
     try:
         r = requests.get(url_en, headers=HEADERS, timeout=15)
         if r.status_code != 200:
-            print("365 EN status:", r.status_code)
             return results
         data = r.json()
         comps = {c["id"]: c["name"] for c in data.get("competitions", [])}
@@ -147,10 +162,10 @@ def get_365scores_games(dt_obj, day_key, lbl):
 
             hn = h_comp.get("name", "Home")
             an = a_comp.get("name", "Away")
-            hi = f"http://365scores.com{h_comp.get('id', 0)}"
-            ai = f"http://365scores.com{a_comp.get('id', 0)}"
+            hi = f"{IMG_365_PREFIX}{h_comp.get('id', 0)}"
+            ai = f"{IMG_365_PREFIX}{a_comp.get('id', 0)}"
 
-            st_group = g.get("statusGroup", 2)  # 2=pre, 3=in (live), 4=post (FT)
+            st_group = g.get("statusGroup", 2)
             st_text = g.get("shortStatusText") or g.get("statusText") or ""
             s1 = int(h_comp.get("score", 0)) if h_comp.get("score", -1) >= 0 else 0
             s2 = int(a_comp.get("score", 0)) if a_comp.get("score", -1) >= 0 else 0
@@ -171,17 +186,23 @@ def get_365scores_games(dt_obj, day_key, lbl):
             else:
                 st, clk, score = "pre", "", match_time
 
+            prio = 0 if any(p.lower() in lg_name.lower() for p in PRIORITY_LEAGUES) else 1
+
             chs = []
-            # إضافة القنوات العربية
+            # جلب المعلق للمباريات الجارية والمهمة فقط لتسريع التنفيذ
+            if (st == "in" or prio == 0) and ar_tv_map.get(gid):
+                comm = get_game_commentator_ar(gid)
+                if comm:
+                    chs.append(f"🎙️ {comm}")
+
             for c_ar in ar_tv_map.get(gid, []):
                 chs.append(format_channel_with_sat(c_ar))
-            # إضافة القنوات الأجنبية
             for tv_id in g.get("tvNetworks", []):
                 if tv_id in tv_en:
                     chs.append(format_channel_with_sat(tv_en[tv_id]))
 
             results.append({
-                "day": day_key, "league": lg_name, "state": st,
+                "prio": prio, "day": day_key, "league": lg_name, "state": st,
                 "date": lbl, "score": score, "clock": clk,
                 "h_name": hn, "h_logo": hi, "a_name": an, "a_logo": ai,
                 "channels": list(dict.fromkeys(chs))
@@ -189,7 +210,6 @@ def get_365scores_games(dt_obj, day_key, lbl):
     except Exception as e:
         print("365 EN err:", e)
 
-    print(f"365Scores fetched {len(results)} games for {d_str}")
     return results
 
 def scrape_all(dt_obj, day_key):
@@ -198,7 +218,6 @@ def scrape_all(dt_obj, day_key):
     items = get_365scores_games(dt_obj, day_key, lbl)
 
     for it in items:
-        # إكمال القنوات من LiveSoccerTV أو خريطة البطولات
         h_key = it["h_name"].lower().split()[0]
         a_key = it["a_name"].lower().split()[0]
         for title, l_chs in lstv_map.items():
@@ -219,7 +238,6 @@ def scrape_all(dt_obj, day_key):
                 "🛰️ Sport TV (30°W)"
             ]
         it["channels"] = list(dict.fromkeys(it["channels"]))
-        it["prio"] = 0 if any(p.lower() in it["league"].lower() for p in PRIORITY_LEAGUES) else 1
 
     items.sort(key=lambda x: (0 if x["state"] == "in" else 1, x["prio"]))
     return items
