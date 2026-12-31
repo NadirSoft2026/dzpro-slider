@@ -1,56 +1,53 @@
 import json
-import re
+from datetime import datetime, timedelta, timezone
 from bs4 import BeautifulSoup
+
+gmt1 = timezone(timedelta(hours=1))
+now = datetime.now(gmt1)
 
 with open("matches.html", "r", encoding="utf-8") as f:
     soup = BeautifulSoup(f.read(), "html.parser")
 
-matches_list = []
-match_id = 1
+feed = []
+for card in soup.select(".match-card"):
+    day = card.get("data-day", "today")
+    state = card.get("data-state", "pre")  # pre, in, post
+    title = card.get("data-title", "")
+    channels = json.loads(card.get("data-channels", "[]"))
 
-for card in soup.find_all(["div", "li", "article", "tr"]):
-    imgs = card.find_all("img")
-    if len(imgs) == 2:
-        if card.find_parent(lambda p: len(p.find_all("img")) == 2):
-            continue
+    league_el = card.select_one(".league-top")
+    score_el = card.select_one(".score")
+    date_el = card.select_one(".date-tag")
+    home_span = card.select_one(".team.home span")
+    away_span = card.select_one(".team.away span")
+    home_img = card.select_one(".team.home img")
+    away_img = card.select_one(".team.away img")
 
-        t1_logo = imgs[0].get("src", "").replace("http://", "https://")
-        t2_logo = imgs[1].get("src", "").replace("http://", "https://")
-        if t1_logo.endswith("/teamslogo/"): t1_logo = ""
-        if t2_logo.endswith("/teamslogo/"): t2_logo = ""
+    status_label = "LIVE" if state == "in" else ("FT" if state == "post" else "Upcoming")
 
-        texts = [t.strip() for t in card.stripped_strings if t.strip()]
-        if len(texts) < 3:
-            continue
+    feed.append({
+        "day": day,
+        "state": state,
+        "status": status_label,
+        "league": league_el.get_text(strip=True) if league_el else "",
+        "title": title,
+        "home": home_span.get_text(strip=True) if home_span else "",
+        "home_logo": home_img.get("src", "") if home_img else "",
+        "away": away_span.get_text(strip=True) if away_span else "",
+        "away_logo": away_img.get("src", "") if away_img else "",
+        "score": score_el.get_text(strip=True) if score_el else "",
+        "date": date_el.get_text(strip=True) if date_el else "",
+        "channels": channels
+    })
 
-        t1_name = imgs[0].get("alt", "").strip() or texts[0]
-        t2_name = imgs[1].get("alt", "").strip() or texts[-1]
-        league_name = texts[1] if len(texts) > 2 else ""
+output = {
+    "updated_at": now.strftime("%Y-%m-%d %H:%M"),
+    "timezone": "GMT+1",
+    "count": len(feed),
+    "matches": feed
+}
 
-        full_text = " ".join(texts)
-        time_match = re.search(r"(\d{1,2}/\d{1,2})\s*(\d{1,2}:\d{2})", full_text)
-        kickoff = f"{time_match.group(1)} {time_match.group(2)}" if time_match else "none"
+with open("topMatches", "w", encoding="utf-8") as f:
+    json.dump(output, f, ensure_ascii=False, indent=2)
 
-        score_match = re.search(r"(\d+)\s*-\s*(\d+)", full_text)
-        score1 = int(score_match.group(1)) if score_match else 0
-        score2 = int(score_match.group(2)) if score_match else 0
-        period = 1 if ("جارية" in full_text or "مباشر" in full_text or score_match) else 0
-
-        # نفس أسماء الحقول الأصلية للانشر
-        matches_list.append({
-            "Id": match_id,
-            "League": league_name,
-            "LeagueLogo": "",
-            "Team1": t1_name,
-            "Team2": t2_name,
-            "Team1Logo": t1_logo,
-            "Team2Logo": t2_logo,
-            "Period": period,
-            "Kickoff": kickoff,
-            "Score1": score1,
-            "Score2": score2
-        })
-        match_id += 1
-
-with open("topMatches", "w", encoding="utf-8") as out:
-    json.dump({"matches": matches_list}, out, ensure_ascii=False, indent=2)
+print("Generated topMatches with", len(feed), "matches.")
