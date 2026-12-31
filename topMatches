@@ -1,28 +1,8 @@
 {
-  "updated_at": "2026-12-31 19:58",
+  "updated_at": "2026-12-31 20:06",
   "timezone": "GMT+1",
   "count": 22,
   "matches": [
-    {
-      "day": "today",
-      "state": "in",
-      "status": "LIVE",
-      "league": "الدوري السعودي",
-      "title": "اتحاد جدة × التعاون",
-      "home": "اتحاد جدة",
-      "home_logo": "http://img.btolat.com/teamslogo/15003.png?v=638",
-      "away": "التعاون",
-      "away_logo": "http://img.btolat.com/teamslogo/15019.png?v=107",
-      "score": "3 - 2",
-      "date": "31/12",
-      "channels": [
-        "‪📺 ثمانية 1 (26°E / IPTV) | 🎙️ خالد المديفر‬",
-        "‪📺 تطبيق ثمانية (26°E / IPTV) | 🎙️ مشاري القرني‬",
-        "‪🛰️ SSC 1 HD (26°E)‬",
-        "‪🛰️ Canal+ Sport (13°E)‬",
-        "‪🛰️ Sport TV 1 (30°W)‬"
-      ]
-    },
     {
       "day": "today",
       "state": "post",
@@ -92,6 +72,26 @@
       "channels": [
         "‪📺 ثمانية 2 (26°E / IPTV) | 🎙️ عبدالله الحربي‬",
         "‪📺 تطبيق ثمانية (26°E / IPTV) | 🎙️ عبدالله الحربي‬",
+        "‪🛰️ SSC 1 HD (26°E)‬",
+        "‪🛰️ Canal+ Sport (13°E)‬",
+        "‪🛰️ Sport TV 1 (30°W)‬"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "post",
+      "status": "FT",
+      "league": "الدوري السعودي",
+      "title": "اتحاد جدة × التعاون",
+      "home": "اتحاد جدة",
+      "home_logo": "http://img.btolat.com/teamslogo/15003.png?v=638",
+      "away": "التعاون",
+      "away_logo": "http://img.btolat.com/teamslogo/15019.png?v=107",
+      "score": "2 - 2",
+      "date": "31/12",
+      "channels": [
+        "‪📺 ثمانية 1 (26°E / IPTV) | 🎙️ خالد المديفر‬",
+        "‪📺 تطبيق ثمانية (26°E / IPTV) | 🎙️ مشاري القرني‬",
         "‪🛰️ SSC 1 HD (26°E)‬",
         "‪🛰️ Canal+ Sport (13°E)‬",
         "‪🛰️ Sport TV 1 (30°W)‬"
