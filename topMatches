@@ -1,63 +1,8 @@
 {
-  "updated_at": "2026-12-31 17:36",
+  "updated_at": "2026-12-31 17:44",
   "timezone": "GMT+1",
-  "count": 33,
+  "count": 17,
   "matches": [
-    {
-      "day": "today",
-      "state": "in",
-      "status": "LIVE",
-      "league": "الدوري السعودي",
-      "title": "KHO × HAZ",
-      "home": "KHO",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/55800",
-      "away": "HAZ",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/14895",
-      "score": "0 - 2",
-      "date": "31/12",
-      "channels": [
-        "📺 ثمانية 2 (7°W / 26°E)",
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "in",
-      "status": "LIVE",
-      "league": "الدوري الليبي",
-      "title": "SHO × ASS",
-      "home": "SHO",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/93008",
-      "away": "ASS",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/93004",
-      "score": "0 - 1",
-      "date": "31/12",
-      "channels": [
-        "🛰️ beIN Sports HD (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E / 19.2°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "in",
-      "status": "LIVE",
-      "league": "الدوري الليبي",
-      "title": "HIL × ABG",
-      "home": "HIL",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8263",
-      "away": "ABG",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8320",
-      "score": "0 - 1",
-      "date": "31/12",
-      "channels": [
-        "🛰️ beIN Sports HD (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E / 19.2°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
     {
       "day": "today",
       "state": "post",
@@ -71,7 +16,8 @@
       "score": "0 - 1",
       "date": "31/12",
       "channels": [
-        "📺 ON Sport (7°W)",
+        "🎙️ المعلق: محمد الكواليني",
+        "📺 أون سبورت 1 (7°W)",
         "🛰️ OnTime Sports 1 (7°W)"
       ]
     },
@@ -88,82 +34,9 @@
       "score": "1 - 0",
       "date": "31/12",
       "channels": [
-        "📺 ON Sport MAX (7°W)",
+        "🎙️ المعلق: أيمن الكاشف",
+        "📺 أون سبورت ماكس (7°W)",
         "🛰️ OnTime Sports 1 (7°W)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "post",
-      "status": "FT",
-      "league": "الدوري الليبي",
-      "title": "SAD × NBE",
-      "home": "SAD",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/55471",
-      "away": "NBE",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/98022",
-      "score": "1 - 0",
-      "date": "31/12",
-      "channels": [
-        "🛰️ beIN Sports HD (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E / 19.2°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "post",
-      "status": "FT",
-      "league": "الدوري السعودي",
-      "title": "ITF × FEI",
-      "home": "ITF",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8943",
-      "away": "FEI",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/20733",
-      "score": "2 - 1",
-      "date": "31/12",
-      "channels": [
-        "📺 ثمانية 1 (7°W / 26°E)",
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "post",
-      "status": "FT",
-      "league": "الدوري الليبي",
-      "title": "KHA × TAH",
-      "home": "KHA",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8318",
-      "away": "TAH",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8268",
-      "score": "1 - 3",
-      "date": "31/12",
-      "channels": [
-        "🛰️ beIN Sports HD (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E / 19.2°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "الدوري السعودي",
-      "title": "ITH × TAA",
-      "home": "ITH",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8593",
-      "away": "TAA",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8941",
-      "score": "18:00",
-      "date": "31/12",
-      "channels": [
-        "📺 ثمانية 1 (7°W / 26°E)",
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
       ]
     },
     {
@@ -188,61 +61,6 @@
       "day": "tomorrow",
       "state": "pre",
       "status": "Upcoming",
-      "league": "الدوري الليبي",
-      "title": "BUT × SHA",
-      "home": "BUT",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/98021",
-      "away": "SHA",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/30722",
-      "score": "13:30",
-      "date": "01/01",
-      "channels": [
-        "🛰️ beIN Sports HD (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E / 19.2°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "tomorrow",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "الدوري السعودي",
-      "title": "ABH × FAT",
-      "home": "ABH",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/14898",
-      "away": "FAT",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8942",
-      "score": "13:50",
-      "date": "01/01",
-      "channels": [
-        "📺 ثمانية 3 (7°W / 26°E)",
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "tomorrow",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "الدوري الليبي",
-      "title": "AKH × ALT",
-      "home": "AKH",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8319",
-      "away": "ALT",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/30276",
-      "score": "14:00",
-      "date": "01/01",
-      "channels": [
-        "🛰️ beIN Sports HD (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E / 19.2°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "tomorrow",
-      "state": "pre",
-      "status": "Upcoming",
       "league": "كأس أمير قطر",
       "title": "MUA × MES",
       "home": "MUA",
@@ -254,43 +72,6 @@
       "channels": [
         "🛰️ beIN Sports HD (7°W / 26°E)",
         "🛰️ Canal+ Sport (13°E / 19.2°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "tomorrow",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "الدوري الليبي",
-      "title": "ITT × WAT",
-      "home": "ITT",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8258",
-      "away": "WAT",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/85565",
-      "score": "14:30",
-      "date": "01/01",
-      "channels": [
-        "🛰️ beIN Sports HD (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E / 19.2°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "tomorrow",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "الدوري السعودي",
-      "title": "NEO × AHL",
-      "home": "NEO",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/55793",
-      "away": "AHL",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8946",
-      "score": "15:00",
-      "date": "01/01",
-      "channels": [
-        "📺 ثمانية 2 (7°W / 26°E)",
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
         "🛰️ Sport TV 1 (30°W)"
       ]
     },
@@ -487,7 +268,8 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "📺 ON Sport (7°W)",
+        "🎙️ المعلق: أيمن الكاشف",
+        "📺 أون سبورت ماكس (7°W)",
         "🛰️ OnTime Sports 1 (7°W)"
       ]
     },
@@ -513,61 +295,6 @@
       "day": "tomorrow",
       "state": "pre",
       "status": "Upcoming",
-      "league": "الدوري الليبي",
-      "title": "NAS × DAR",
-      "home": "NAS",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8264",
-      "away": "DAR",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/8317",
-      "score": "17:00",
-      "date": "01/01",
-      "channels": [
-        "🛰️ beIN Sports HD (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E / 19.2°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "tomorrow",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "الدوري السعودي",
-      "title": "NAS × HIL",
-      "home": "NAS",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/7549",
-      "away": "HIL",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/5457",
-      "score": "17:30",
-      "date": "01/01",
-      "channels": [
-        "📺 ثمانية 1 (7°W / 26°E)",
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "tomorrow",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "الدوري الليبي",
-      "title": "MLI × BAS",
-      "home": "MLI",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/78095",
-      "away": "BAS",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/78097",
-      "score": "17:30",
-      "date": "01/01",
-      "channels": [
-        "🛰️ beIN Sports HD (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E / 19.2°E)",
-        "🛰️ Sport TV 1 (30°W)"
-      ]
-    },
-    {
-      "day": "tomorrow",
-      "state": "pre",
-      "status": "Upcoming",
       "league": "تشامبيونشيب",
       "title": "BRN × SHU",
       "home": "BRN",
@@ -575,24 +302,6 @@
       "away": "SHU",
       "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/20",
       "score": "18:30",
-      "date": "01/01",
-      "channels": [
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
-      ]
-    },
-    {
-      "day": "tomorrow",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "الدوري الإنجليزي",
-      "title": "LEE × EVE",
-      "home": "LEE",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/36",
-      "away": "EVE",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/107",
-      "score": "21:00",
       "date": "01/01",
       "channels": [
         "🛰️ Canal+ Sport (13°E)",
