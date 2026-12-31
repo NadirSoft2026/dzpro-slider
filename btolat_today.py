@@ -44,6 +44,50 @@ def is_wanted_league(lg):
         return False
     return any(a in lg for a in ALLOWED_LEAGUES)
 
+def slug_from_btolat_href(href):
+    # مثال: /team/9238/leeds-united -> leeds-united
+    if not href:
+        return ""
+    parts = [p for p in href.strip("/").split("/") if p and not p.isdigit() and p != "team"]
+    return parts[-1].lower() if parts else ""
+
+def resolve_en_names(href1, href2, ar1, ar2):
+    """استنتاج الاسم الإنجليزي من رابط btolat ومطابقته مع صفحة المباراة في as-goal.net"""
+    s1 = slug_from_btolat_href(href1)
+    s2 = slug_from_btolat_href(href2)
+    if not s1 or not s2:
+        return ar1, ar2
+
+    # استخراج الكلمة الأساسية لكل فريق (مثل leeds-united -> leeds)
+    short1 = s1.replace("-united", "").replace("-city", "").replace("-fc", "").replace("al-", "")
+    short2 = s2.replace("-united", "").replace("-city", "").replace("-fc", "").replace("al-", "")
+
+    # تجربة بناء رابط المباراة في as-goal.net مباشرة
+    slug_candidates = [f"{short1}-{short2}", f"{s1}-{s2}", f"{short2}-{short1}"]
+    for m_slug in dict.fromkeys(slug_candidates):
+        try:
+            r = requests.get(f"{ASGOAL_BASE}/matches/{m_slug}/", headers=HEADERS, timeout=6)
+            if r.status_code == 200 and "Match information" in r.text:
+                soup = BeautifulSoup(r.text, "html.parser")
+                en_found = []
+                for el in soup.find_all(["div", "span", "p", "h2"]):
+                    txt = el.get_text(" ", strip=True)
+                    # البحث عن نمط: "ليدز يونايتد Leeds"
+                    if re.search(r'[\u0600-\u06FF]', txt) and re.search(r'^[A-Za-z0-9\-\s]+$', re.sub(r'[\u0600-\u06FF]+', '', txt).strip()):
+                        en_part = re.sub(r'[\u0600-\u06FF]+', '', txt).strip()
+                        if 2 <= len(en_part) <= 25 and not any(w in en_part.lower() for w in ["league", "cup", "ended", "started", "penalties", "details", "stats", "lineup", "h2h", "round", "match", "channel", "stadium", "referee"]):
+                            if en_part not in en_found:
+                                en_found.append(en_part)
+                    if len(en_found) >= 2:
+                        return en_found[0], en_found[1]
+        except Exception:
+            pass
+
+    # في حال عدم توفر الصفحة في as-goal، نأخذ الاسم الإنجليزي النظيف من رابط btolat نفسه
+    en1 = " ".join(w.capitalize() for w in s1.split("-"))
+    en2 = " ".join(w.capitalize() for w in s2.split("-"))
+    return en1, en2
+
 def get_sats(lg, pairs):
     sats = []
     for ch, comm in pairs:
@@ -94,99 +138,11 @@ def to_gmt1(t):
     if p == "م" and h < 12: h += 12
     elif p == "ص" and h == 12: h = 0
     return f"{(h - 1) % 24:02d}:{mn:02d}"
-
-def fetch_asgoal_soup():
-    try:
-        r = requests.get(f"{ASGOAL_BASE}/", headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            return BeautifulSoup(r.text, "html.parser")
-    except Exception as e:
-        print("AS-Goal home err:", e)
-    return None
-def scrape_asgoal(dt_obj, day_key, shared_soup=None):
-    d_iso = dt_obj.strftime("%Y-%m-%d")
-    d_slash = dt_obj.strftime("%d/%m/%Y")
-    lbl = dt_obj.strftime("%d/%m")
-    items = []
-    seen_urls = set()
-
-    soup = shared_soup or fetch_asgoal_soup()
-    if not soup:
-        return items
-
-    day_container = soup.select_one(f'[data-day="{d_iso}"]')
-    links = day_container.select("a[href*='/matches/']") if day_container else soup.select("a[href*='/matches/']")
-
-    for a in links:
-        href = a.get("href", "")
-        if "/matches/" not in href or href.rstrip("/") in {f"{ASGOAL_BASE}/matches", f"{ASGOAL_BASE}/matches/tomorrow"}:
-            continue
-        full_u = (ASGOAL_BASE + href if href.startswith("/") else href).rstrip("/") + "/"
-        if full_u in seen_urls:
-            continue
-        seen_urls.add(full_u)
-
-        raw_t = a.get_text(" ", strip=True)
-        ar_words = re.findall(r'[\u0600-\u06FF\s]+', raw_t)
-        teams_ar = [w.strip() for w in ar_words if len(w.strip()) > 2 and not any(k in w for k in ["مباشر", "انتهت", "ركلات", "الشوط", "تأجلت", "بين"])]
-        if len(teams_ar) < 2:
-            continue
-        hn, an = teams_ar[0], teams_ar[1]
-
-        try:
-            rm = requests.get(full_u, headers=HEADERS, timeout=8)
-            if rm.status_code != 200:
-                continue
-            ptxt = BeautifulSoup(rm.text, "html.parser").get_text("\n", strip=True)
-
-            if not day_container:
-                dt_m = re.search(r'تاريخ المباراة\s*Match date\s*(\d{2}/\d{2}/\d{4})', ptxt)
-                if dt_m and dt_m.group(1) != d_slash:
-                    continue
-
-            lg_m = re.search(r'البطولة\s*Tournament\s*([^\n\r]+)', ptxt)
-            lg = "".join(re.findall(r'[\u0600-\u06FF\s]+', lg_m.group(1))).strip() if lg_m else "مباراة"
-            if not is_wanted_league(lg):
-                continue
-
-            comm_m = re.search(r'المعلّق\s*Commentator\s*([^\n\r]+)', ptxt) or re.search(r'المعلق\s*:?\s*([^\n\r]+)', ptxt)
-            comm = "".join(re.findall(r'[\u0600-\u06FF\s]+', comm_m.group(1))).strip() if comm_m else ""
-            ch_m = re.search(r'القناة الناقلة\s*Channel\s*([^\n\r]+)', ptxt)
-            ch = "".join(re.findall(r'[\u0600-\u06FF0-9\s]+', ch_m.group(1))).strip() if ch_m else ""
-
-            imgs = [im.get("src", "") for im in a.find_all("img") if im.get("src")]
-            hi = imgs[0].replace(P_HTTPS, P_HTTP) if len(imgs) >= 1 else ""
-            ai = imgs[1].replace(P_HTTPS, P_HTTP) if len(imgs) >= 2 else ""
-
-            st_m = re.search(r'حالة المباراة\s*Match status\s*([^\n\r]+)', ptxt)
-            st_info = st_m.group(1) if st_m else raw_t
-            sc_m = re.search(r'(\d+)\s*-\s*(\d+)', raw_t)
-            tm_m = re.search(r'توقيت المباراة\s*Match time\s*(\d{2}:\d{2})', ptxt) or re.search(r'(\d{2}:\d{2})', raw_t)
-
-            if "تأجلت" in st_info or "Postponed" in st_info:
-                st, clk, score = "pre", "", "تأجلت"
-            elif "انتهت" in st_info or "Ended" in st_info or "Full time" in st_info:
-                st, clk, score = "post", "انتهت", f"{sc_m.group(1)} - {sc_m.group(2)}" if sc_m else "انتهت"
-            elif "مباشر" in st_info or "Live" in st_info or "الشوط" in st_info or "بين الشوطين" in st_info:
-                min_m = re.search(r"'\s*(\d+)|(\d+)\s*'", raw_t)
-                min_txt = f"{min_m.group(1) or min_m.group(2)}'" if min_m else "مباشر"
-                st, clk, score = "in", min_txt, f"{sc_m.group(1)} - {sc_m.group(2)}" if sc_m else "0 - 0"
-            else:
-                st, clk, score = "pre", "", tm_m.group(1) if tm_m else ""
-
-            items.append({
-                "day": day_key, "league": lg, "state": st, "date": lbl,
-                "score": score, "clock": clk, "h_name": hn, "h_logo": hi,
-                "a_name": an, "a_logo": ai, "channels": get_sats(lg, [(ch, comm)])
-            })
-        except Exception:
-            pass
-    return items
-
-def scrape_day(sc, dt_obj, day_key, shared_soup=None):
+def scrape_day(sc, dt_obj, day_key):
     d_param = dt_obj.strftime("%m.%d.%Y")
     lbl = dt_obj.strftime("%d/%m")
     items = []
+
     for getter in (lambda u: sc.get(u, headers=HEADERS, timeout=15), lambda u: requests.get(u, headers=HEADERS, timeout=15)):
         try:
             r = getter(f"{BTOLAT_BASE}/match-score?d={d_param}")
@@ -194,48 +150,87 @@ def scrape_day(sc, dt_obj, day_key, shared_soup=None):
                 soup = BeautifulSoup(r.text, "html.parser")
                 for ft in soup.find_all("div", class_="match-footer"):
                     box = ft.parent
-                    if not box: continue
+                    if not box:
+                        continue
                     tms = box.find_all("a", class_="team")
-                    if len(tms) < 2: continue
+                    if len(tms) < 2:
+                        continue
+
                     h2 = box.find_previous("h2")
                     lg = h2.get_text(strip=True) if h2 else "مباراة"
-                    if not is_wanted_league(lg): continue
-                    hn = (tms[0].find("span") or tms[0]).get_text(strip=True)
-                    an = (tms[1].find("span") or tms[1]).get_text(strip=True)
+                    if not is_wanted_league(lg):
+                        continue
+
+                    hn_ar = (tms[0].find("span") or tms[0]).get_text(strip=True)
+                    an_ar = (tms[1].find("span") or tms[1]).get_text(strip=True)
+                    href1 = tms[0].get("href", "")
+                    href2 = tms[1].get("href", "")
+
+                    # استنتاج الاسم الإنجليزي من رابط btolat ومطابقته مع as-goal.net
+                    hn, an = resolve_en_names(href1, href2, hn_ar, an_ar)
+
                     img1, img2 = tms[0].find("img"), tms[1].find("img")
                     hi = ((img1.get("data-src") or img1.get("src") or "") if img1 else "").replace(P_HTTPS, P_HTTP)
                     ai = ((img2.get("data-src") or img2.get("src") or "") if img2 else "").replace(P_HTTPS, P_HTTP)
+                    if hi.startswith("/"): hi = P_HTTP + "btolat.com" + hi
+                    if ai.startswith("/"): ai = P_HTTP + "btolat.com" + ai
+
                     txt = box.get_text(" ", strip=True)
                     s1 = (box.find("div", class_="team1Score") or BeautifulSoup("", "html.parser")).get_text(strip=True)
                     s2 = (box.find("div", class_="team2Score") or BeautifulSoup("", "html.parser")).get_text(strip=True)
                     bdg = (box.find("span", class_="status-badge") or BeautifulSoup("", "html.parser")).get_text(strip=True)
-                    if "انتهت" in bdg or "انتهت" in txt: st, clk, score = "post", "انتهت", f"{s1} - {s2}" if (s1 and s2) else "انتهت"
-                    elif re.search(r"مباشر|\d+\s*'", bdg + txt): st, clk, score = "in", bdg or "مباشر", f"{s1} - {s2}" if (s1 and s2) else "0 - 0"
-                    else: st, clk, score = "pre", "", to_gmt1(txt)
+
+                    if "تأجلت" in bdg or "تأجلت" in txt:
+                        st, clk, score = "pre", "", "تأجلت"
+                    elif "انتهت" in bdg or "انتهت" in txt:
+                        st, clk, score = "post", "انتهت", f"{s1} - {s2}" if (s1 and s2) else "انتهت"
+                    elif re.search(r"مباشر|\d+\s*'", bdg + txt):
+                        st, clk, score = "in", bdg or "مباشر", f"{s1} - {s2}" if (s1 and s2) else "0 - 0"
+                    else:
+                        st, clk, score = "pre", "", to_gmt1(txt)
+
                     interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
-                    pairs = [(interps[i], interps[i+1] if i+1 < len(interps) else "غير محدد") for i in range(0, len(interps), 2)]
-                    items.append({"day": day_key, "league": lg, "state": st, "date": lbl, "score": score, "clock": clk, "h_name": hn, "h_logo": hi, "a_name": an, "a_logo": ai, "channels": get_sats(lg, pairs)})
+                    pairs = [(interps[i], interps[i + 1] if i + 1 < len(interps) else "غير محدد") for i in range(0, len(interps), 2)]
+                    if not pairs:
+                        pts = [p.strip() for p in ft.get_text("|", strip=True).split("|") if p.strip()]
+                        if pts:
+                            pairs = [(pts[0], pts[1] if len(pts) > 1 else "غير محدد")]
+
+                    items.append({
+                        "day": day_key, "league": lg, "state": st, "date": lbl,
+                        "score": score, "clock": clk, "h_name": hn, "h_logo": hi,
+                        "a_name": an, "a_logo": ai, "channels": get_sats(lg, pairs)
+                    })
                 break
-        except Exception:
-            pass
-    if not items:
-        items = scrape_asgoal(dt_obj, day_key, shared_soup)
+        except Exception as e:
+            print("Btolat err:", e)
+
     items.sort(key=lambda x: 0 if x["state"] == "in" else 1)
     return items
 
 sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-asgoal_home_soup = fetch_asgoal_soup()
-today_m = scrape_day(sc, now, "today", asgoal_home_soup)
-tom_m = scrape_day(sc, tom, "tomorrow", asgoal_home_soup)
+today_m = scrape_day(sc, now, "today")
+time.sleep(1)
+tom_m = scrape_day(sc, tom, "tomorrow")
 all_m = today_m + tom_m
 
 SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
+
 cards = ""
 for ev in all_m:
     st = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>' if ev["state"] == "in" else ('<div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div>' if ev["state"] == "post" else '<div class="upcoming">قادمة</div>')
     cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}" data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
 
-with open("template.html", "r", encoding="utf-8") as f: tpl = f.read()
-out = tpl.replace("__TIME__", now.strftime("%H:%M")).replace("__LIVE_COUNT__", str(sum(1 for m in all_m if m["state"] == "in"))).replace("__TODAY_COUNT__", str(len(today_m))).replace("__TOM_COUNT__", str(len(tom_m))).replace("__CARDS__", cards if cards else '<div style="text-align:center;padding:30px;color:#94a3b8;">لا توجد مباريات حالياً.</div>')
-with open("matches.html", "w", encoding="utf-8") as f: f.write(out)
-print("Done:", len(today_m), len(tom_m))
+print("Btolat+ASGoal Counts -> Live:", sum(1 for m in all_m if m["state"] == "in"), "Today:", len(today_m), "Tomorrow:", len(tom_m))
+with open("template.html", "r", encoding="utf-8") as f:
+    tpl = f.read()
+
+out = (tpl.replace("__TIME__", now.strftime("%H:%M"))
+          .replace("__LIVE_COUNT__", str(sum(1 for m in all_m if m["state"] == "in")))
+          .replace("__TODAY_COUNT__", str(len(today_m)))
+          .replace("__TOM_COUNT__", str(len(tom_m)))
+          .replace("__CARDS__", cards if cards else '<div style="text-align:center;padding:30px;color:#94a3b8;">لا توجد مباريات حالياً.</div>'))
+
+with open("matches.html", "w", encoding="utf-8") as f:
+    f.write(out)
+print("Successfully updated matches.html")
