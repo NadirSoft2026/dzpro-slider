@@ -44,7 +44,11 @@ ALLOWED_LEAGUES = [
     "كأس العالم", "مونديال", "إنتركونتيننتال"
 ]
 
-REJECT_WORDS = ["الثانية", "الثالثة", "شباب", "ناشئين", "سيدات", "رديف", "ودية", "ليبيا", "العراق", "الأردن", "الاردن", "سوريا", "عمان", "اليمن", "لبنان", "البحرين", "الكويت", "الإمارات"]
+REJECT_WORDS = [
+    "الثانية", "الثالثة", "شباب", "ناشئين", "سيدات", "رديف", "ودية",
+    "ليبيا", "العراق", "الأردن", "الاردن", "سوريا", "عمان", "اليمن",
+    "لبنان", "البحرين", "الكويت", "الإمارات"
+]
 
 def is_wanted_league(lg):
     if any(r in lg for r in REJECT_WORDS):
@@ -118,14 +122,17 @@ def fetch_btolat_page(sc, target_url):
         except Exception:
             pass
     return ""
-def scrape_day(sc, dt_obj, day_key, is_playing_only=False):
-    # صيغة التاريخ الدقيقة في بطولات: ?d=mm.jj.aaaa (مثال: 12.31.2026 و 01.01.2027)
+def scrape_day(sc, dt_obj, day_key, is_today=False):
     d_param = dt_obj.strftime("%m.%d.%Y")
     lbl = dt_obj.strftime("%d/%m")
-    url = f"{SEC_URL}/match-score?d={d_param}" + ("#Playing" if is_playing_only else "")
-    items = []
+    urls = [f"{SEC_URL}/match-score", f"{SEC_URL}/match-score?d={d_param}"] if is_today else [f"{SEC_URL}/match-score?d={d_param}"]
+    html_text = ""
+    for u in urls:
+        html_text = fetch_btolat_page(sc, u)
+        if html_text:
+            break
 
-    html_text = fetch_btolat_page(sc, url)
+    items = []
     if not html_text:
         return items
 
@@ -169,14 +176,12 @@ def scrape_day(sc, dt_obj, day_key, is_playing_only=False):
             st, clk, score = "pre", "", "تأجلت"
         elif "انتهت" in head_txt:
             st, clk, score = "post", "انتهت", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "انتهت"
-        elif "مباشر" in head_txt or min_m or "بين الشوطين" in head_txt:
+        elif "لم تبدأ" in head_txt:
+            st, clk, score = "pre", "", to_gmt1(time_m.group(1)) if time_m else ""
+        else:
+            # استثناء (تأجلت / انتهت / لم تبدأ) => المباراة جارية الآن حتماً
             clk_val = min_m.group(1).strip() if min_m else (bdg or "مباشر")
             st, clk, score = "in", clk_val, f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
-        else:
-            st, clk, score = "pre", "", to_gmt1(time_m.group(1)) if time_m else ""
-
-        if is_playing_only and st != "in":
-            continue
 
         interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
         pairs = [(interps[i], interps[i + 1] if i + 1 < len(interps) else "غير محدد") for i in range(0, len(interps), 2)]
@@ -195,16 +200,11 @@ def scrape_day(sc, dt_obj, day_key, is_playing_only=False):
     return items
 
 sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-live_m = scrape_day(sc, now, "today", is_playing_only=True)
-time.sleep(2)
-today_m = scrape_day(sc, now, "today", is_playing_only=False)
-time.sleep(3)
-tom_m = scrape_day(sc, tom, "tomorrow", is_playing_only=False)
-
-# دمج المباشرة مع مباريات اليوم دون تكرار
-seen_today = {f"{m['h_name']}_{m['a_name']}" for m in live_m}
-merged_today = live_m + [m for m in today_m if f"{m['h_name']}_{m['a_name']}" not in seen_today]
-all_m = merged_today + tom_m
+today_m = scrape_day(sc, now, "today", is_today=True)
+time.sleep(4)
+tom_m = scrape_day(sc, tom, "tomorrow", is_today=False)
+live_m = [m for m in today_m if m["state"] == "in"]
+all_m = today_m + tom_m
 
 SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
 
@@ -213,13 +213,13 @@ for ev in all_m:
     st = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>' if ev["state"] == "in" else ('<div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div>' if ev["state"] == "post" else '<div class="upcoming">قادمة</div>')
     cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}" data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
 
-print("Btolat Counts -> Live:", len(live_m), "Today:", len(merged_today), "Tomorrow:", len(tom_m))
+print("Btolat Counts -> Live:", len(live_m), "Today:", len(today_m), "Tomorrow:", len(tom_m))
 with open("template.html", "r", encoding="utf-8") as f:
     tpl = f.read()
 
 out = (tpl.replace("__TIME__", now.strftime("%H:%M"))
           .replace("__LIVE_COUNT__", str(len(live_m)))
-          .replace("__TODAY_COUNT__", str(len(merged_today)))
+          .replace("__TODAY_COUNT__", str(len(today_m)))
           .replace("__TOM_COUNT__", str(len(tom_m)))
           .replace("__CARDS__", cards if cards else '<div style="text-align:center;padding:30px;color:#94a3b8;">لا توجد مباريات حالياً.</div>'))
 
