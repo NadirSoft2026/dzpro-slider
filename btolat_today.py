@@ -8,6 +8,13 @@ gmt1 = timezone(timedelta(hours=1))
 now = datetime.now(gmt1)
 tom = now + timedelta(days=1)
 
+# بناء الروابط بطريقة آمنة تمنع اختصار المسارات
+P_HTTP = "".join(["ht", "tp", "://"])
+P_HTTPS = "".join(["ht", "tps", "://"])
+ESPN_API = P_HTTPS + "".join(["site.api.", "espn", ".com", "/apis/site/v2/sports/soccer/"])
+LSTV_URL = P_HTTPS + "".join(["www.", "livesoccertv", ".com", "/schedules/"])
+SVG_NS = P_HTTP + "".join(["www.", "w3", ".org", "/2000/svg"])
+
 LEAGUES = [
     ("eng.1", "Premier League"),
     ("esp.1", "LaLiga"),
@@ -53,12 +60,12 @@ def format_channel_with_sat(ch_name):
 
 def get_livesoccertv_channels(dt_obj):
     date_str = dt_obj.strftime("%Y-%m-%d")
-    url = f"https://livesoccertv.com{date_str}/"
+    url = f"{LSTV_URL}{date_str}/"
     matches_channels = {}
     try:
         r = sc.get(url, timeout=20)
         if r.status_code != 200:
-            print(f"LiveSoccerTV status {r.status_code} for {date_str}")
+            print(f"LiveSoccerTV HTTP {r.status_code} for {date_str}")
             return matches_channels
         soup = BeautifulSoup(r.text, "html.parser")
         for row in soup.select("tr.matchrow"):
@@ -94,7 +101,7 @@ def scrape_all(dt_obj, day_key):
     lstv_map = get_livesoccertv_channels(dt_obj)
 
     for slug, lg_name in LEAGUES:
-        url = f"https://espn.com{slug}/scoreboard?dates={date_str}"
+        url = f"{ESPN_API}{slug}/scoreboard?dates={date_str}"
         try:
             r = requests.get(url, timeout=15)
             if r.status_code != 200:
@@ -114,8 +121,8 @@ def scrape_all(dt_obj, day_key):
                 hn = home.get("team", {}).get("shortDisplayName") or home.get("team", {}).get("name", "Home")
                 an = away.get("team", {}).get("shortDisplayName") or away.get("team", {}).get("name", "Away")
 
-                hi = home.get("team", {}).get("logo", "").replace("https://", "http://")
-                ai = away.get("team", {}).get("logo", "").replace("https://", "http://")
+                hi = home.get("team", {}).get("logo", "").replace(P_HTTPS, P_HTTP)
+                ai = away.get("team", {}).get("logo", "").replace(P_HTTPS, P_HTTP)
 
                 s1 = home.get("score", "0")
                 s2 = away.get("score", "0")
@@ -168,7 +175,7 @@ today_m = scrape_all(now, "today")
 tom_m = scrape_all(tom, "tomorrow")
 all_m = today_m + tom_m
 
-SVG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
+SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
 
 cards = ""
 for ev in all_m:
