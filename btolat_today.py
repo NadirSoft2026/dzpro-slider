@@ -1,5 +1,6 @@
 import json, html, re, time
 from datetime import datetime, timedelta, timezone
+import requests
 import cloudscraper
 from bs4 import BeautifulSoup
 
@@ -7,112 +8,191 @@ gmt1 = timezone(timedelta(hours=1))
 now = datetime.now(gmt1)
 tom = now + timedelta(days=1)
 
-P_HTTP = "".join(["ht", "tp", "://"])
-P_HTTPS = "".join(["ht", "tps", "://"])
-DOMAIN = "".join(["www.", "btolat", ".com"])
-BASE = P_HTTP + DOMAIN
-SEC = P_HTTPS + DOMAIN
-HEADERS = {"Accept-Language": "ar,en;q=0.9", "Referer": SEC + "/"}
+LEAGUES = [
+    ("eng.1", "Premier League"),
+    ("esp.1", "LaLiga"),
+    ("ita.1", "Serie A"),
+    ("ger.1", "Bundesliga"),
+    ("fra.1", "Ligue 1"),
+    ("uefa.champions", "UEFA Champions League"),
+    ("uefa.europa", "UEFA Europa League"),
+    ("ksa.1", "Saudi Pro League"),
+]
 
-def get_sats(lg, ch, comm):
-    sats = []
-    if ch:
-        c_txt = f" - {comm}" if (comm and comm != "غير محدد") else ""
-        sats.append(f"📺 {ch} (7°W / 26°E){c_txt}")
-    elif comm and comm != "غير محدد":
-        sats.append(f"🎙️ {comm}")
-
-    if "الجزائر" in lg: sats += ["🛰️ ENTV / TV6 (7°W / IPTV)"]
-    elif "الإنجليزي" in lg: sats += ["🛰️ Sport 1 / 2 (4°W)", "🛰️ Canal+ PL / Viaplay (13°E)", "🛰️ DAZN 1 PT (30°W)"]
-    elif "الإسباني" in lg or "الاسباني" in lg: sats += ["🛰️ ONE Sport (4°W)", "🛰️ Eleven Sports 1 (13°E)", "🛰️ Movistar / DAZN (19.2°E)"]
-    elif "الإيطالي" in lg or "الايطالي" in lg: sats += ["🛰️ ONE 2 Sport (4°W)", "🛰️ Sky Calcio (13°E)", "🛰️ Sport TV (30°W)"]
-    elif "الفرنسي" in lg: sats += ["🛰️ 5 Sport (4°W)", "🛰️ Canal+ / DAZN FR (19.2°E)"]
-    elif "الألماني" in lg or "الالماني" in lg: sats += ["🛰️ Sport 1 / 2 (4°W)", "🛰️ Sky Bundesliga (19.2°E)"]
-    elif "أبطال" in lg or "ابطال" in lg: sats += ["🛰️ 5 Sport (4°W)", "🛰️ Canal+ / Polsat (13°E / 19.2°E)"]
-    elif "السعودي" in lg: sats += ["🛰️ SSC 1 HD (26°E / IPTV)"]
-    else: sats += ["🛰️ 7°W / 19.2°E / 13°E / IPTV"]
-    return sats
-
-def to_gmt1(t):
-    m = re.search(r'(\d{1,2}):(\d{2})\s*([مص]?)', t)
-    if not m: return t
-    h, mn, p = int(m.group(1)), int(m.group(2)), m.group(3)
-    if p == "م" and h < 12: h += 12
-    elif p == "ص" and h == 12: h = 0
-    return f"{(h - 1) % 24:02d}:{mn:02d}"
-
-def scrape_day(sc, d_param, day_key, lbl):
-    items = []
-    try:
-        r = sc.get(f"{SEC}/match-score?d={d_param}", headers=HEADERS, timeout=15)
-        if r.status_code != 200: return items
-        soup = BeautifulSoup(r.text, "html.parser")
-        
-        for ft in soup.find_all("div", class_="match-footer"):
-            box = ft.parent
-            if not box: continue
-            tms = box.find_all("a", class_="team")
-            if len(tms) < 2: continue
-            
-            h2 = box.find_previous("h2")
-            lg = h2.get_text(strip=True) if h2 else "مباراة"
-            hn = (tms[0].find("span") or tms[0]).get_text(strip=True)
-            an = (tms[1].find("span") or tms[1]).get_text(strip=True)
-            hi = (tms[0].find("img").get("data-src") or tms[0].find("img").get("src") or "") if tms[0].find("img") else ""
-            ai = (tms[1].find("img").get("data-src") or tms[1].find("img").get("src") or "") if tms[1].find("img") else ""
-            if hi.startswith("/"): hi = BASE + hi
-            if ai.startswith("/"): ai = BASE + ai
-            hi = hi.replace(P_HTTPS, P_HTTP)
-            ai = ai.replace(P_HTTPS, P_HTTP)
-
-            txt = box.get_text(" ", strip=True)
-            s1_el = box.find("div", class_="team1Score")
-            s2_el = box.find("div", class_="team2Score")
-            s1 = s1_el.get_text(strip=True) if s1_el else ""
-            s2 = s2_el.get_text(strip=True) if s2_el else ""
-            bdg_el = box.find("span", class_="status-badge")
-            bdg = bdg_el.get_text(strip=True) if bdg_el else ""
-
-            if "انتهت" in bdg or "انتهت" in txt:
-                st, clk, score = "post", "انتهت", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "انتهت"
-            elif "مباشر" in bdg or "'" in bdg or "مباشر" in txt or "'" in txt:
-                st, clk, score = "in", bdg or "مباشر", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
-            else:
-                st, clk, score = "pre", "", to_gmt1(txt)
-
-            ch, comm = "", "غير محدد"
-            interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
-            if len(interps) >= 1: ch = interps[0]
-            if len(interps) >= 2: comm = interps[1]
-            else:
-                pts = [p.strip() for p in ft.get_text("|", strip=True).split("|") if p.strip()]
-                if len(pts) >= 1: ch = pts[0]
-                if len(pts) >= 2: comm = pts[1]
-
-            chs = get_sats(lg, ch, comm)
-            items.append({"day": day_key, "league": lg, "state": st, "date": lbl, "score": score, "clock": clk, "h_name": hn, "h_logo": hi, "a_name": an, "a_logo": ai, "channels": chs})
-    except Exception as e:
-        print("Btolat err:", e)
-    return items
+# خريطة ربط أسماء القنوات بالأقمار الصناعية تلقائياً
+SAT_MAP = {
+    "bein sports": "7°W / 26°E / 19.2°E",
+    "ssc": "26°E (Badr)",
+    "ad sports": "7°W / 26°E",
+    "canal+": "19.2°E / 13°E",
+    "movistar": "19.2°E (Astra)",
+    "dazn": "19.2°E / 30°W",
+    "sky sport": "19.2°E / 13°E / 28.2°E",
+    "eleven sports": "13°E / 30°W",
+    "polsat": "13°E (Hotbird)",
+    "sport tv": "30°W (Hispasat)",
+    "sport 1": "4°W / 19.2°E",
+    "sport 2": "4°W",
+    "5 sport": "4°W (Amos)",
+    "one": "4°W (Amos)",
+    "arena sport": "16°E / 1.9°E",
+    "sport klub": "16°E (Eutelsat)",
+    "tnt sports": "28.2°E (Astra)",
+    "superSport": "36°E / 68.5°E",
+    "entv": "7°W / 22°W",
+    "programme national": "7°W / 22°W"
+}
 
 sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-today_m = scrape_day(sc, now.strftime("%m.%d.%Y"), "today", now.strftime("%d/%m"))
-time.sleep(2)
-tom_m = scrape_day(sc, tom.strftime("%m.%d.%Y"), "tomorrow", tom.strftime("%d/%m"))
+
+def format_channel_with_sat(ch_name):
+    low = ch_name.lower()
+    for key, sat in SAT_MAP.items():
+        if key in low:
+            return f"🛰️ {ch_name} ({sat})"
+    return f"📺 {ch_name}"
+
+def get_livesoccertv_channels(dt_obj):
+    """جلب جميع مباريات اليوم من LiveSoccerTV مع قنواتها"""
+    date_str = dt_obj.strftime("%Y-%m-%d")
+    url = f"https://livesoccertv.com{date_str}/"
+    matches_channels = {}
+    try:
+        r = sc.get(url, timeout=20)
+        if r.status_code != 200:
+            return matches_channels
+        soup = BeautifulSoup(r.text, "html.parser")
+        for row in soup.select("tr.matchrow"):
+            match_link = row.select_one("td.match a")
+            chs_td = row.select_one("td.channels")
+            if not match_link or not chs_td:
+                continue
+            title = match_link.get_text(" ", strip=True).lower()
+            raw_chs = [a.get_text(strip=True) for a in chs_td.find_all("a") if a.get_text(strip=True)]
+            # تصفية القنوات وإضافة القمر الصناعي
+            formatted = []
+            for c in raw_chs:
+                if any(k in c.lower() for k in SAT_MAP.keys()):
+                    formatted.append(format_channel_with_sat(c))
+            # إذا لم نجد قنوات معروفة نأخذ أول 6 قنوات
+            if not formatted:
+                formatted = [f"📺 {c}" for c in raw_chs[:6]]
+            matches_channels[title] = list(dict.fromkeys(formatted))
+    except Exception as e:
+        print("LiveSoccerTV err:", e)
+    return matches_channels
+
+def find_channels_for_match(h_name, a_name, lstv_map):
+    h_key = h_name.lower().split()[0]
+    a_key = a_name.lower().split()[0]
+    for title, chs in lstv_map.items():
+        if h_key in title and a_key in title:
+            return chs
+    return []
+
+def scrape_all(dt_obj, day_key):
+    items = []
+    date_str = dt_obj.strftime("%Y%m%d")
+    lbl = dt_obj.strftime("%d/%m")
+    lstv_map = get_livesoccertv_channels(dt_obj)
+
+    for slug, lg_name in LEAGUES:
+        url = f"https://espn.com{slug}/scoreboard?dates={date_str}"
+        try:
+            r = requests.get(url, timeout=15)
+            if r.status_code != 200:
+                continue
+            data = r.json()
+
+            for ev in data.get("events", []):
+                comp = ev.get("competitions", [{}])[0]
+                competitors = comp.get("competitors", [])
+                if len(competitors) < 2:
+                    continue
+
+                home = next((c for c in competitors if c.get("homeAway") == "home"), competitors[0])
+                away = next((c for c in competitors if c.get("homeAway") == "away"), competitors[1])
+
+                hn = home.get("team", {}).get("shortDisplayName") or home.get("team", {}).get("name", "Home")
+                an = away.get("team", {}).get("shortDisplayName") or away.get("team", {}).get("name", "Away")
+
+                hi = home.get("team", {}).get("logo", "").replace("https://", "http://")
+                ai = away.get("team", {}).get("logo", "").replace("https://", "http://")
+
+                s1 = home.get("score", "0")
+                s2 = away.get("score", "0")
+
+                status_obj = ev.get("status", {})
+                st_type = status_obj.get("type", {}).get("state", "pre")
+                clk = status_obj.get("displayClock", "")
+
+                raw_date = ev.get("date", "")
+                match_time = ""
+                if raw_date:
+                    dt_utc = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
+                    match_time = dt_utc.astimezone(gmt1).strftime("%H:%M")
+
+                if st_type == "post":
+                    st, clock_txt, score = "post", "FT", f"{s1} - {s2}"
+                elif st_type == "in":
+                    st, clock_txt, score = "in", clk or "LIVE", f"{s1} - {s2}"
+                else:
+                    st, clock_txt, score = "pre", "", match_time
+
+                # جلب القنوات الحقيقية من LiveSoccerTV
+                chs = find_channels_for_match(hn, an, lstv_map)
+                if not chs:
+                    # احتياطي من ESPN إن لم تتوفر في LiveSoccerTV
+                    for b in comp.get("broadcasts", []):
+                        for n in b.get("names", []):
+                            chs.append(f"📺 {n}")
+                if not chs:
+                    chs = ["🛰️ Check 7°W / 19.2°E / 13°E / IPTV"]
+
+                items.append({
+                    "day": day_key,
+                    "league": lg_name,
+                    "state": st,
+                    "date": lbl,
+                    "score": score,
+                    "clock": clock_txt,
+                    "h_name": hn,
+                    "h_logo": hi,
+                    "a_name": an,
+                    "a_logo": ai,
+                    "channels": chs
+                })
+        except Exception as e:
+            print(f"ESPN err ({slug}):", e)
+        time.sleep(0.2)
+
+    return items
+
+today_m = scrape_all(now, "today")
+tom_m = scrape_all(tom, "tomorrow")
 all_m = today_m + tom_m
 
-SVG_NS = P_HTTP + "".join(["www.", "w3.", "org", "/2000/", "svg"])
-SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
+SVG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
 
 cards = ""
 for ev in all_m:
-    st = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>' if ev["state"] == "in" else ('<div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div>' if ev["state"] == "post" else '<div class="upcoming">قادمة</div>')
-    cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}" data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
+    if ev["state"] == "in":
+        st = f'<div class="live">● LIVE ({html.escape(ev["clock"])})</div>'
+    elif ev["state"] == "post":
+        st = '<div style="color:#94a3b8;font-size:16px;margin-top:4px;">FT</div>'
+    else:
+        st = '<div class="upcoming">Upcoming</div>'
 
-print("Arabic Counts -> Today:", len(today_m), "Tomorrow:", len(tom_m))
+    cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}" data-title="{html.escape(ev['h_name']+' vs '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
+
+print("Counts -> Today:", len(today_m), "Tomorrow:", len(tom_m))
 if len(all_m) > 0:
     with open("template.html", "r", encoding="utf-8") as f:
         tpl = f.read()
-    out = tpl.replace("__TIME__", now.strftime("%H:%M")).replace("__LIVE_COUNT__", str(sum(1 for m in all_m if m["state"]=="in"))).replace("__TODAY_COUNT__", str(len(today_m))).replace("__TOM_COUNT__", str(len(tom_m))).replace("__CARDS__", cards)
+    out = (tpl.replace("__TIME__", now.strftime("%H:%M"))
+              .replace("__LIVE_COUNT__", str(sum(1 for m in all_m if m["state"] == "in")))
+              .replace("__TODAY_COUNT__", str(len(today_m)))
+              .replace("__TOM_COUNT__", str(len(tom_m)))
+              .replace("__CARDS__", cards))
     with open("matches.html", "w", encoding="utf-8") as f:
         f.write(out)
