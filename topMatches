@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-31 15:22",
+  "updated_at": "2026-12-31 15:29",
   "timezone": "GMT+1",
-  "count": 7,
+  "count": 19,
   "matches": [
     {
       "day": "today",
@@ -13,9 +13,11 @@
       "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/8363.png",
       "away": "Al Fayha",
       "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/21827.png",
-      "score": "1 - 0",
+      "score": "2 - 0",
       "date": "31/12",
       "channels": [
+        "📺 ثمانية 1 (26°E / 7°W) 🎙️ محمد معنوزة",
+        "📺 تطبيق ثمانية (26°E / 7°W) 🎙️ محمد معنوزة",
         "🛰️ SSC 1 HD (26°E)",
         "🛰️ Canal+ Sport (13°E)",
         "🛰️ Sport TV 1 (30°W)"
@@ -34,6 +36,8 @@
       "score": "16:10",
       "date": "31/12",
       "channels": [
+        "📺 ثمانية 2 (26°E / 7°W) 🎙️ عبدالله الحربي",
+        "📺 تطبيق ثمانية (26°E / 7°W) 🎙️ عبدالله الحربي",
         "🛰️ SSC 1 HD (26°E)",
         "🛰️ Canal+ Sport (13°E)",
         "🛰️ Sport TV 1 (30°W)"
@@ -52,6 +56,8 @@
       "score": "18:00",
       "date": "31/12",
       "channels": [
+        "📺 ثمانية 1 (26°E / 7°W) 🎙️ خالد المديفر",
+        "📺 تطبيق ثمانية (26°E / 7°W) 🎙️ مشاري القرني",
         "🛰️ SSC 1 HD (26°E)",
         "🛰️ Canal+ Sport (13°E)",
         "🛰️ Sport TV 1 (30°W)"
@@ -80,6 +86,222 @@
       "day": "tomorrow",
       "state": "pre",
       "status": "Upcoming",
+      "league": "EFL Championship",
+      "title": "Millwall vs Wolves",
+      "home": "Millwall",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/391.png",
+      "away": "Wolves",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/380.png",
+      "score": "13:30",
+      "date": "01/01",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "EFL Championship",
+      "title": "Birmingham vs Portsmouth",
+      "home": "Birmingham",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/392.png",
+      "away": "Portsmouth",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/385.png",
+      "score": "16:00",
+      "date": "01/01",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "EFL Championship",
+      "title": "Bristol City vs West Ham",
+      "home": "Bristol City",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/333.png",
+      "away": "West Ham",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/371.png",
+      "score": "16:00",
+      "date": "01/01",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "EFL Championship",
+      "title": "Derby vs Blackburn",
+      "home": "Derby",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/374.png",
+      "away": "Blackburn",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/365.png",
+      "score": "16:00",
+      "date": "01/01",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "EFL Championship",
+      "title": "Boro vs Preston",
+      "home": "Boro",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/369.png",
+      "away": "Preston",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/394.png",
+      "score": "16:00",
+      "date": "01/01",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "EFL Championship",
+      "title": "Norwich City vs Lincoln City",
+      "home": "Norwich City",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/381.png",
+      "away": "Lincoln City",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/314.png",
+      "score": "16:00",
+      "date": "01/01",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "EFL Championship",
+      "title": "Southampton vs Cardiff",
+      "home": "Southampton",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/376.png",
+      "away": "Cardiff",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/347.png",
+      "score": "16:00",
+      "date": "01/01",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "EFL Championship",
+      "title": "Swansea vs Charlton",
+      "home": "Swansea",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/318.png",
+      "away": "Charlton",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/372.png",
+      "score": "16:00",
+      "date": "01/01",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "EFL Championship",
+      "title": "Watford vs QPR",
+      "home": "Watford",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/395.png",
+      "away": "QPR",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/334.png",
+      "score": "16:00",
+      "date": "01/01",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "EFL Championship",
+      "title": "West Brom vs Stoke",
+      "home": "West Brom",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/383.png",
+      "away": "Stoke",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/336.png",
+      "score": "16:00",
+      "date": "01/01",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "EFL Championship",
+      "title": "Wrexham vs Bolton",
+      "home": "Wrexham",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/352.png",
+      "away": "Bolton",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/358.png",
+      "score": "16:00",
+      "date": "01/01",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "EFL Championship",
+      "title": "Burnley vs Sheffield Utd",
+      "home": "Burnley",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/379.png",
+      "away": "Sheffield Utd",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/398.png",
+      "score": "18:30",
+      "date": "01/01",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
       "league": "Saudi Pro League",
       "title": "Abha vs Al Fateh",
       "home": "Abha",
@@ -89,6 +311,7 @@
       "score": "13:50",
       "date": "01/01",
       "channels": [
+        "📺 ثمانية 3 (26°E / 7°W)",
         "🛰️ SSC 1 HD (26°E)",
         "🛰️ Canal+ Sport (13°E)",
         "🛰️ Sport TV 1 (30°W)"
@@ -107,6 +330,7 @@
       "score": "15:00",
       "date": "01/01",
       "channels": [
+        "📺 On Sport (7°W) 🎙️ مؤمن حسن",
         "🛰️ SSC 1 HD (26°E)",
         "🛰️ Canal+ Sport (13°E)",
         "🛰️ Sport TV 1 (30°W)"
@@ -125,6 +349,7 @@
       "score": "17:30",
       "date": "01/01",
       "channels": [
+        "📺 ثمانية 1 (26°E / 7°W)",
         "🛰️ SSC 1 HD (26°E)",
         "🛰️ Canal+ Sport (13°E)",
         "🛰️ Sport TV 1 (30°W)"
