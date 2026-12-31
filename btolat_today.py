@@ -8,7 +8,6 @@ gmt1 = timezone(timedelta(hours=1))
 now = datetime.now(gmt1)
 tom = now + timedelta(days=1)
 
-# بناء الروابط بطريقة آمنة تمنع اختصار المسارات
 P_HTTP = "".join(["ht", "tp", "://"])
 P_HTTPS = "".join(["ht", "tps", "://"])
 ESPN_API = P_HTTPS + "".join(["site.api.", "espn", ".com", "/apis/site/v2/sports/soccer/"])
@@ -24,6 +23,7 @@ LEAGUES = [
     ("uefa.champions", "UEFA Champions League"),
     ("uefa.europa", "UEFA Europa League"),
     ("ksa.1", "Saudi Pro League"),
+    ("caf.nations", "Africa Cup of Nations"),
 ]
 
 SAT_MAP = {
@@ -49,6 +49,58 @@ SAT_MAP = {
     "programme national": "7°W / 22°W"
 }
 
+# القنوات والأقمار الرسمية لكل بطولة كبديل ذكي عند حظر LiveSoccerTV
+LEAGUE_SATS = {
+    "Premier League": [
+        "🛰️ beIN Sports HD 1/2 (7°W / 26°E)",
+        "🛰️ Sport 1 / Sport 2 (4°W Amos)",
+        "🛰️ Canal+ Foot / PL (19.2°E / 13°E)",
+        "🛰️ DAZN 1 PT (30°W Hispasat)"
+    ],
+    "LaLiga": [
+        "🛰️ beIN Sports HD 1/3 (7°W / 26°E)",
+        "🛰️ ONE Sport (4°W Amos)",
+        "🛰️ Movistar LaLiga / DAZN (19.2°E)",
+        "🛰️ Eleven Sports 1 (13°E Hotbird)"
+    ],
+    "Serie A": [
+        "🛰️ AD Sports Premium 1 (7°W / IPTV)",
+        "🛰️ ONE 2 Sport (4°W Amos)",
+        "🛰️ Sky Sport Calcio (13°E Hotbird)",
+        "🛰️ Sport TV 2 (30°W Hispasat)"
+    ],
+    "Bundesliga": [
+        "🛰️ beIN Sports HD 5 (7°W / 26°E)",
+        "🛰️ Sport 1 / Sport 2 (4°W Amos)",
+        "🛰️ Sky Sport Bundesliga (19.2°E Astra)"
+    ],
+    "Ligue 1": [
+        "🛰️ beIN Sports HD 4 (7°W / 26°E)",
+        "🛰️ 5 Sport / 5 PLUS (4°W Amos)",
+        "🛰️ DAZN 1 FR / Canal+ (19.2°E Astra)"
+    ],
+    "UEFA Champions League": [
+        "🛰️ beIN Sports HD 1-9 (7°W / 26°E)",
+        "🛰️ 5 Sport / 5 LIVE (4°W Amos)",
+        "🛰️ Canal+ / Movistar (19.2°E Astra)",
+        "🛰️ Polsat Sport Premium (13°E Hotbird)"
+    ],
+    "UEFA Europa League": [
+        "🛰️ beIN Sports HD (7°W / 26°E)",
+        "🛰️ Sport 1 / 5 Sport (4°W Amos)",
+        "🛰️ Canal+ Foot / RTL (19.2°E Astra)"
+    ],
+    "Saudi Pro League": [
+        "🛰️ SSC 1 HD / SSC Extra (26°E Badr / IPTV)",
+        "🛰️ Canal+ Sport / Sport TV (13°E / 30°W)"
+    ],
+    "Africa Cup of Nations": [
+        "🛰️ ENTV Programme National (7°W / 22°W)",
+        "🛰️ beIN Sports MAX (7°W / 26°E)",
+        "🛰️ Sport 1 / 5 Sport (4°W Amos)"
+    ]
+}
+
 sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
 
 def format_channel_with_sat(ch_name):
@@ -65,7 +117,7 @@ def get_livesoccertv_channels(dt_obj):
     try:
         r = sc.get(url, timeout=20)
         if r.status_code != 200:
-            print(f"LiveSoccerTV HTTP {r.status_code} for {date_str}")
+            print(f"LiveSoccerTV blocked/status {r.status_code} for {date_str}")
             return matches_channels
         soup = BeautifulSoup(r.text, "html.parser")
         for row in soup.select("tr.matchrow"):
@@ -86,11 +138,16 @@ def get_livesoccertv_channels(dt_obj):
         print("LiveSoccerTV err:", e)
     return matches_channels
 
+def normalize_words(name):
+    ignore = {"fc", "cf", "sc", "afc", "ac", "as", "real", "club", "de", "united", "city"}
+    words = [w for w in re.findall(r'[a-z]+', name.lower()) if len(w) > 2 and w not in ignore]
+    return words or [name.lower().split()[0]]
+
 def find_channels_for_match(h_name, a_name, lstv_map):
-    h_key = h_name.lower().split()[0]
-    a_key = a_name.lower().split()[0]
+    h_words = normalize_words(h_name)
+    a_words = normalize_words(a_name)
     for title, chs in lstv_map.items():
-        if h_key in title and a_key in title:
+        if any(w in title for w in h_words) and any(w in title for w in a_words):
             return chs
     return []
 
@@ -99,13 +156,13 @@ def scrape_all(dt_obj, day_key):
     date_str = dt_obj.strftime("%Y%m%d")
     lbl = dt_obj.strftime("%d/%m")
     lstv_map = get_livesoccertv_channels(dt_obj)
+    print(f"LiveSoccerTV fetched {len(lstv_map)} matches for {date_str}")
 
     for slug, lg_name in LEAGUES:
         url = f"{ESPN_API}{slug}/scoreboard?dates={date_str}"
         try:
             r = requests.get(url, timeout=15)
             if r.status_code != 200:
-                print(f"ESPN HTTP {r.status_code} for {slug}")
                 continue
             data = r.json()
 
@@ -144,13 +201,18 @@ def scrape_all(dt_obj, day_key):
                 else:
                     st, clock_txt, score = "pre", "", match_time
 
+                # 1. محاولة جلب القنوات من LiveSoccerTV
                 chs = find_channels_for_match(hn, an, lstv_map)
+
+                # 2. إضافة قنوات الأقمار الخاصة بالبطولة إن لم ينجح LiveSoccerTV
                 if not chs:
+                    chs = list(LEAGUE_SATS.get(lg_name, []))
                     for b in comp.get("broadcasts", []):
                         for n in b.get("names", []):
-                            chs.append(f"📺 {n}")
+                            chs.append(f"📺 {n} (USA/INT)")
+
                 if not chs:
-                    chs = ["🛰️ Check 7°W / 19.2°E / 13°E / IPTV"]
+                    chs = ["🛰️ beIN Sports (7°W/26°E)", "🛰️ Sport 1/2 (4°W)", "🛰️ Canal+ / DAZN (19.2°E)"]
 
                 items.append({
                     "day": day_key,
@@ -163,7 +225,7 @@ def scrape_all(dt_obj, day_key):
                     "h_logo": hi,
                     "a_name": an,
                     "a_logo": ai,
-                    "channels": chs
+                    "channels": list(dict.fromkeys(chs))
                 })
         except Exception as e:
             print(f"ESPN err ({slug}):", e)
