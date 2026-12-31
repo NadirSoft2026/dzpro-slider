@@ -1,24 +1,8 @@
 {
-  "updated_at": "2026-12-31 15:48",
+  "updated_at": "2026-12-31 16:24",
   "timezone": "GMT+1",
   "count": 140,
   "matches": [
-    {
-      "day": "today",
-      "state": "in",
-      "status": "LIVE",
-      "league": "Egypt Cup",
-      "title": "Zamalek SC vs ENPPI",
-      "home": "Zamalek SC",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/8201",
-      "away": "ENPPI",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/8300",
-      "score": "0 - 1",
-      "date": "31/12",
-      "channels": [
-        "🛰️ OnTime Sports 1 (7°W)"
-      ]
-    },
     {
       "day": "today",
       "state": "in",
@@ -29,47 +13,10 @@
       "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/22143",
       "away": "National Bank Of Egypt",
       "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/50527",
-      "score": "0 - 0",
-      "date": "31/12",
-      "channels": [
-        "🛰️ OnTime Sports 1 (7°W)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "in",
-      "status": "LIVE",
-      "league": "Premier League",
-      "title": "Al Sadaqa vs New Benghazi FC",
-      "home": "Al Sadaqa",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/55471",
-      "away": "New Benghazi FC",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/98022",
       "score": "1 - 0",
       "date": "31/12",
       "channels": [
-        "🛰️ beIN Sports HD 1 (7°W / 26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport 1 (4°W)",
-        "🛰️ DAZN 1 PT (30°W)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "in",
-      "status": "LIVE",
-      "league": "Saudi League",
-      "title": "Al Ettifaq vs Al Feiha",
-      "home": "Al Ettifaq",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/8943",
-      "away": "Al Feiha",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/20733",
-      "score": "2 - 0",
-      "date": "31/12",
-      "channels": [
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
+        "🛰️ OnTime Sports 1 (7°W)"
       ]
     },
     {
@@ -117,7 +64,7 @@
       "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/8318",
       "away": "Tahaddy Benghazi",
       "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/8268",
-      "score": "0 - 2",
+      "score": "1 - 3",
       "date": "31/12",
       "channels": [
         "🛰️ beIN Sports HD 1 (7°W / 26°E)",
@@ -130,18 +77,54 @@
       "day": "today",
       "state": "in",
       "status": "LIVE",
-      "league": "Ligi Kuu Bara",
-      "title": "Polisi Tanzania FC vs Simba SC",
-      "home": "Polisi Tanzania FC",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/57648",
-      "away": "Simba SC",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/10464",
-      "score": "0 - 2",
+      "league": "NIFL Championship",
+      "title": "Strabane Athletic vs Warrenpoint Town",
+      "home": "Strabane Athletic",
+      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/18416",
+      "away": "Warrenpoint Town",
+      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/14181",
+      "score": "0 - 0",
       "date": "31/12",
       "channels": [
-        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ beIN Sports HD 2 (7°W / 26°E)",
+        "🛰️ Sky Sports Football (28.2°E)",
+        "🛰️ Sport 1 (4°W)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "NIFL Championship",
+      "title": "Ards FC vs Ballinamallard United",
+      "home": "Ards FC",
+      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/12714",
+      "away": "Ballinamallard United",
+      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/12980",
+      "score": "0 - 0",
+      "date": "31/12",
+      "channels": [
+        "🛰️ beIN Sports HD 2 (7°W / 26°E)",
+        "🛰️ Sky Sports Football (28.2°E)",
+        "🛰️ Sport 1 (4°W)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "Saudi League",
+      "title": "Al-Kholood vs Al Hazm",
+      "home": "Al-Kholood",
+      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/55800",
+      "away": "Al Hazm",
+      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/14895",
+      "score": "0 - 0",
+      "date": "31/12",
+      "channels": [
+        "🛰️ SSC 1 HD (26°E)",
         "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV (30°W)"
+        "🛰️ Sport TV 1 (30°W)"
       ]
     },
     {
@@ -154,7 +137,7 @@
       "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/22665",
       "away": "Trefelin",
       "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/22664",
-      "score": "0 - 1",
+      "score": "1 - 1",
       "date": "31/12",
       "channels": [
         "🛰️ beIN Sports (7°W / 26°E)",
@@ -172,6 +155,24 @@
       "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/67630",
       "away": "Shimshon Tel Aviv",
       "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/22838",
+      "score": "0 - 0",
+      "date": "31/12",
+      "channels": [
+        "🛰️ beIN Sports (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV (30°W)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "Professional League",
+      "title": "Sohar Club vs Saham Club",
+      "home": "Sohar Club",
+      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/12272",
+      "away": "Saham Club",
+      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/12183",
       "score": "0 - 0",
       "date": "31/12",
       "channels": [
@@ -252,6 +253,59 @@
     },
     {
       "day": "today",
+      "state": "post",
+      "status": "FT",
+      "league": "Egypt Cup",
+      "title": "Zamalek SC vs ENPPI",
+      "home": "Zamalek SC",
+      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/8201",
+      "away": "ENPPI",
+      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/8300",
+      "score": "0 - 1",
+      "date": "31/12",
+      "channels": [
+        "🛰️ OnTime Sports 1 (7°W)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "post",
+      "status": "FT",
+      "league": "Premier League",
+      "title": "Al Sadaqa vs New Benghazi FC",
+      "home": "Al Sadaqa",
+      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/55471",
+      "away": "New Benghazi FC",
+      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/98022",
+      "score": "1 - 0",
+      "date": "31/12",
+      "channels": [
+        "🛰️ beIN Sports HD 1 (7°W / 26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport 1 (4°W)",
+        "🛰️ DAZN 1 PT (30°W)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "post",
+      "status": "FT",
+      "league": "Saudi League",
+      "title": "Al Ettifaq vs Al Feiha",
+      "home": "Al Ettifaq",
+      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/8943",
+      "away": "Al Feiha",
+      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/20733",
+      "score": "2 - 1",
+      "date": "31/12",
+      "channels": [
+        "🛰️ SSC 1 HD (26°E)",
+        "🛰️ Canal+ Sport (13°E)",
+        "🛰️ Sport TV 1 (30°W)"
+      ]
+    },
+    {
+      "day": "today",
       "state": "pre",
       "status": "Upcoming",
       "league": "Premier League",
@@ -267,60 +321,6 @@
         "🛰️ Canal+ Sport (13°E)",
         "🛰️ Sport 1 (4°W)",
         "🛰️ DAZN 1 PT (30°W)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "NIFL Championship",
-      "title": "Strabane Athletic vs Warrenpoint Town",
-      "home": "Strabane Athletic",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/18416",
-      "away": "Warrenpoint Town",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/14181",
-      "score": "16:00",
-      "date": "31/12",
-      "channels": [
-        "🛰️ beIN Sports HD 2 (7°W / 26°E)",
-        "🛰️ Sky Sports Football (28.2°E)",
-        "🛰️ Sport 1 (4°W)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "NIFL Championship",
-      "title": "Ards FC vs Ballinamallard United",
-      "home": "Ards FC",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/12714",
-      "away": "Ballinamallard United",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/12980",
-      "score": "16:00",
-      "date": "31/12",
-      "channels": [
-        "🛰️ beIN Sports HD 2 (7°W / 26°E)",
-        "🛰️ Sky Sports Football (28.2°E)",
-        "🛰️ Sport 1 (4°W)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "Saudi League",
-      "title": "Al-Kholood vs Al Hazm",
-      "home": "Al-Kholood",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/55800",
-      "away": "Al Hazm",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/14895",
-      "score": "16:10",
-      "date": "31/12",
-      "channels": [
-        "🛰️ SSC 1 HD (26°E)",
-        "🛰️ Canal+ Sport (13°E)",
-        "🛰️ Sport TV 1 (30°W)"
       ]
     },
     {
@@ -656,12 +656,12 @@
       "state": "post",
       "status": "FT",
       "league": "Ligi Kuu Bara",
-      "title": "JKT Tanzania vs Mashujaa Fc",
-      "home": "JKT Tanzania",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/53794",
-      "away": "Mashujaa Fc",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/77576",
-      "score": "0 - 0",
+      "title": "Polisi Tanzania FC vs Simba SC",
+      "home": "Polisi Tanzania FC",
+      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/57648",
+      "away": "Simba SC",
+      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/10464",
+      "score": "0 - 2",
       "date": "31/12",
       "channels": [
         "🛰️ beIN Sports (7°W / 26°E)",
@@ -725,15 +725,15 @@
     },
     {
       "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "Professional League",
-      "title": "Sohar Club vs Saham Club",
-      "home": "Sohar Club",
-      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/12272",
-      "away": "Saham Club",
-      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/12183",
-      "score": "16:20",
+      "state": "post",
+      "status": "FT",
+      "league": "Ligi Kuu Bara",
+      "title": "JKT Tanzania vs Mashujaa Fc",
+      "home": "JKT Tanzania",
+      "home_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/53794",
+      "away": "Mashujaa Fc",
+      "away_logo": "http://imagecache.365scores.com/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2,d_Competitors:default1.png/v4/Competitors/77576",
+      "score": "0 - 0",
       "date": "31/12",
       "channels": [
         "🛰️ beIN Sports (7°W / 26°E)",
