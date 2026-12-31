@@ -19,6 +19,7 @@ S365_HOST = "".join(["webws.", "365scores", ".com"])
 S365_PATH = "/web/games/allscores/?appTypeId=5&timezoneName=Africa/Algiers&userCountryId=131&sports=1"
 S365_EN = P_HTTPS + S365_HOST + S365_PATH + "&langId=1"
 S365_AR = P_HTTPS + S365_HOST + S365_PATH + "&langId=27"
+YK_URL = P_HTTPS + "".join(["www.", "yallakora", ".com", "/match-center?date="])
 LOGO_CDN = P_HTTP + "".join(["imagecache.", "365scores", ".com"]) + "/image/upload/f_png,w_64,h_64,c_limit,q_auto:eco,dpr_2/v4/Competitors/"
 
 HEADERS = {
@@ -28,55 +29,59 @@ HEADERS = {
     "Referer": SEC + "/"
 }
 
-# معرفات البطولات الرسمية في 365Scores (إنجلترا 1+2، إسبانيا 1، إيطاليا 1، ألمانيا 1، فرنسا 1، هولندا 1)
+# معرفات البطولات الرسمية في 365Scores
 ALLOWED_COMP_IDS = {
-    7,    # Premier League (England 1)
-    8,    # Championship (England 2)
-    11,   # LaLiga (Spain 1)
-    17,   # Serie A (Italy 1)
-    25,   # Bundesliga (Germany 1)
-    35,   # Ligue 1 (France 1)
-    57,   # Eredivisie (Netherlands 1)
+    # الأوروبية الـ 6 (إنجلترا 1+2، إسبانيا 1، إيطاليا 1، ألمانيا 1، فرنسا 1، هولندا 1)
+    7, 8, 11, 17, 25, 35, 57,
+    # الدوريات العربية الـ 6 وكؤوسها (السعودي، الجزائري، القطري، التونسي، المصري، المغربي)
+    649, 552, 553, 554,  # السعودية (دوري + كأس الملك + السوبر)
+    555, 556,            # الجزائر (الرابطة الأولى + كأس الجزائر)
+    576, 577, 578,       # قطر (دوري نجوم قطر + كأس الأمير + كأس قطر)
+    562, 563,            # تونس (الرابطة الأولى + كأس تونس)
+    559, 560, 561,       # مصر (الدوري + كأس مصر + السوبر)
+    566, 567,            # المغرب (البطولة الاحترافية + كأس العرش)
 }
 
-# الكلمات المفتاحية للبطولات القارية والعالمية والأوروبية الخمس + هولندا
-CONTINENTAL_KEYWORDS = [
-    # أوروبا (UEFA)
+WANTED_AR_KEYWORDS = [
+    # الأوروبية الـ 6
+    "الدوري الإنجليزي", "الدوري الانجليزي", "تشامبيونشيب", "دوري البطولة الإنجليزية",
+    "الدوري الإسباني", "الدوري الاسباني", "الدوري الإيطالي", "الدوري الايطالي",
+    "الدوري الألماني", "الدوري الالماني", "الدوري الفرنسي", "الدوري الهولندي",
+    # العربية الـ 6 + الكؤوس
+    "الدوري السعودي", "دوري روشن", "كأس الملك", "كأس خادم الحرمين", "السوبر السعودي",
+    "الدوري الجزائري", "الرابطة المحترفة الجزائرية", "كأس الجزائر", "السوبر الجزائري",
+    "الدوري القطري", "دوري نجوم", "كأس أمير قطر", "كأس الأمير", "كأس قطر",
+    "الدوري التونسي", "الرابطة التونسية", "كأس تونس",
+    "الدوري المصري", "كأس مصر", "كأس الرابطة المصرية", "السوبر المصري",
+    "الدوري المغربي", "البطولة الاحترافية", "كأس العرش",
+    # القارية والعالمية (أوروبا، أفريقيا، آسيا، العالم)
     "أبطال أوروبا", "الدوري الأوروبي", "دوري المؤتمر", "أمم أوروبا", "دوري الأمم الأوروبية", "السوبر الأوروبي",
-    "champions league", "europa league", "conference league", "uefa", "euro ", "nations league",
-    # أفريقيا (CAF)
     "أبطال أفريقيا", "أبطال إفريقيا", "الكونفدرالية", "أمم أفريقيا", "أمم إفريقيا", "السوبر الأفريقي", "السوبر الإفريقي", "الشان",
-    "caf ", "africa cup", "afcon", "confederation cup",
-    # آسيا (AFC)
-    "أبطال آسيا", "كأس آسيا", "كأس الاتحاد الآسيوي", "النخبة الآسيوية",
-    "afc ", "asian cup",
-    # العالم (FIFA)
-    "كأس العالم", "مونديال", "إنتركونتيننتال", "القارات",
-    "world cup", "club world cup", "intercontinental", "fifa"
+    "أبطال آسيا", "كأس آسيا", "النخبة الآسيوية", "كأس الاتحاد الآسيوي",
+    "كأس العالم", "مونديال", "إنتركونتيننتال", "القارات"
 ]
 
-# استبعاد أي بطولات شباب أو سيدات أو وديات
-EXCLUDE_KEYWORDS = ["شباب", "ناشئين", "سيدات", "رديف", "ودية", "u17", "u19", "u20", "u21", "u23", "women", "youth", "friendly", "friendlies"]
+WANTED_EN_KEYWORDS = [
+    "champions league", "europa league", "conference league", "uefa", "euro ", "nations league",
+    "caf ", "africa cup", "afcon", "confederation cup",
+    "afc ", "asian cup",
+    "world cup", "club world cup", "intercontinental", "fifa",
+    "saudi", "king cup", "egypt", "algeria", "tunisia", "morocco", "botola", "qatar", "stars league", "amir cup"
+]
+
+EXCLUDE_KEYWORDS = ["شباب", "ناشئين", "سيدات", "رديف", "ودية", "درجة ثانية", "الدرجة الثانية", "الدرجة الثالثة", "u17", "u19", "u20", "u21", "u23", "women", "youth", "friendly", "2nd division"]
 
 def is_wanted_competition(comp_id=None, lg_ar="", lg_en=""):
     full_txt = f"{lg_ar} {lg_en}".lower()
-    if any(ex in full_txt for ex in EXCLUDE_KEYWORDS):
-        return False
+    # استثناء تشامبيونشيب الإنجليزية من فلتر الدرجة الثانية
+    if "championship" not in full_txt and "تشامبيونشيب" not in full_txt:
+        if any(ex in full_txt for ex in EXCLUDE_KEYWORDS):
+            return False
     if comp_id in ALLOWED_COMP_IDS:
         return True
-    # التحقق من الدوريات الستة بالاسم الدقيق (من btolat)
-    ar_exact = [
-        "الدوري الإنجليزي", "الدوري الانجليزي", "تشامبيونشيب", "دوري البطولة الإنجليزية",
-        "الدوري الإسباني", "الدوري الاسباني",
-        "الدوري الإيطالي", "الدوري الايطالي",
-        "الدوري الألماني", "الدوري الالماني",
-        "الدوري الفرنسي",
-        "الدوري الهولندي"
-    ]
-    if any(k in lg_ar for k in ar_exact):
+    if any(k in lg_ar for k in WANTED_AR_KEYWORDS):
         return True
-    # التحقق من جميع البطولات القارية والعالمية
-    if any(k in full_txt for k in CONTINENTAL_KEYWORDS):
+    if any(k in full_txt for k in WANTED_EN_KEYWORDS):
         return True
     return False
 
@@ -97,38 +102,86 @@ def get_official_abbr(comp):
             return parts[0][:3].upper()
     return comp.get("name", "TBD")[:3].upper()
 
+def fetch_yallakora_commentators(dt_obj):
+    """جلب المعلقين والقنوات العربية من Yallakora لأن خوادم GitHub لا تُحظر فيه"""
+    yk_list = []
+    d_str = dt_obj.strftime("%m/%d/%Y")
+    try:
+        r = requests.get(f"{YK_URL}{d_str}", headers=HEADERS, timeout=15)
+        if r.status_code != 200:
+            return yk_list
+        soup = BeautifulSoup(r.text, "html.parser")
+        for item in soup.select("div.item"):
+            t1_el = item.select_one(".teamA p")
+            t2_el = item.select_one(".teamB p")
+            if not t1_el or not t2_el:
+                continue
+            t1 = norm_ar(t1_el.get_text(strip=True))
+            t2 = norm_ar(t2_el.get_text(strip=True))
+            ch_el = item.select_one(".channel")
+            ch = ch_el.get_text(strip=True) if ch_el else ""
+            comm = ""
+            for sp in item.find_all(["span", "div"]):
+                txt = sp.get_text(strip=True)
+                if "معلق" in txt and len(txt) < 45:
+                    comm = txt.replace("المعلق :", "").replace("معلق :", "").replace("المعلق:", "").strip()
+            if ch or comm:
+                yk_list.append({"t1": t1, "t2": t2, "ch": ch, "comm": comm})
+    except Exception as e:
+        print("Yallakora err:", e)
+    return yk_list
+
+def match_yk_info(hn_ar, an_ar, yk_list):
+    h_c, a_c = norm_ar(hn_ar), norm_ar(an_ar)
+    for yk in yk_list:
+        if (h_c and (h_c in yk["t1"] or yk["t1"] in h_c)) and (a_c and (a_c in yk["t2"] or yk["t2"] in a_c)):
+            return yk
+    for yk in yk_list:
+        if (h_c and len(h_c) >= 4 and h_c in f"{yk['t1']} {yk['t2']}") or (a_c and len(a_c) >= 4 and a_c in f"{yk['t1']} {yk['t2']}"):
+            return yk
+    return None
+
 def get_sats(lg, pairs):
     sats = []
     for ch, comm in pairs:
         if ch:
             c_txt = f" 🎙️ {comm}" if (comm and comm != "غير محدد") else ""
-            sats.append(f"📺 {ch} (7°W / 26°E){c_txt}")
+            sat_pos = "(7°W)" if ("أون" in ch or "اون" in ch or "on" in ch.lower() or "الجزائرية" in ch or "المغربية" in ch or "الوطنية" in ch) else "(7°W / 26°E)"
+            sats.append(f"📺 {ch} {sat_pos}{c_txt}")
         elif comm and comm != "غير محدد":
             sats.append(f"🎙️ {comm}")
 
     low = lg.lower()
     if "الإنجليزي" in lg or "الانجليزي" in lg or "تشامبيونشيب" in lg or "championship" in low or "premier" in low:
-        sats += ["🛰️ beIN Sports HD 1/2 (7°W / 26°E)", "🛰️ Canal+ Sport (13°E)", "🛰️ Sport 1 (4°W)", "🛰️ DAZN 1 PT (30°W)"]
+        sats += ["🛰️ Canal+ Sport (13°E)", "🛰️ Sport 1 (4°W)", "🛰️ DAZN 1 PT (30°W)"]
     elif "الإسباني" in lg or "الاسباني" in lg or "laliga" in low:
-        sats += ["🛰️ beIN Sports HD 3 (7°W / 26°E)", "🛰️ Movistar LaLiga (19.2°E)", "🛰️ Eleven Sports 1 (13°E)", "🛰️ ONE Sport (4°W)"]
+        sats += ["🛰️ Movistar LaLiga (19.2°E)", "🛰️ Eleven Sports 1 (13°E)", "🛰️ ONE Sport (4°W)"]
     elif "الإيطالي" in lg or "الايطالي" in lg or "serie a" in low:
-        sats += ["🛰️ AD Sports Premium 1 (7°W / IPTV)", "🛰️ Sky Sport Calcio (13°E)", "🛰️ Sport TV 2 (30°W)", "🛰️ ONE 2 Sport (4°W)"]
+        sats += ["🛰️ Sky Sport Calcio (13°E)", "🛰️ Sport TV 2 (30°W)", "🛰️ ONE 2 Sport (4°W)"]
     elif "الفرنسي" in lg or "ligue 1" in low:
-        sats += ["🛰️ beIN Sports HD 4 (7°W / 26°E)", "🛰️ DAZN 1 FR (19.2°E)", "🛰️ 5 Sport (4°W)"]
+        sats += ["🛰️ DAZN 1 FR (19.2°E)", "🛰️ 5 Sport (4°W)"]
     elif "الألماني" in lg or "الالماني" in lg or "bundesliga" in low:
-        sats += ["🛰️ beIN Sports HD 5 (7°W / 26°E)", "🛰️ Sky Sport Bundesliga (19.2°E)", "🛰️ Sport 2 (4°W)"]
+        sats += ["🛰️ Sky Sport Bundesliga (19.2°E)", "🛰️ Sport 2 (4°W)"]
     elif "الهولندي" in lg or "eredivisie" in low:
         sats += ["🛰️ ESPN NL (19.2°E / 23.5°E)", "🛰️ Sport TV (30°W)"]
-    elif "أفريقيا" in lg or "إفريقيا" in lg or "caf" in low or "afcon" in low:
-        sats += ["🛰️ beIN Sports MAX (7°W / 26°E)", "🛰️ ENTV Programme National (7°W / 22°W)", "🛰️ Sport 1 (4°W)"]
-    elif "آسيا" in lg or "الآسيوي" in lg or "afc" in low:
-        sats += ["🛰️ beIN Sports AFC (7°W / 26°E)", "🛰️ SSC 1 HD (26°E)"]
+    elif "السعودي" in lg or "الملك" in lg or "saudi" in low:
+        sats += ["🛰️ SSC 1 HD (26°E)", "🛰️ Canal+ Sport (13°E)", "🛰️ Sport TV 1 (30°W)"]
+    elif "الجزائري" in lg or "الجزائر" in lg:
+        sats += ["🛰️ ENTV Programme National (7°W / 22°W)"]
+    elif "المصري" in lg or "مصر" in lg:
+        sats += ["🛰️ OnTime Sports 1 (7°W)"]
+    elif "المغربي" in lg or "الاحترافية" in lg or "العرش" in lg:
+        sats += ["🛰️ Arryadia HD (7°W / 13°E / 26°E)"]
+    elif "التونسي" in lg or "تونس" in lg:
+        sats += ["🛰️ Watania 1 / 2 (7°W / 26°E)"]
+    elif "القطري" in lg or "نجوم" in lg or "الأمير" in lg:
+        sats += ["🛰️ Alkass One HD (7°W / 26°E)"]
     else:
-        sats += ["🛰️ beIN Sports HD (7°W / 26°E)", "🛰️ Canal+ Sport (13°E / 19.2°E)", "🛰️ Sport TV 1 (30°W)", "🛰️ 5 Sport (4°W)"]
+        sats += ["🛰️ beIN Sports HD (7°W / 26°E)", "🛰️ Canal+ Sport (13°E / 19.2°E)", "🛰️ Sport TV 1 (30°W)"]
 
     return list(dict.fromkeys(sats))
 
-def get_365_data(dt_obj, day_key):
+def get_365_data(dt_obj, day_key, yk_list):
     d_fmt = dt_obj.strftime("%d/%m/%Y")
     lbl = dt_obj.strftime("%d/%m")
     abbr_map, en_by_id, en_comps, fallback_items = {}, {}, {}, []
@@ -158,7 +211,6 @@ def get_365_data(dt_obj, day_key):
             if hn_ar: abbr_map[norm_ar(hn_ar)] = hn
             if an_ar: abbr_map[norm_ar(an_ar)] = an
 
-            # تطبيق الفلتر الصارم للبطولات الـ 7 فقط
             if not is_wanted_competition(cid_comp, lg_ar, lg_en):
                 continue
 
@@ -170,7 +222,15 @@ def get_365_data(dt_obj, day_key):
             elif sg == 3: st, clk, score = "in", g.get("shortStatusText") or "مباشر", f"{s1} - {s2}"
             else: st, clk, score = "pre", "", tm
 
-            pairs = [(tv_ar[tid], "غير محدد") for tid in g.get("tvNetworks", []) if tid in tv_ar]
+            # دمج المعلق والقناة من Yallakora مع قنوات 365Scores
+            pairs = []
+            yk_info = match_yk_info(hn_ar, an_ar, yk_list)
+            if yk_info:
+                pairs.append((yk_info["ch"], yk_info["comm"]))
+            for tid in g.get("tvNetworks", []):
+                if tid in tv_ar:
+                    pairs.append((tv_ar[tid], "غير محدد"))
+
             fallback_items.append({
                 "day": day_key, "league": lg_ar, "state": st, "date": lbl,
                 "score": score, "clock": clk, "h_name": hn, "h_logo": f"{LOGO_CDN}{hid or 0}",
@@ -203,7 +263,8 @@ def to_gmt1(t):
 def scrape_day(sc, dt_obj, day_key):
     d_param = dt_obj.strftime("%m.%d.%Y")
     lbl = dt_obj.strftime("%d/%m")
-    abbr_map, fallback_items = get_365_data(dt_obj, day_key)
+    yk_list = fetch_yallakora_commentators(dt_obj)
+    abbr_map, fallback_items = get_365_data(dt_obj, day_key, yk_list)
     items = []
 
     for getter in (lambda u: sc.get(u, headers=HEADERS, timeout=15), lambda u: requests.get(u, headers=HEADERS, timeout=15)):
@@ -219,12 +280,13 @@ def scrape_day(sc, dt_obj, day_key):
                     h2 = box.find_previous("h2")
                     lg = h2.get_text(strip=True) if h2 else "مباراة"
 
-                    # تطبيق نفس الفلتر على بطولات btolat
                     if not is_wanted_competition(None, lg, ""):
                         continue
 
-                    hn = team_to_code((tms[0].find("span") or tms[0]).get_text(strip=True), tms[0].get("href", ""), abbr_map)
-                    an = team_to_code((tms[1].find("span") or tms[1]).get_text(strip=True), tms[1].get("href", ""), abbr_map)
+                    hn_ar = (tms[0].find("span") or tms[0]).get_text(strip=True)
+                    an_ar = (tms[1].find("span") or tms[1]).get_text(strip=True)
+                    hn = team_to_code(hn_ar, tms[0].get("href", ""), abbr_map)
+                    an = team_to_code(an_ar, tms[1].get("href", ""), abbr_map)
                     img1, img2 = tms[0].find("img"), tms[1].find("img")
                     hi = ((img1.get("data-src") or img1.get("src") or "") if img1 else "").replace(P_HTTPS, P_HTTP)
                     ai = ((img2.get("data-src") or img2.get("src") or "") if img2 else "").replace(P_HTTPS, P_HTTP)
