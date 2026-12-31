@@ -95,57 +95,29 @@ def to_gmt1(t):
     elif p == "ص" and h == 12: h = 0
     return f"{(h - 1) % 24:02d}:{mn:02d}"
 
-def fetch_asgoal_soup(dt_obj, day_key):
-    d_iso = dt_obj.strftime("%Y-%m-%d")
-    if day_key == "today":
-        r = requests.get(f"{ASGOAL_BASE}/", headers=HEADERS, timeout=12)
-        return BeautifulSoup(r.text, "html.parser") if r.status_code == 200 else None
-
+def fetch_asgoal_soup():
     try:
-        r_home = requests.get(f"{ASGOAL_BASE}/", headers=HEADERS, timeout=12)
-        if r_home.status_code == 200:
-            ajax_m = re.search(r'["\']([^"\']*admin-ajax\.php)["\']', r_home.text)
-            nonce_m = re.search(r'nonce["\']?\s*[:=]\s*["\']([a-zA-Z0-9]+)["\']', r_home.text)
-            act_m = re.search(r'action["\']?\s*[:=]\s*["\'](mtch[^"\']+)["\']', r_home.text)
-            if ajax_m:
-                ajax_url = ajax_m.group(1).replace("\\/", "/")
-                if ajax_url.startswith("/"): ajax_url = ASGOAL_BASE + ajax_url
-                payload = {
-                    "action": act_m.group(1) if act_m else "mtch_load_matches",
-                    "date": d_iso,
-                    "offset": "1",
-                    "nonce": nonce_m.group(1) if nonce_m else ""
-                }
-                ra = requests.post(ajax_url, data=payload, headers={**HEADERS, "X-Requested-With": "XMLHttpRequest", "Referer": ASGOAL_BASE + "/"}, timeout=12)
-                if ra.status_code == 200 and "/matches/" in ra.text:
-                    try:
-                        j = ra.json()
-                        html_part = j.get("html") or (j.get("data", {}).get("html") if isinstance(j.get("data"), dict) else j.get("data")) or ra.text
-                        return BeautifulSoup(str(html_part), "html.parser")
-                    except Exception:
-                        return BeautifulSoup(ra.text, "html.parser")
-    except Exception:
-        pass
-
-    for q in (f"?mtch_date={d_iso}", f"?date={d_iso}", f"/matches/?mtch_date={d_iso}"):
-        try:
-            rq = requests.get(ASGOAL_BASE + q, headers=HEADERS, timeout=12)
-            if rq.status_code == 200 and "/matches/" in rq.text:
-                return BeautifulSoup(rq.text, "html.parser")
-        except Exception:
-            pass
+        r = requests.get(f"{ASGOAL_BASE}/", headers=HEADERS, timeout=15)
+        if r.status_code == 200:
+            return BeautifulSoup(r.text, "html.parser")
+    except Exception as e:
+        print("AS-Goal home err:", e)
     return None
-def scrape_asgoal(dt_obj, day_key):
+def scrape_asgoal(dt_obj, day_key, shared_soup=None):
+    d_iso = dt_obj.strftime("%Y-%m-%d")
     d_slash = dt_obj.strftime("%d/%m/%Y")
     lbl = dt_obj.strftime("%d/%m")
     items = []
     seen_urls = set()
 
-    soup = fetch_asgoal_soup(dt_obj, day_key)
+    soup = shared_soup or fetch_asgoal_soup()
     if not soup:
         return items
 
-    for a in soup.select("a[href*='/matches/']"):
+    day_container = soup.select_one(f'[data-day="{d_iso}"]')
+    links = day_container.select("a[href*='/matches/']") if day_container else soup.select("a[href*='/matches/']")
+
+    for a in links:
         href = a.get("href", "")
         if "/matches/" not in href or href.rstrip("/") in {f"{ASGOAL_BASE}/matches", f"{ASGOAL_BASE}/matches/tomorrow"}:
             continue
@@ -167,9 +139,10 @@ def scrape_asgoal(dt_obj, day_key):
                 continue
             ptxt = BeautifulSoup(rm.text, "html.parser").get_text("\n", strip=True)
 
-            dt_m = re.search(r'تاريخ المباراة\s*Match date\s*(\d{2}/\d{2}/\d{4})', ptxt)
-            if dt_m and dt_m.group(1) != d_slash:
-                continue
+            if not day_container:
+                dt_m = re.search(r'تاريخ المباراة\s*Match date\s*(\d{2}/\d{2}/\d{4})', ptxt)
+                if dt_m and dt_m.group(1) != d_slash:
+                    continue
 
             lg_m = re.search(r'البطولة\s*Tournament\s*([^\n\r]+)', ptxt)
             lg = "".join(re.findall(r'[\u0600-\u06FF\s]+', lg_m.group(1))).strip() if lg_m else "مباراة"
@@ -210,7 +183,7 @@ def scrape_asgoal(dt_obj, day_key):
             pass
     return items
 
-def scrape_day(sc, dt_obj, day_key):
+def scrape_day(sc, dt_obj, day_key, shared_soup=None):
     d_param = dt_obj.strftime("%m.%d.%Y")
     lbl = dt_obj.strftime("%d/%m")
     items = []
@@ -246,13 +219,14 @@ def scrape_day(sc, dt_obj, day_key):
         except Exception:
             pass
     if not items:
-        items = scrape_asgoal(dt_obj, day_key)
+        items = scrape_asgoal(dt_obj, day_key, shared_soup)
     items.sort(key=lambda x: 0 if x["state"] == "in" else 1)
     return items
 
 sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
-today_m = scrape_day(sc, now, "today")
-tom_m = scrape_day(sc, tom, "tomorrow")
+asgoal_home_soup = fetch_asgoal_soup()
+today_m = scrape_day(sc, now, "today", asgoal_home_soup)
+tom_m = scrape_day(sc, tom, "tomorrow", asgoal_home_soup)
 all_m = today_m + tom_m
 
 SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
