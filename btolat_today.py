@@ -118,3 +118,96 @@ def fetch_btolat_page(sc, target_url):
         except Exception:
             pass
     return ""
+def scrape_day(sc, dt_obj, day_key):
+    # صيغة التاريخ بدون أصفار كما يطلبها موقع بطولات: 12.31.2026 و 1.1.2027
+    d_param = f"{dt_obj.month}.{dt_obj.day}.{dt_obj.year}"
+    lbl = dt_obj.strftime("%d/%m")
+    items = []
+
+    html_text = fetch_btolat_page(sc, f"{SEC_URL}/match-score?d={d_param}")
+    if not html_text:
+        print(f"Btolat empty for {d_param}")
+        return items
+
+    soup = BeautifulSoup(html_text, "html.parser")
+    for ft in soup.find_all("div", class_="match-footer"):
+        box = ft.parent
+        if not box:
+            continue
+        tms = box.find_all("a", class_="team")
+        if len(tms) < 2:
+            continue
+
+        h2 = box.find_previous("h2")
+        lg = h2.get_text(strip=True) if h2 else "مباراة"
+        if not is_wanted_league(lg):
+            continue
+
+        hn = (tms[0].find("span") or tms[0]).get_text(strip=True)
+        an = (tms[1].find("span") or tms[1]).get_text(strip=True)
+
+        img1, img2 = tms[0].find("img"), tms[1].find("img")
+        hi = ((img1.get("data-src") or img1.get("src") or "") if img1 else "").replace(P_HTTPS, P_HTTP)
+        ai = ((img2.get("data-src") or img2.get("src") or "") if img2 else "").replace(P_HTTPS, P_HTTP)
+        if hi.startswith("/"): hi = BASE_URL + hi
+        if ai.startswith("/"): ai = BASE_URL + ai
+
+        txt = box.get_text(" ", strip=True)
+        s1_el = box.find("div", class_="team1Score")
+        s2_el = box.find("div", class_="team2Score")
+        s1 = s1_el.get_text(strip=True) if s1_el else ""
+        s2 = s2_el.get_text(strip=True) if s2_el else ""
+        bdg_el = box.find("span", class_="status-badge")
+        bdg = bdg_el.get_text(strip=True) if bdg_el else ""
+
+        if "تأجلت" in bdg or "تأجلت" in txt:
+            st, clk, score = "pre", "", "تأجلت"
+        elif "انتهت" in bdg or "انتهت" in txt:
+            st, clk, score = "post", "انتهت", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "انتهت"
+        elif re.search(r"مباشر|\d+\s*'", bdg + txt):
+            st, clk, score = "in", bdg or "مباشر", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
+        else:
+            st, clk, score = "pre", "", to_gmt1(txt)
+
+        interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
+        pairs = [(interps[i], interps[i + 1] if i + 1 < len(interps) else "غير محدد") for i in range(0, len(interps), 2)]
+        if not pairs:
+            pts = [p.strip() for p in ft.get_text("|", strip=True).split("|") if p.strip()]
+            if pts:
+                pairs = [(pts[0], pts[1] if len(pts) > 1 else "غير محدد")]
+
+        items.append({
+            "day": day_key, "league": lg, "state": st, "date": lbl,
+            "score": score, "clock": clk, "h_name": hn, "h_logo": hi,
+            "a_name": an, "a_logo": ai, "channels": get_sats(lg, pairs)
+        })
+
+    items.sort(key=lambda x: 0 if x["state"] == "in" else 1)
+    return items
+
+sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
+today_m = scrape_day(sc, now, "today")
+time.sleep(1)
+tom_m = scrape_day(sc, tom, "tomorrow")
+all_m = today_m + tom_m
+
+SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
+
+cards = ""
+for ev in all_m:
+    st = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>' if ev["state"] == "in" else ('<div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div>' if ev["state"] == "post" else '<div class="upcoming">قادمة</div>')
+    cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}" data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
+
+print("Btolat Counts -> Live:", sum(1 for m in all_m if m["state"] == "in"), "Today:", len(today_m), "Tomorrow:", len(tom_m))
+with open("template.html", "r", encoding="utf-8") as f:
+    tpl = f.read()
+
+out = (tpl.replace("__TIME__", now.strftime("%H:%M"))
+          .replace("__LIVE_COUNT__", str(sum(1 for m in all_m if m["state"] == "in")))
+          .replace("__TODAY_COUNT__", str(len(today_m)))
+          .replace("__TOM_COUNT__", str(len(tom_m)))
+          .replace("__CARDS__", cards if cards else '<div style="text-align:center;padding:30px;color:#94a3b8;">لا توجد مباريات حالياً.</div>'))
+
+with open("matches.html", "w", encoding="utf-8") as f:
+    f.write(out)
+print("Successfully updated matches.html")
