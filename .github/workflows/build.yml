@@ -7,11 +7,18 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-matches-feed
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -19,7 +26,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install tools
-        run: pip install requests cloudscraper beautifulsoup4
+        run: pip install -q curl_cffi beautifulsoup4 requests
 
       - name: Run and Push
         run: |
