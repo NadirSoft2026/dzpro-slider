@@ -37,16 +37,12 @@ ALLOWED_LEAGUES = [
     "كأس العالم", "مونديال", "إنتركونتيننتال"
 ]
 
-REJECT_WORDS = ["الثانية", "الثالثة", "شباب", "ناشئين", "سيدات", "رديف", "ودية", "ليبيا", "العراق", "الأردن", "سوريا", "عمان", "اليمن", "لبنان", "البحرين", "الكويت", "الإمارات"]
+REJECT_WORDS = ["الثانية", "الثالثة", "شباب", "ناشئين", "سيدات", "رديف", "ودية", "ليبيا", "العراق", "الأردن", "الاردن", "سوريا", "عمان", "اليمن", "لبنان", "البحرين", "الكويت", "الإمارات"]
 
 def is_wanted_league(lg):
     if any(r in lg for r in REJECT_WORDS):
         return False
     return any(a in lg for a in ALLOWED_LEAGUES)
-
-def norm_ar(s):
-    s = s.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه").replace("ى", "ي")
-    return re.sub(r'\bال', '', s).strip()
 
 def get_sats(lg, pairs):
     sats = []
@@ -54,7 +50,12 @@ def get_sats(lg, pairs):
         if comm and comm != "غير محدد":
             sats.append(f"🎙️ المعلق: {comm}")
         if ch and ch != "غير محدد":
-            orb = "(7°W)" if ("أون" in ch or "اون" in ch or "الجزائرية" in ch or "المغربية" in ch or "الوطنية" in ch) else "(7°W / 26°E)"
+            if "ثمانية" in ch or "thmanyah" in ch.lower() or "ssc" in ch.lower():
+                orb = "(26°E / IPTV)"
+            elif "أون" in ch or "اون" in ch or "الجزائرية" in ch or "المغربية" in ch or "الوطنية" in ch:
+                orb = "(7°W)"
+            else:
+                orb = "(7°W / 26°E)"
             sats.append(f"📺 {ch} {orb}")
 
     if "الإنجليزي" in lg or "الانجليزي" in lg or "تشامبيونشيب" in lg:
@@ -85,6 +86,7 @@ def get_sats(lg, pairs):
         sats += ["🛰️ beIN Sports HD (7°W / 26°E)", "🛰️ Canal+ Sport (13°E / 19.2°E)", "🛰️ Sport TV 1 (30°W)"]
 
     return list(dict.fromkeys(sats))
+
 def to_gmt1(t):
     m = re.search(r'(\d{1,2}):(\d{2})\s*([مص]?)', t)
     if not m: return t
@@ -93,84 +95,117 @@ def to_gmt1(t):
     elif p == "ص" and h == 12: h = 0
     return f"{(h - 1) % 24:02d}:{mn:02d}"
 
+def fetch_asgoal_soup(dt_obj, day_key):
+    d_iso = dt_obj.strftime("%Y-%m-%d")
+    if day_key == "today":
+        r = requests.get(f"{ASGOAL_BASE}/", headers=HEADERS, timeout=12)
+        return BeautifulSoup(r.text, "html.parser") if r.status_code == 200 else None
+
+    try:
+        r_home = requests.get(f"{ASGOAL_BASE}/", headers=HEADERS, timeout=12)
+        if r_home.status_code == 200:
+            ajax_m = re.search(r'["\']([^"\']*admin-ajax\.php)["\']', r_home.text)
+            nonce_m = re.search(r'nonce["\']?\s*[:=]\s*["\']([a-zA-Z0-9]+)["\']', r_home.text)
+            act_m = re.search(r'action["\']?\s*[:=]\s*["\'](mtch[^"\']+)["\']', r_home.text)
+            if ajax_m:
+                ajax_url = ajax_m.group(1).replace("\\/", "/")
+                if ajax_url.startswith("/"): ajax_url = ASGOAL_BASE + ajax_url
+                payload = {
+                    "action": act_m.group(1) if act_m else "mtch_load_matches",
+                    "date": d_iso,
+                    "offset": "1",
+                    "nonce": nonce_m.group(1) if nonce_m else ""
+                }
+                ra = requests.post(ajax_url, data=payload, headers={**HEADERS, "X-Requested-With": "XMLHttpRequest", "Referer": ASGOAL_BASE + "/"}, timeout=12)
+                if ra.status_code == 200 and "/matches/" in ra.text:
+                    try:
+                        j = ra.json()
+                        html_part = j.get("html") or (j.get("data", {}).get("html") if isinstance(j.get("data"), dict) else j.get("data")) or ra.text
+                        return BeautifulSoup(str(html_part), "html.parser")
+                    except Exception:
+                        return BeautifulSoup(ra.text, "html.parser")
+    except Exception:
+        pass
+
+    for q in (f"?mtch_date={d_iso}", f"?date={d_iso}", f"/matches/?mtch_date={d_iso}"):
+        try:
+            rq = requests.get(ASGOAL_BASE + q, headers=HEADERS, timeout=12)
+            if rq.status_code == 200 and "/matches/" in rq.text:
+                return BeautifulSoup(rq.text, "html.parser")
+        except Exception:
+            pass
+    return None
 def scrape_asgoal(dt_obj, day_key):
-    d_str = dt_obj.strftime("%Y-%m-%d")
     d_slash = dt_obj.strftime("%d/%m/%Y")
     lbl = dt_obj.strftime("%d/%m")
     items = []
     seen_urls = set()
 
-    for u in (f"{ASGOAL_BASE}/matches/?date={d_str}", f"{ASGOAL_BASE}/"):
+    soup = fetch_asgoal_soup(dt_obj, day_key)
+    if not soup:
+        return items
+
+    for a in soup.select("a[href*='/matches/']"):
+        href = a.get("href", "")
+        if "/matches/" not in href or href.rstrip("/") in {f"{ASGOAL_BASE}/matches", f"{ASGOAL_BASE}/matches/tomorrow"}:
+            continue
+        full_u = (ASGOAL_BASE + href if href.startswith("/") else href).rstrip("/") + "/"
+        if full_u in seen_urls:
+            continue
+        seen_urls.add(full_u)
+
+        raw_t = a.get_text(" ", strip=True)
+        ar_words = re.findall(r'[\u0600-\u06FF\s]+', raw_t)
+        teams_ar = [w.strip() for w in ar_words if len(w.strip()) > 2 and not any(k in w for k in ["مباشر", "انتهت", "ركلات", "الشوط", "تأجلت", "بين"])]
+        if len(teams_ar) < 2:
+            continue
+        hn, an = teams_ar[0], teams_ar[1]
+
         try:
-            r = requests.get(u, headers=HEADERS, timeout=12)
-            if r.status_code != 200:
+            rm = requests.get(full_u, headers=HEADERS, timeout=8)
+            if rm.status_code != 200:
                 continue
-            soup = BeautifulSoup(r.text, "html.parser")
-            for a in soup.select("a[href*='/matches/']"):
-                href = a.get("href", "")
-                if "/matches/" not in href or href.rstrip("/") == f"{ASGOAL_BASE}/matches":
-                    continue
-                full_u = (ASGOAL_BASE + href if href.startswith("/") else href).rstrip("/") + "/"
-                # 1. منع تكرار نفس المباراة
-                if full_u in seen_urls:
-                    continue
-                seen_urls.add(full_u)
+            ptxt = BeautifulSoup(rm.text, "html.parser").get_text("\n", strip=True)
 
-                raw_t = a.get_text(" ", strip=True)
-                ar_words = re.findall(r'[\u0600-\u06FF\s]+', raw_t)
-                teams_ar = [w.strip() for w in ar_words if len(w.strip()) > 2 and not any(k in w for k in ["مباشر", "انتهت", "ركلات", "الشوط", "تأجلت", "بين"])]
-                if len(teams_ar) < 2:
-                    continue
-                hn, an = teams_ar[0], teams_ar[1]
+            dt_m = re.search(r'تاريخ المباراة\s*Match date\s*(\d{2}/\d{2}/\d{4})', ptxt)
+            if dt_m and dt_m.group(1) != d_slash:
+                continue
 
-                rm = requests.get(full_u, headers=HEADERS, timeout=8)
-                if rm.status_code != 200:
-                    continue
-                ptxt = BeautifulSoup(rm.text, "html.parser").get_text("\n", strip=True)
+            lg_m = re.search(r'البطولة\s*Tournament\s*([^\n\r]+)', ptxt)
+            lg = "".join(re.findall(r'[\u0600-\u06FF\s]+', lg_m.group(1))).strip() if lg_m else "مباراة"
+            if not is_wanted_league(lg):
+                continue
 
-                # 2. التحقق من أن تاريخ المباراة يطابق اليوم المطلوب (لمنع تكرار مباريات اليوم في الغد)
-                dt_m = re.search(r'تاريخ المباراة\s*Match date\s*(\d{2}/\d{2}/\d{4})', ptxt)
-                if dt_m and dt_m.group(1) != d_slash:
-                    continue
+            comm_m = re.search(r'المعلّق\s*Commentator\s*([^\n\r]+)', ptxt) or re.search(r'المعلق\s*:?\s*([^\n\r]+)', ptxt)
+            comm = "".join(re.findall(r'[\u0600-\u06FF\s]+', comm_m.group(1))).strip() if comm_m else ""
+            ch_m = re.search(r'القناة الناقلة\s*Channel\s*([^\n\r]+)', ptxt)
+            ch = "".join(re.findall(r'[\u0600-\u06FF0-9\s]+', ch_m.group(1))).strip() if ch_m else ""
 
-                lg_m = re.search(r'البطولة\s*Tournament\s*([^\n\r]+)', ptxt)
-                lg = "".join(re.findall(r'[\u0600-\u06FF\s]+', lg_m.group(1))).strip() if lg_m else "مباراة"
-                if not is_wanted_league(lg):
-                    continue
+            imgs = [im.get("src", "") for im in a.find_all("img") if im.get("src")]
+            hi = imgs[0].replace(P_HTTPS, P_HTTP) if len(imgs) >= 1 else ""
+            ai = imgs[1].replace(P_HTTPS, P_HTTP) if len(imgs) >= 2 else ""
 
-                comm_m = re.search(r'المعلّق\s*Commentator\s*([^\n\r]+)', ptxt) or re.search(r'المعلق\s*:?\s*([^\n\r]+)', ptxt)
-                comm = "".join(re.findall(r'[\u0600-\u06FF\s]+', comm_m.group(1))).strip() if comm_m else ""
-                ch_m = re.search(r'القناة الناقلة\s*Channel\s*([^\n\r]+)', ptxt)
-                ch = "".join(re.findall(r'[\u0600-\u06FF0-9\s]+', ch_m.group(1))).strip() if ch_m else ""
+            st_m = re.search(r'حالة المباراة\s*Match status\s*([^\n\r]+)', ptxt)
+            st_info = st_m.group(1) if st_m else raw_t
+            sc_m = re.search(r'(\d+)\s*-\s*(\d+)', raw_t)
+            tm_m = re.search(r'توقيت المباراة\s*Match time\s*(\d{2}:\d{2})', ptxt) or re.search(r'(\d{2}:\d{2})', raw_t)
 
-                imgs = [im.get("src", "") for im in a.find_all("img") if im.get("src")]
-                hi = imgs[0].replace(P_HTTPS, P_HTTP) if len(imgs) >= 1 else ""
-                ai = imgs[1].replace(P_HTTPS, P_HTTP) if len(imgs) >= 2 else ""
+            if "تأجلت" in st_info or "Postponed" in st_info:
+                st, clk, score = "pre", "", "تأجلت"
+            elif "انتهت" in st_info or "Ended" in st_info or "Full time" in st_info:
+                st, clk, score = "post", "انتهت", f"{sc_m.group(1)} - {sc_m.group(2)}" if sc_m else "انتهت"
+            elif "مباشر" in st_info or "Live" in st_info or "الشوط" in st_info or "بين الشوطين" in st_info:
+                min_m = re.search(r"'\s*(\d+)|(\d+)\s*'", raw_t)
+                min_txt = f"{min_m.group(1) or min_m.group(2)}'" if min_m else "مباشر"
+                st, clk, score = "in", min_txt, f"{sc_m.group(1)} - {sc_m.group(2)}" if sc_m else "0 - 0"
+            else:
+                st, clk, score = "pre", "", tm_m.group(1) if tm_m else ""
 
-                # 3. قراءة حالة المباراة الدقيقة من صفحة المباراة (تأجلت / انتهت / مباشر / لم تبدأ)
-                st_m = re.search(r'حالة المباراة\s*Match status\s*([^\n\r]+)', ptxt)
-                st_info = st_m.group(1) if st_m else raw_t
-                sc_m = re.search(r'(\d+)\s*-\s*(\d+)', raw_t)
-                tm_m = re.search(r'توقيت المباراة\s*Match time\s*(\d{2}:\d{2})', ptxt) or re.search(r'(\d{2}:\d{2})', raw_t)
-
-                if "تأجلت" in st_info or "Postponed" in st_info:
-                    st, clk, score = "pre", "", "تأجلت"
-                elif "انتهت" in st_info or "Ended" in st_info or "Full time" in st_info:
-                    st, clk, score = "post", "انتهت", f"{sc_m.group(1)} - {sc_m.group(2)}" if sc_m else "انتهت"
-                elif "مباشر" in st_info or "Live" in st_info or "الشوط" in st_info or "بين الشوطين" in st_info:
-                    min_m = re.search(r"'\s*(\d+)|(\d+)\s*'", raw_t)
-                    min_txt = f"{min_m.group(1) or min_m.group(2)}'" if min_m else "مباشر"
-                    st, clk, score = "in", min_txt, f"{sc_m.group(1)} - {sc_m.group(2)}" if sc_m else "0 - 0"
-                else:
-                    st, clk, score = "pre", "", tm_m.group(1) if tm_m else ""
-
-                items.append({
-                    "day": day_key, "league": lg, "state": st, "date": lbl,
-                    "score": score, "clock": clk, "h_name": hn, "h_logo": hi,
-                    "a_name": an, "a_logo": ai, "channels": get_sats(lg, [(ch, comm)])
-                })
-            if items:
-                break
+            items.append({
+                "day": day_key, "league": lg, "state": st, "date": lbl,
+                "score": score, "clock": clk, "h_name": hn, "h_logo": hi,
+                "a_name": an, "a_logo": ai, "channels": get_sats(lg, [(ch, comm)])
+            })
         except Exception:
             pass
     return items
