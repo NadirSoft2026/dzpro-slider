@@ -73,10 +73,10 @@
       "Team2": "زاخو",
       "Team1Logo": "https://img.btolat.com/teamslogo/18734.png?v=194",
       "Team2Logo": "https://img.btolat.com/teamslogo/11534.png?v=259",
-      "Period": 0,
-      "Kickoff": "31/12 12:15",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
+      "Score2": 1
     },
     {
       "Id": 7,
@@ -86,10 +86,10 @@
       "Team2": "الكهرباء",
       "Team1Logo": "https://img.btolat.com/teamslogo/11521.png?v=22",
       "Team2Logo": "https://img.btolat.com/teamslogo/11523.png?v=713",
-      "Period": 0,
-      "Kickoff": "31/12 12:15",
-      "Score1": 0,
-      "Score2": 0
+      "Period": 1,
+      "Kickoff": "none",
+      "Score1": 1,
+      "Score2": 1
     },
     {
       "Id": 8,
@@ -125,8 +125,8 @@
       "Team2": "الرمثا",
       "Team1Logo": "https://img.btolat.com/teamslogo/38773.png?v=851",
       "Team2Logo": "https://img.btolat.com/teamslogo/12211.png?v=839",
-      "Period": 0,
-      "Kickoff": "31/12 13:00",
+      "Period": 1,
+      "Kickoff": "none",
       "Score1": 0,
       "Score2": 0
     },
