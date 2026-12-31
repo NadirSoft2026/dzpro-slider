@@ -1,6 +1,120 @@
 {
-  "updated_at": "2026-12-31 15:12",
+  "updated_at": "2026-12-31 15:14",
   "timezone": "GMT+1",
-  "count": 0,
-  "matches": []
+  "count": 7,
+  "matches": [
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "Saudi Pro League",
+      "title": "Al Ettifaq vs Al Fayha",
+      "home": "Al Ettifaq",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/8363.png",
+      "away": "Al Fayha",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/21827.png",
+      "score": "1 - 0",
+      "date": "31/12",
+      "channels": [
+        "🛰️ Check 7°W / 19.2°E / 13°E / IPTV"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "Saudi Pro League",
+      "title": "Al Kholood vs Al Hazem",
+      "home": "Al Kholood",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/22028.png",
+      "away": "Al Hazem",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/21964.png",
+      "score": "16:10",
+      "date": "31/12",
+      "channels": [
+        "🛰️ Check 7°W / 19.2°E / 13°E / IPTV"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "Saudi Pro League",
+      "title": "Al Ittihad vs Al Taawoun",
+      "home": "Al Ittihad",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/2276.png",
+      "away": "Al Taawoun",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/18459.png",
+      "score": "18:00",
+      "date": "31/12",
+      "channels": [
+        "🛰️ Check 7°W / 19.2°E / 13°E / IPTV"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "Premier League",
+      "title": "Leeds vs Everton",
+      "home": "Leeds",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/357.png",
+      "away": "Everton",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/368.png",
+      "score": "21:00",
+      "date": "01/01",
+      "channels": [
+        "📺 USA Net",
+        "📺 Universo"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "Saudi Pro League",
+      "title": "Abha vs Al Fateh",
+      "home": "Abha",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/21833.png",
+      "away": "Al Fateh",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/13033.png",
+      "score": "13:50",
+      "date": "01/01",
+      "channels": [
+        "🛰️ Check 7°W / 19.2°E / 13°E / IPTV"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "Saudi Pro League",
+      "title": "Neom SC vs Al Ahli",
+      "home": "Neom SC",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/130899.png",
+      "away": "Al Ahli",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/8346.png",
+      "score": "15:00",
+      "date": "01/01",
+      "channels": [
+        "🛰️ Check 7°W / 19.2°E / 13°E / IPTV"
+      ]
+    },
+    {
+      "day": "tomorrow",
+      "state": "pre",
+      "status": "Upcoming",
+      "league": "Saudi Pro League",
+      "title": "Al Nassr vs Al Hilal",
+      "home": "Al Nassr",
+      "home_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/817.png",
+      "away": "Al Hilal",
+      "away_logo": "http://a.espncdn.com/i/teamlogos/soccer/500/929.png",
+      "score": "17:30",
+      "date": "01/01",
+      "channels": [
+        "🛰️ Check 7°W / 19.2°E / 13°E / IPTV"
+      ]
+    }
+  ]
 }
