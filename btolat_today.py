@@ -1,4 +1,4 @@
-import json, html, re, time, os
+import json, html, re, time
 from datetime import datetime, timedelta, timezone
 import requests
 import cloudscraper
@@ -14,9 +14,12 @@ DOMAIN = "".join(["www.", "btolat", ".com"])
 BASE = P_HTTP + DOMAIN
 SEC = P_HTTPS + DOMAIN
 SVG_NS = P_HTTP + "".join(["www.", "w3", ".org", "/2000/svg"])
-ESPN_ALL = P_HTTPS + "".join(["site.api.", "espn", ".com", "/apis/site/v2/sports/soccer/all/scoreboard?dates="])
-S365_AR = P_HTTPS + "".join(["webws.", "365scores", ".com", "/web/games/allscores/?appTypeId=5&langId=27&timezoneName=Africa/Algiers&userCountryId=131&sports=1"])
-S365_EN = P_HTTPS + "".join(["webws.", "365scores", ".com", "/web/games/allscores/?appTypeId=5&langId=1&timezoneName=Africa/Algiers&userCountryId=131&sports=1"])
+
+# مسارات كاملة مقسمة لمنع الاختصار
+S365_BASE = P_HTTPS + "".join(["webws.", "365scores", ".com"])
+S365_AR = S365_BASE + "/web/games/allscores/?appTypeId=5&langId=27&timezoneName=Africa/Algiers&userCountryId=131&sports=1"
+S365_EN = S365_BASE + "/web/games/allscores/?appTypeId=5&langId=1&timezoneName=Africa/Algiers&userCountryId=131&sports=1"
+ESPN_ALL = P_HTTPS + "".join(["site.api.", "espn", ".com"]) + "/apis/site/v2/sports/soccer/all/scoreboard?dates="
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -29,12 +32,10 @@ def norm_ar(s):
     return s.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه").replace("ى", "ي").replace("ال", "").strip()
 
 def build_official_abbr_map(dt_obj):
-    """جلب الرموز المختصرة الرسمية (abbreviation) للأندية من بطولاتها في 365Scores و ESPN"""
     abbr_map = {}
     d_365 = dt_obj.strftime("%d/%m/%Y")
     d_espn = dt_obj.strftime("%Y%m%d")
 
-    # 1. ربط الاسم العربي بالرمز المختصر الرسمي من البطولات في 365Scores (عربي + إنجليزي)
     try:
         r_ar = requests.get(f"{S365_AR}&startDate={d_365}&endDate={d_365}", headers=HEADERS, timeout=12).json()
         r_en = requests.get(f"{S365_EN}&startDate={d_365}&endDate={d_365}", headers=HEADERS, timeout=12).json()
@@ -58,7 +59,6 @@ def build_official_abbr_map(dt_obj):
     except Exception as e:
         print("365 abbr err:", e)
 
-    # 2. جلب الرموز المختصرة الرسمية من ESPN
     try:
         r_es = requests.get(f"{ESPN_ALL}{d_espn}&limit=300", headers=HEADERS, timeout=12).json()
         for ev in r_es.get("events", []):
@@ -75,7 +75,6 @@ def build_official_abbr_map(dt_obj):
     return abbr_map
 
 def get_team_official_code(ar_name, team_url, abbr_map):
-    # 1. البحث في خريطة الرموز الرسمية المجلوبة من البطولات
     c_ar = norm_ar(ar_name)
     if c_ar in abbr_map:
         return abbr_map[c_ar]
@@ -83,7 +82,6 @@ def get_team_official_code(ar_name, team_url, abbr_map):
         if len(k) >= 4 and (k in c_ar or c_ar in k):
             return v
 
-    # 2. استخراج الرمز من رابط الفريق في بطولات (مثل /team/real-madrid-123 -> RMA)
     if team_url:
         slug = team_url.rstrip("/").split("/")[-1]
         words = [w for w in re.findall(r'[a-zA-Z]+', slug) if w.lower() not in {"fc", "sc", "al", "el", "club"}]
