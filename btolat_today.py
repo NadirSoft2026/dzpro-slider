@@ -12,42 +12,110 @@ P_HTTP = "".join(["ht", "tp", "://"])
 P_HTTPS = "".join(["ht", "tps", "://"])
 ESPN_API = P_HTTPS + "".join(["site.api.", "espn", ".com", "/apis/site/v2/sports/soccer/"])
 LSTV_URL = P_HTTPS + "".join(["www.", "livesoccertv", ".com", "/schedules/"])
-YS_URL = P_HTTPS + "".join(["www.", "yalla", "-shoot", ".com"])
+BTOLAT_URL = P_HTTPS + "".join(["www.", "btolat", ".com", "/match-score?d="])
 SVG_NS = P_HTTP + "".join(["www.", "w3", ".org", "/2000/svg"])
 
+# قائمة شاملة لأهم البطولات العالمية والعربية
 LEAGUES = [
     ("eng.1", "Premier League"),
+    ("eng.2", "EFL Championship"),
     ("esp.1", "LaLiga"),
     ("ita.1", "Serie A"),
     ("ger.1", "Bundesliga"),
     ("fra.1", "Ligue 1"),
     ("uefa.champions", "UEFA Champions League"),
     ("uefa.europa", "UEFA Europa League"),
+    ("uefa.europa.conf", "UEFA Conference League"),
     ("ksa.1", "Saudi Pro League"),
+    ("egy.1", "Egyptian Premier League"),
+    ("egy.cup", "Egypt Cup"),
+    ("mar.1", "Botola Pro"),
+    ("alg.1", "Ligue 1 Algeria"),
+    ("uae.1", "UAE Pro League"),
+    ("qat.1", "Qatar Stars League"),
+    ("caf.champions", "CAF Champions League"),
+    ("caf.confed", "CAF Confederation Cup"),
     ("caf.nations", "Africa Cup of Nations"),
+    ("afc.champions", "AFC Champions League"),
 ]
 
-# قاموس ترجمة مبسط لربط أسماء الفرق الإنجليزية بالعربية لجلب المعلق
+# قاموس مرن يقبل أكثر من صيغة لاسم الفريق بالعربية
 TEAM_AR_MAP = {
-    "arsenal": "ارسنال", "liverpool": "ليفربول", "manchester city": "مانشستر سيتي",
-    "man city": "مانشستر سيتي", "manchester united": "مانشستر يونايتد", "man united": "مانشستر يونايتد",
-    "chelsea": "تشيلسي", "tottenham": "توتنهام", "aston villa": "استون فيلا",
-    "newcastle": "نيوكاسل", "real madrid": "ريال مدريد", "barcelona": "برشلونة",
-    "atletico madrid": "اتلتيكو مدريد", "athletic club": "اتلتيك بلباو", "real sociedad": "ريال سوسيداد",
-    "villarreal": "فياريال", "real betis": "ريال بيتيس", "sevilla": "اشبيلية",
-    "inter": "انتر", "milan": "ميلان", "ac milan": "ميلان", "juventus": "يوفنتوس",
-    "napoli": "نابولي", "roma": "روما", "lazio": "لاتسيو", "atalanta": "اتالانتا",
-    "bayern": "بايرن", "dortmund": "دورتموند", "leverkusen": "ليفركوزن",
-    "psg": "باريس", "paris": "باريس", "marseille": "مارسيليا", "lyon": "ليون",
-    "monaco": "موناكو", "lille": "ليل", "al hilal": "الهلال", "al nassr": "النصر",
-    "al ittihad": "الاتحاد", "al ahli": "الاهلي", "al shabab": "الشباب",
-    "algeria": "الجزائر", "egypt": "مصر", "morocco": "المغرب", "tunisia": "تونس"
+    "arsenal": ["ارسنال"],
+    "liverpool": ["ليفربول"],
+    "manchester city": ["مانشستر سيتي"],
+    "man city": ["مانشستر سيتي"],
+    "manchester united": ["مانشستر يونايتد"],
+    "man united": ["مانشستر يونايتد"],
+    "chelsea": ["تشيلسي"],
+    "tottenham": ["توتنهام"],
+    "aston villa": ["استون فيلا"],
+    "newcastle": ["نيوكاسل"],
+    "real madrid": ["ريال مدريد"],
+    "barcelona": ["برشلونة", "برشلونه"],
+    "atletico madrid": ["اتلتيكو مدريد"],
+    "athletic club": ["اتلتيك بلباو"],
+    "real sociedad": ["ريال سوسيداد"],
+    "villarreal": ["فياريال"],
+    "real betis": ["ريال بيتيس"],
+    "sevilla": ["اشبيلية", "اشبيليه"],
+    "inter": ["انتر"],
+    "milan": ["ميلان"],
+    "juventus": ["يوفنتوس"],
+    "napoli": ["نابولي"],
+    "roma": ["روما"],
+    "lazio": ["لاتسيو"],
+    "atalanta": ["اتالانتا"],
+    "bayern": ["بايرن"],
+    "dortmund": ["دورتموند"],
+    "leverkusen": ["ليفركوزن"],
+    "psg": ["باريس"],
+    "paris": ["باريس"],
+    "marseille": ["مارسيليا"],
+    "lyon": ["ليون"],
+    "monaco": ["موناكو"],
+    "lille": ["ليل"],
+    "al hilal": ["الهلال"],
+    "al nassr": ["النصر"],
+    "al ittihad": ["الاتحاد", "اتحاد جدة", "اتحاد جده"],
+    "al ahli": ["الاهلي", "اهلي جدة", "اهلي جده"],
+    "al shabab": ["الشباب"],
+    "al ettifaq": ["الاتفاق"],
+    "al fayha": ["الفيحاء"],
+    "al taawoun": ["التعاون"],
+    "al kholood": ["الخلود"],
+    "al hazem": ["الحزم"],
+    "al qadsiah": ["القادسية", "القادسيه"],
+    "al fateh": ["الفتح"],
+    "al raed": ["الرائد"],
+    "damac": ["ضمك"],
+    "al okhdood": ["الاخدود"],
+    "al orubah": ["العروبة", "العروبه"],
+    "al riyadh": ["الرياض"],
+    "al wehda": ["الوحدة", "الوحده"],
+    "al khaleej": ["الخليج"],
+    "pyramids": ["بيراميدز"],
+    "national bank": ["البنك الاهلي"],
+    "zamalek": ["الزمالك"],
+    "enppi": ["انبي", "الشرقية انبي"],
+    "al ahly": ["الاهلي"],
+    "al masry": ["المصري"],
+    "ismaily": ["الاسماعيلي"],
+    "ceramica": ["سيراميكا"],
+    "algeria": ["الجزائر"],
+    "egypt": ["مصر"],
+    "morocco": ["المغرب"],
+    "tunisia": ["تونس"],
 }
 
-# ربط كل قناة بقمرها الصناعي (كل قناة وحدها بدون ترددات)
 SAT_MAP = {
     "bein sports": "7°W / 26°E",
     "ssc": "26°E",
+    "thmanyah": "26°E",
+    "ثمانية": "26°E",
+    "on sport": "7°W",
+    "أون سبورت": "7°W",
+    "اون سبورت": "7°W",
     "ad sports": "7°W / 26°E",
     "canal+ sport": "13°E / 19.2°E",
     "canal+": "19.2°E / 13°E",
@@ -68,7 +136,6 @@ SAT_MAP = {
     "programme national": "7°W / 22°W"
 }
 
-# كل قناة منفصلة في سطر مستقل لكل بطولة
 LEAGUE_SATS = {
     "Premier League": [
         "🛰️ beIN Sports HD 1 (7°W / 26°E)",
@@ -115,6 +182,12 @@ LEAGUE_SATS = {
         "🛰️ Canal+ Sport (13°E)",
         "🛰️ Sport TV 1 (30°W)"
     ],
+    "Egyptian Premier League": [
+        "🛰️ OnTime Sports 1 (7°W)"
+    ],
+    "Egypt Cup": [
+        "🛰️ OnTime Sports 1 (7°W)"
+    ],
     "Africa Cup of Nations": [
         "🛰️ ENTV Programme National (7°W / 22°W)",
         "🛰️ beIN Sports MAX 1 (7°W / 26°E)",
@@ -125,51 +198,69 @@ LEAGUE_SATS = {
 sc = cloudscraper.create_scraper(browser={'browser': 'chrome', 'platform': 'windows', 'mobile': False})
 
 def clean_ar(txt):
-    txt = txt.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه").replace("ى", "ي")
-    return txt.strip()
+    return txt.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه").replace("ى", "ي").strip()
 
-def get_arabic_commentators():
-    """جلب أسماء المعلقين والقنوات العربية من الموقع العربي"""
+def get_btolat_commentators(dt_obj):
+    """جلب القنوات والمعلقين من btolat.com بدقة"""
     ar_data = []
+    d_param = dt_obj.strftime("%m.%d.%Y")
     try:
-        r = sc.get(YS_URL, timeout=15)
+        r = sc.get(f"{BTOLAT_URL}{d_param}", timeout=20)
         if r.status_code != 200:
+            print(f"Btolat status {r.status_code} for {d_param}")
             return ar_data
         soup = BeautifulSoup(r.text, "html.parser")
-        for m in soup.select(".match-container, .AY_Match, .match-event, a[title]"):
-            txt = clean_ar(m.get_text(" ", strip=True))
-            if len(txt) < 10:
+        for ft in soup.find_all("div", class_="match-footer"):
+            box = ft.parent
+            if not box:
                 continue
-            # استخراج اسم المعلق والقناة من أيقونات أو نصوص البطاقة
-            comm = ""
-            ch = ""
-            for sp in m.find_all(["span", "div", "li", "i"]):
-                stxt = sp.get_text(strip=True)
-                if not stxt or len(stxt) > 45:
-                    continue
-                if any(k in stxt.lower() for k in ["bein", "ssc", "بي ان", "الرياضية", "أبو ظبي", "ابوظبي", "الكأس", "الجزائرية"]):
-                    ch = stxt
-                elif sp.find("i", class_=re.compile("mic|comment|user")) or "معلق" in stxt:
-                    comm = stxt.replace("المعلق :", "").replace("معلق :", "").strip()
-            if txt and (comm or ch):
-                ar_data.append({"text": txt, "channel": ch, "commentator": comm})
+            tms = box.find_all("a", class_="team")
+            if len(tms) < 2:
+                continue
+            t1 = clean_ar((tms[0].find("span") or tms[0]).get_text(strip=True))
+            t2 = clean_ar((tms[1].find("span") or tms[1]).get_text(strip=True))
+
+            # استخراج أزواج (القناة + المعلق) من footer
+            pairs = []
+            interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
+            if interps:
+                for i in range(0, len(interps), 2):
+                    ch = interps[i]
+                    cm = interps[i + 1] if (i + 1) < len(interps) else ""
+                    if cm == "غير محدد":
+                        cm = ""
+                    pairs.append((ch, cm))
+            else:
+                pts = [p.strip() for p in ft.get_text("|", strip=True).split("|") if p.strip()]
+                if pts:
+                    ch = pts[0]
+                    cm = pts[1] if len(pts) > 1 and pts[1] != "غير محدد" else ""
+                    pairs.append((ch, cm))
+
+            if pairs:
+                ar_data.append({"t1": t1, "t2": t2, "pairs": pairs})
     except Exception as e:
-        print("Arabic source err:", e)
+        print("Btolat err:", e)
+    print(f"Btolat fetched {len(ar_data)} matches with commentators for {d_param}")
     return ar_data
 
 def find_arabic_info(h_en, a_en, ar_list):
     h_low, a_low = h_en.lower(), a_en.lower()
-    h_ar = next((v for k, v in TEAM_AR_MAP.items() if k in h_low), "")
-    a_ar = next((v for k, v in TEAM_AR_MAP.items() if k in a_low), "")
-    if not h_ar and not a_ar:
+    h_variants = next((v for k, v in TEAM_AR_MAP.items() if k in h_low), [])
+    a_variants = next((v for k, v in TEAM_AR_MAP.items() if k in a_low), [])
+    if not h_variants and not a_variants:
         return None
+
     for item in ar_list:
-        t = item["text"]
-        if (h_ar and h_ar in t) and (a_ar and a_ar in t):
+        t_all = f"{item['t1']} {item['t2']}"
+        h_match = any(v in t_all for v in h_variants)
+        a_match = any(v in t_all for v in a_variants)
+        if h_match and a_match:
             return item
-        if (h_ar and h_ar in t) or (a_ar and a_ar in t):
-            if item["commentator"]:
-                return item
+    for item in ar_list:
+        t_all = f"{item['t1']} {item['t2']}"
+        if any(v in t_all for v in h_variants) or any(v in t_all for v in a_variants):
+            return item
     return None
 
 def format_channel_with_sat(ch_name):
@@ -219,11 +310,12 @@ def find_channels_for_match(h_name, a_name, lstv_map):
             return chs
     return []
 
-def scrape_all(dt_obj, day_key, ar_list):
+def scrape_all(dt_obj, day_key):
     items = []
     date_str = dt_obj.strftime("%Y%m%d")
     lbl = dt_obj.strftime("%d/%m")
     lstv_map = get_livesoccertv_channels(dt_obj)
+    ar_list = get_btolat_commentators(dt_obj)
 
     for slug, lg_name in LEAGUES:
         url = f"{ESPN_API}{slug}/scoreboard?dates={date_str}"
@@ -269,15 +361,15 @@ def scrape_all(dt_obj, day_key, ar_list):
                     st, clock_txt, score = "pre", "", match_time
 
                 chs = []
-                # 1. جلب المعلق والقناة العربية من المصدر العربي
+                # 1. إضافة كل قناة عربية ومعلقها من btolat في سطر مستقل
                 ar_info = find_arabic_info(hn, an, ar_list)
                 if ar_info:
-                    if ar_info.get("commentator"):
-                        chs.append(f"🎙️ المعلق: {ar_info['commentator']}")
-                    if ar_info.get("channel"):
-                        chs.append(f"🛰️ {ar_info['channel']} (7°W / 26°E)")
+                    for ch_ar, cm_ar in ar_info["pairs"]:
+                        sat_tag = "(7°W)" if ("أون" in ch_ar or "اون" in ch_ar or "on" in ch_ar.lower()) else "(26°E / 7°W)"
+                        cm_txt = f" 🎙️ {cm_ar}" if cm_ar else ""
+                        chs.append(f"📺 {ch_ar} {sat_tag}{cm_txt}")
 
-                # 2. جلب القنوات الأجنبية كل قناة وحدها
+                # 2. إضافة القنوات الأجنبية (كل قناة وحدها بدون تردد)
                 lstv_chs = find_channels_for_match(hn, an, lstv_map)
                 if lstv_chs:
                     chs.extend(lstv_chs)
@@ -310,9 +402,8 @@ def scrape_all(dt_obj, day_key, ar_list):
 
     return items
 
-ar_list = get_arabic_commentators()
-today_m = scrape_all(now, "today", ar_list)
-tom_m = scrape_all(tom, "tomorrow", ar_list)
+today_m = scrape_all(now, "today")
+tom_m = scrape_all(tom, "tomorrow")
 all_m = today_m + tom_m
 
 SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
