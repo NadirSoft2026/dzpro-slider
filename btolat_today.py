@@ -59,11 +59,12 @@ def is_wanted_league(lg):
         return False
     return any(a in lg for a in ALLOWED_LEAGUES)
 
+def ltr_line(txt):
+    return f"\u202A{txt}\u202C"
+
 def get_sats(lg, pairs):
     sats = []
     for ch, comm in pairs:
-        if comm and comm != "غير محدد":
-            sats.append(f"🎙️ المعلق: {comm}")
         if ch and ch != "غير محدد":
             if "ثمانية" in ch or "thmanyah" in ch.lower() or "ssc" in ch.lower():
                 orb = "(26°E / IPTV)"
@@ -71,34 +72,38 @@ def get_sats(lg, pairs):
                 orb = "(7°W)"
             else:
                 orb = "(7°W / 26°E)"
-            sats.append(f"📺 {ch} {orb}")
+
+            comm_part = f" | 🎙️ {comm}" if (comm and comm != "غير محدد") else ""
+            sats.append(ltr_line(f"📺 {ch} {orb}{comm_part}"))
+        elif comm and comm != "غير محدد":
+            sats.append(ltr_line(f"🎙️ {comm}"))
 
     if "الإنجليزي" in lg or "الانجليزي" in lg or "تشامبيونشيب" in lg:
-        sats += ["🛰️ Canal+ Sport (13°E)", "🛰️ Sport 1 (4°W)", "🛰️ DAZN 1 PT (30°W)"]
+        sats += [ltr_line("🛰️ Canal+ Sport (13°E)"), ltr_line("🛰️ Sport 1 (4°W)"), ltr_line("🛰️ DAZN 1 PT (30°W)")]
     elif "الإسباني" in lg or "الاسباني" in lg:
-        sats += ["🛰️ Movistar LaLiga (19.2°E)", "🛰️ Eleven Sports 1 (13°E)", "🛰️ ONE Sport (4°W)"]
+        sats += [ltr_line("🛰️ Movistar LaLiga (19.2°E)"), ltr_line("🛰️ Eleven Sports 1 (13°E)"), ltr_line("🛰️ ONE Sport (4°W)")]
     elif "الإيطالي" in lg or "الايطالي" in lg:
-        sats += ["🛰️ Sky Sport Calcio (13°E)", "🛰️ Sport TV 2 (30°W)", "🛰️ ONE 2 Sport (4°W)"]
+        sats += [ltr_line("🛰️ Sky Sport Calcio (13°E)"), ltr_line("🛰️ Sport TV 2 (30°W)"), ltr_line("🛰️ ONE 2 Sport (4°W)")]
     elif "الفرنسي" in lg:
-        sats += ["🛰️ DAZN 1 FR (19.2°E)", "🛰️ 5 Sport (4°W)"]
+        sats += [ltr_line("🛰️ DAZN 1 FR (19.2°E)"), ltr_line("🛰️ 5 Sport (4°W)")]
     elif "الألماني" in lg or "الالماني" in lg:
-        sats += ["🛰️ Sky Sport Bundesliga (19.2°E)", "🛰️ Sport 2 (4°W)"]
+        sats += [ltr_line("🛰️ Sky Sport Bundesliga (19.2°E)"), ltr_line("🛰️ Sport 2 (4°W)")]
     elif "الهولندي" in lg:
-        sats += ["🛰️ ESPN NL (19.2°E / 23.5°E)", "🛰️ Sport TV (30°W)"]
+        sats += [ltr_line("🛰️ ESPN NL (19.2°E / 23.5°E)"), ltr_line("🛰️ Sport TV (30°W)")]
     elif "السعودي" in lg or "الملك" in lg:
-        sats += ["🛰️ SSC 1 HD (26°E)", "🛰️ Canal+ Sport (13°E)", "🛰️ Sport TV 1 (30°W)"]
+        sats += [ltr_line("🛰️ SSC 1 HD (26°E)"), ltr_line("🛰️ Canal+ Sport (13°E)"), ltr_line("🛰️ Sport TV 1 (30°W)")]
     elif "الجزائري" in lg or "الجزائر" in lg:
-        sats += ["🛰️ ENTV Programme National (7°W / 22°W)"]
+        sats += [ltr_line("🛰️ ENTV Programme National (7°W / 22°W)")]
     elif "المصري" in lg or "مصر" in lg:
-        sats += ["🛰️ OnTime Sports 1 (7°W)"]
+        sats += [ltr_line("🛰️ OnTime Sports 1 (7°W)")]
     elif "المغربي" in lg or "الاحترافية" in lg or "العرش" in lg:
-        sats += ["🛰️ Arryadia HD (7°W / 13°E / 26°E)"]
+        sats += [ltr_line("🛰️ Arryadia HD (7°W / 13°E / 26°E)")]
     elif "التونسي" in lg or "تونس" in lg:
-        sats += ["🛰️ Watania 1 / 2 (7°W / 26°E)"]
+        sats += [ltr_line("🛰️ Watania 1 / 2 (7°W / 26°E)")]
     elif "القطري" in lg or "نجوم" in lg or "الأمير" in lg:
-        sats += ["🛰️ Alkass One HD (7°W / 26°E)"]
+        sats += [ltr_line("🛰️ Alkass One HD (7°W / 26°E)")]
     else:
-        sats += ["🛰️ beIN Sports HD (7°W / 26°E)", "🛰️ Canal+ Sport (13°E / 19.2°E)", "🛰️ Sport TV 1 (30°W)"]
+        sats += [ltr_line("🛰️ beIN Sports HD (7°W / 26°E)"), ltr_line("🛰️ Canal+ Sport (13°E / 19.2°E)"), ltr_line("🛰️ Sport TV 1 (30°W)")]
 
     return list(dict.fromkeys(sats))
 
@@ -143,13 +148,16 @@ def scrape_day(dt_obj, day_key, is_today=False):
     soup = BeautifulSoup(html_text, "html.parser")
     for ft in soup.find_all("div", class_="match-footer"):
         box = ft.parent
-        if not box: continue
+        if not box:
+            continue
         tms = box.find_all("a", class_="team")
-        if len(tms) < 2: continue
+        if len(tms) < 2:
+            continue
 
         h2 = box.find_previous("h2")
         lg = h2.get_text(strip=True) if h2 else "مباراة"
-        if not is_wanted_league(lg): continue
+        if not is_wanted_league(lg):
+            continue
 
         hn = (tms[0].find("span") or tms[0]).get_text(strip=True)
         an = (tms[1].find("span") or tms[1]).get_text(strip=True)
@@ -160,12 +168,15 @@ def scrape_day(dt_obj, day_key, is_today=False):
         if hi.startswith("/"): hi = BASE_URL + hi
         if ai.startswith("/"): ai = BASE_URL + ai
 
-        s1 = (box.find("div", class_="team1Score") or BeautifulSoup("", "html.parser")).get_text(strip=True)
-        s2 = (box.find("div", class_="team2Score") or BeautifulSoup("", "html.parser")).get_text(strip=True)
+        s1_el = box.find("div", class_="team1Score")
+        s2_el = box.find("div", class_="team2Score")
+        s1 = s1_el.get_text(strip=True) if s1_el else ""
+        s2 = s2_el.get_text(strip=True) if s2_el else ""
 
         ft_txt = ft.get_text(" ", strip=True)
         head_txt = box.get_text(" ", strip=True).replace(ft_txt, "").strip()
-        bdg = (box.find("span", class_="status-badge") or BeautifulSoup("", "html.parser")).get_text(strip=True)
+        bdg_el = box.find("span", class_="status-badge")
+        bdg = bdg_el.get_text(strip=True) if bdg_el else ""
 
         min_m = re.search(r"(\d+\+?\s*')", head_txt)
         time_m = re.search(r'(\d{1,2}:\d{2}\s*[مص])', head_txt)
@@ -212,6 +223,9 @@ for ev in all_m:
 print("Btolat Counts -> Live:", len(live_m), "Today:", len(today_m), "Tomorrow:", len(tom_m))
 with open("template.html", "r", encoding="utf-8") as f:
     tpl = f.read()
+
+# ضبط اتجاه قائمة القنوات من اليسار إلى اليمين تلقائياً دون الحاجة لتعديل template.html
+tpl = tpl.replace('id="modalChannels"', 'id="modalChannels" dir="ltr" style="text-align:left;"')
 
 out = (tpl.replace("__TIME__", now.strftime("%H:%M"))
           .replace("__LIVE_COUNT__", str(len(live_m)))
