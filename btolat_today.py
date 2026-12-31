@@ -28,6 +28,58 @@ HEADERS = {
     "Referer": SEC + "/"
 }
 
+# معرفات البطولات الرسمية في 365Scores (إنجلترا 1+2، إسبانيا 1، إيطاليا 1، ألمانيا 1، فرنسا 1، هولندا 1)
+ALLOWED_COMP_IDS = {
+    7,    # Premier League (England 1)
+    8,    # Championship (England 2)
+    11,   # LaLiga (Spain 1)
+    17,   # Serie A (Italy 1)
+    25,   # Bundesliga (Germany 1)
+    35,   # Ligue 1 (France 1)
+    57,   # Eredivisie (Netherlands 1)
+}
+
+# الكلمات المفتاحية للبطولات القارية والعالمية والأوروبية الخمس + هولندا
+CONTINENTAL_KEYWORDS = [
+    # أوروبا (UEFA)
+    "أبطال أوروبا", "الدوري الأوروبي", "دوري المؤتمر", "أمم أوروبا", "دوري الأمم الأوروبية", "السوبر الأوروبي",
+    "champions league", "europa league", "conference league", "uefa", "euro ", "nations league",
+    # أفريقيا (CAF)
+    "أبطال أفريقيا", "أبطال إفريقيا", "الكونفدرالية", "أمم أفريقيا", "أمم إفريقيا", "السوبر الأفريقي", "السوبر الإفريقي", "الشان",
+    "caf ", "africa cup", "afcon", "confederation cup",
+    # آسيا (AFC)
+    "أبطال آسيا", "كأس آسيا", "كأس الاتحاد الآسيوي", "النخبة الآسيوية",
+    "afc ", "asian cup",
+    # العالم (FIFA)
+    "كأس العالم", "مونديال", "إنتركونتيننتال", "القارات",
+    "world cup", "club world cup", "intercontinental", "fifa"
+]
+
+# استبعاد أي بطولات شباب أو سيدات أو وديات
+EXCLUDE_KEYWORDS = ["شباب", "ناشئين", "سيدات", "رديف", "ودية", "u17", "u19", "u20", "u21", "u23", "women", "youth", "friendly", "friendlies"]
+
+def is_wanted_competition(comp_id=None, lg_ar="", lg_en=""):
+    full_txt = f"{lg_ar} {lg_en}".lower()
+    if any(ex in full_txt for ex in EXCLUDE_KEYWORDS):
+        return False
+    if comp_id in ALLOWED_COMP_IDS:
+        return True
+    # التحقق من الدوريات الستة بالاسم الدقيق (من btolat)
+    ar_exact = [
+        "الدوري الإنجليزي", "الدوري الانجليزي", "تشامبيونشيب", "دوري البطولة الإنجليزية",
+        "الدوري الإسباني", "الدوري الاسباني",
+        "الدوري الإيطالي", "الدوري الايطالي",
+        "الدوري الألماني", "الدوري الالماني",
+        "الدوري الفرنسي",
+        "الدوري الهولندي"
+    ]
+    if any(k in lg_ar for k in ar_exact):
+        return True
+    # التحقق من جميع البطولات القارية والعالمية
+    if any(k in full_txt for k in CONTINENTAL_KEYWORDS):
+        return True
+    return False
+
 def norm_ar(s):
     s = s.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه").replace("ى", "ي")
     return re.sub(r'\bال', '', s).strip()
@@ -45,12 +97,44 @@ def get_official_abbr(comp):
             return parts[0][:3].upper()
     return comp.get("name", "TBD")[:3].upper()
 
+def get_sats(lg, pairs):
+    sats = []
+    for ch, comm in pairs:
+        if ch:
+            c_txt = f" 🎙️ {comm}" if (comm and comm != "غير محدد") else ""
+            sats.append(f"📺 {ch} (7°W / 26°E){c_txt}")
+        elif comm and comm != "غير محدد":
+            sats.append(f"🎙️ {comm}")
+
+    low = lg.lower()
+    if "الإنجليزي" in lg or "الانجليزي" in lg or "تشامبيونشيب" in lg or "championship" in low or "premier" in low:
+        sats += ["🛰️ beIN Sports HD 1/2 (7°W / 26°E)", "🛰️ Canal+ Sport (13°E)", "🛰️ Sport 1 (4°W)", "🛰️ DAZN 1 PT (30°W)"]
+    elif "الإسباني" in lg or "الاسباني" in lg or "laliga" in low:
+        sats += ["🛰️ beIN Sports HD 3 (7°W / 26°E)", "🛰️ Movistar LaLiga (19.2°E)", "🛰️ Eleven Sports 1 (13°E)", "🛰️ ONE Sport (4°W)"]
+    elif "الإيطالي" in lg or "الايطالي" in lg or "serie a" in low:
+        sats += ["🛰️ AD Sports Premium 1 (7°W / IPTV)", "🛰️ Sky Sport Calcio (13°E)", "🛰️ Sport TV 2 (30°W)", "🛰️ ONE 2 Sport (4°W)"]
+    elif "الفرنسي" in lg or "ligue 1" in low:
+        sats += ["🛰️ beIN Sports HD 4 (7°W / 26°E)", "🛰️ DAZN 1 FR (19.2°E)", "🛰️ 5 Sport (4°W)"]
+    elif "الألماني" in lg or "الالماني" in lg or "bundesliga" in low:
+        sats += ["🛰️ beIN Sports HD 5 (7°W / 26°E)", "🛰️ Sky Sport Bundesliga (19.2°E)", "🛰️ Sport 2 (4°W)"]
+    elif "الهولندي" in lg or "eredivisie" in low:
+        sats += ["🛰️ ESPN NL (19.2°E / 23.5°E)", "🛰️ Sport TV (30°W)"]
+    elif "أفريقيا" in lg or "إفريقيا" in lg or "caf" in low or "afcon" in low:
+        sats += ["🛰️ beIN Sports MAX (7°W / 26°E)", "🛰️ ENTV Programme National (7°W / 22°W)", "🛰️ Sport 1 (4°W)"]
+    elif "آسيا" in lg or "الآسيوي" in lg or "afc" in low:
+        sats += ["🛰️ beIN Sports AFC (7°W / 26°E)", "🛰️ SSC 1 HD (26°E)"]
+    else:
+        sats += ["🛰️ beIN Sports HD (7°W / 26°E)", "🛰️ Canal+ Sport (13°E / 19.2°E)", "🛰️ Sport TV 1 (30°W)", "🛰️ 5 Sport (4°W)"]
+
+    return list(dict.fromkeys(sats))
+
 def get_365_data(dt_obj, day_key):
     d_fmt = dt_obj.strftime("%d/%m/%Y")
     lbl = dt_obj.strftime("%d/%m")
-    abbr_map, en_by_id, fallback_items = {}, {}, []
+    abbr_map, en_by_id, en_comps, fallback_items = {}, {}, {}, []
     try:
         r_en = requests.get(f"{S365_EN}&startDate={d_fmt}&endDate={d_fmt}", headers=HEADERS, timeout=15).json()
+        en_comps = {c["id"]: c["name"] for c in r_en.get("competitions", [])}
         for g in r_en.get("games", []):
             for side in ("homeCompetitor", "awayCompetitor"):
                 c = g.get(side, {})
@@ -58,11 +142,14 @@ def get_365_data(dt_obj, day_key):
                     en_by_id[c["id"]] = get_official_abbr(c)
 
         r_ar = requests.get(f"{S365_AR}&startDate={d_fmt}&endDate={d_fmt}", headers=HEADERS, timeout=15).json()
-        comps = {c["id"]: c["name"] for c in r_ar.get("competitions", [])}
+        comps_ar = {c["id"]: c["name"] for c in r_ar.get("competitions", [])}
         tv_ar = {t["id"]: t["name"] for t in r_ar.get("tvNetworks", [])}
 
         for g in r_ar.get("games", []):
-            lg = comps.get(g.get("competitionId"), "مباراة")
+            cid_comp = g.get("competitionId")
+            lg_ar = comps_ar.get(cid_comp, "مباراة")
+            lg_en = en_comps.get(cid_comp, "")
+
             hc, ac = g.get("homeCompetitor", {}), g.get("awayCompetitor", {})
             hid, aid = hc.get("id"), ac.get("id")
             hn_ar, an_ar = hc.get("name", ""), ac.get("name", "")
@@ -70,6 +157,10 @@ def get_365_data(dt_obj, day_key):
             an = en_by_id.get(aid) or get_official_abbr(ac)
             if hn_ar: abbr_map[norm_ar(hn_ar)] = hn
             if an_ar: abbr_map[norm_ar(an_ar)] = an
+
+            # تطبيق الفلتر الصارم للبطولات الـ 7 فقط
+            if not is_wanted_competition(cid_comp, lg_ar, lg_en):
+                continue
 
             sg = g.get("statusGroup", 2)
             s1, s2 = max(0, int(hc.get("score", 0))), max(0, int(ac.get("score", 0)))
@@ -81,9 +172,9 @@ def get_365_data(dt_obj, day_key):
 
             pairs = [(tv_ar[tid], "غير محدد") for tid in g.get("tvNetworks", []) if tid in tv_ar]
             fallback_items.append({
-                "day": day_key, "league": lg, "state": st, "date": lbl,
+                "day": day_key, "league": lg_ar, "state": st, "date": lbl,
                 "score": score, "clock": clk, "h_name": hn, "h_logo": f"{LOGO_CDN}{hid or 0}",
-                "a_name": an, "a_logo": f"{LOGO_CDN}{aid or 0}", "channels": get_sats(lg, pairs)
+                "a_name": an, "a_logo": f"{LOGO_CDN}{aid or 0}", "channels": get_sats(lg_ar, pairs)
             })
     except Exception as e:
         print("365 err:", e)
@@ -101,31 +192,6 @@ def team_to_code(ar_name, href, abbr_map):
         if words: return words[0][:3].upper()
     return ar_name
 
-def get_sats(lg, pairs):
-    sats = []
-    for ch, comm in pairs:
-        if ch:
-            c_txt = f" 🎙️ {comm}" if (comm and comm != "غير محدد") else ""
-            sats.append(f"📺 {ch} (7°W / 26°E){c_txt}")
-        elif comm and comm != "غير محدد":
-            sats.append(f"🎙️ {comm}")
-
-    if "الجزائر" in lg: sats += ["🛰️ ENTV Programme National (7°W / 22°W)"]
-    elif "الإنجليزي" in lg or "الانجليزي" in lg: sats += ["🛰️ Canal+ Sport (13°E)", "🛰️ Sport 1 (4°W)", "🛰️ DAZN 1 PT (30°W)"]
-    elif "الإسباني" in lg or "الاسباني" in lg: sats += ["🛰️ Movistar LaLiga (19.2°E)", "🛰️ Eleven Sports 1 (13°E)", "🛰️ ONE Sport (4°W)"]
-    elif "الإيطالي" in lg or "الايطالي" in lg: sats += ["🛰️ Sky Sport Calcio (13°E)", "🛰️ Sport TV 2 (30°W)", "🛰️ ONE 2 Sport (4°W)"]
-    elif "الفرنسي" in lg: sats += ["🛰️ DAZN 1 FR (19.2°E)", "🛰️ 5 Sport (4°W)"]
-    elif "الألماني" in lg or "الالماني" in lg: sats += ["🛰️ Sky Sport Bundesliga (19.2°E)", "🛰️ Sport 2 (4°W)"]
-    elif "أبطال" in lg or "ابطال" in lg: sats += ["🛰️ Canal+ Sport (13°E / 19.2°E)", "🛰️ Sport TV 1 (30°W)", "🛰️ 5 Sport (4°W)"]
-    elif "السعودي" in lg: sats += ["🛰️ SSC 1 HD (26°E)", "🛰️ Canal+ Sport (13°E)", "🛰️ Sport TV 1 (30°W)"]
-    elif "مصر" in lg or "المصري" in lg: sats += ["🛰️ OnTime Sports 1 (7°W)"]
-    elif "العراقي" in lg: sats += ["🛰️ Al Iraqiya Sports (7°W / 26°E)"]
-    elif "الأردني" in lg or "الاردني" in lg: sats += ["🛰️ Jordan Sport HD (7°W / 26°E)"]
-
-    if not sats:
-        sats = ["🛰️ beIN Sports (7°W / 26°E)", "🛰️ Canal+ Sport (13°E)", "🛰️ Sport TV (30°W)"]
-    return list(dict.fromkeys(sats))
-
 def to_gmt1(t):
     m = re.search(r'(\d{1,2}):(\d{2})\s*([مص]?)', t)
     if not m: return t
@@ -140,7 +206,6 @@ def scrape_day(sc, dt_obj, day_key):
     abbr_map, fallback_items = get_365_data(dt_obj, day_key)
     items = []
 
-    # 1. المحاولة الأساسية من btolat لجلب المعلقين والحالات
     for getter in (lambda u: sc.get(u, headers=HEADERS, timeout=15), lambda u: requests.get(u, headers=HEADERS, timeout=15)):
         try:
             r = getter(f"{SEC}/match-score?d={d_param}")
@@ -153,6 +218,11 @@ def scrape_day(sc, dt_obj, day_key):
                     if len(tms) < 2: continue
                     h2 = box.find_previous("h2")
                     lg = h2.get_text(strip=True) if h2 else "مباراة"
+
+                    # تطبيق نفس الفلتر على بطولات btolat
+                    if not is_wanted_competition(None, lg, ""):
+                        continue
+
                     hn = team_to_code((tms[0].find("span") or tms[0]).get_text(strip=True), tms[0].get("href", ""), abbr_map)
                     an = team_to_code((tms[1].find("span") or tms[1]).get_text(strip=True), tms[1].get("href", ""), abbr_map)
                     img1, img2 = tms[0].find("img"), tms[1].find("img")
@@ -182,7 +252,6 @@ def scrape_day(sc, dt_obj, day_key):
         except Exception:
             pass
 
-    # 2. إذا حظر btolat خادم GitHub، نستخدم البيانات العربية الجاهزة تلقائياً حتى لا يتوقف التحديث أبداً
     if not items:
         items = fallback_items
 
@@ -202,7 +271,7 @@ for ev in all_m:
     st = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>' if ev["state"] == "in" else ('<div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div>' if ev["state"] == "post" else '<div class="upcoming">قادمة</div>')
     cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}" data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
 
-print("Counts -> Live:", sum(1 for m in all_m if m["state"] == "in"), "Today:", len(today_m), "Tomorrow:", len(tom_m))
+print("Filtered Counts -> Live:", sum(1 for m in all_m if m["state"] == "in"), "Today:", len(today_m), "Tomorrow:", len(tom_m))
 with open("template.html", "r", encoding="utf-8") as f:
     tpl = f.read()
 
@@ -210,7 +279,7 @@ out = (tpl.replace("__TIME__", now.strftime("%H:%M"))
           .replace("__LIVE_COUNT__", str(sum(1 for m in all_m if m["state"] == "in")))
           .replace("__TODAY_COUNT__", str(len(today_m)))
           .replace("__TOM_COUNT__", str(len(tom_m)))
-          .replace("__CARDS__", cards if cards else '<div style="text-align:center;padding:30px;color:#94a3b8;">لا توجد مباريات حالياً.</div>'))
+          .replace("__CARDS__", cards if cards else '<div style="text-align:center;padding:30px;color:#94a3b8;">لا توجد مباريات في البطولات المحددة حالياً.</div>'))
 
 with open("matches.html", "w", encoding="utf-8") as f:
     f.write(out)
