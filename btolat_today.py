@@ -1,7 +1,7 @@
 import json, html, re, time
 from datetime import datetime, timedelta, timezone
 import requests
-import cloudscraper
+from curl_cffi import requests as c_requests
 from bs4 import BeautifulSoup
 
 gmt1 = timezone(timedelta(hours=1))
@@ -19,7 +19,6 @@ PROXY_1 = P_HTTPS + "".join(["api.codetabs", ".com/v1/proxy?quest="])
 PROXY_2 = P_HTTPS + "".join(["api.allorigins", ".win/raw?url="])
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
     "Accept-Language": "ar,en;q=0.9",
     "Referer": SEC_URL + "/"
@@ -106,11 +105,11 @@ def to_gmt1(t):
     elif p == "ص" and h == 12: h = 0
     return f"{(h - 1) % 24:02d}:{mn:02d}"
 
-def fetch_btolat_page(sc, target_url):
+def fetch_btolat_page(target_url):
     base_target = target_url.split("#")[0]
     attempts = [
-        lambda: sc.get(base_target, headers=HEADERS, timeout=15),
-        lambda: requests.get(base_target, headers=HEADERS, timeout=15),
+        lambda: c_requests.get(base_target, impersonate="chrome124", headers=HEADERS, timeout=15),
+        lambda: c_requests.get(base_target, impersonate="safari15_5", headers=HEADERS, timeout=15),
         lambda: requests.get(PROXY_1 + requests.utils.quote(base_target), timeout=20),
         lambda: requests.get(PROXY_2 + requests.utils.quote(base_target), timeout=20),
     ]
@@ -122,6 +121,9 @@ def fetch_btolat_page(sc, target_url):
         except Exception:
             pass
     return ""
+    
+    #-------------2--------------
+
 def scrape_day(sc, dt_obj, day_key, is_today=False):
     d_param = dt_obj.strftime("%m.%d.%Y")
     lbl = dt_obj.strftime("%d/%m")
