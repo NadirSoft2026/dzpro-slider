@@ -1,4 +1,5 @@
 import json
+import html as html_mod
 from datetime import datetime, timedelta, timezone
 from bs4 import BeautifulSoup
 
@@ -11,9 +12,10 @@ with open("matches.html", "r", encoding="utf-8") as f:
 feed = []
 for card in soup.select(".match-card"):
     day = card.get("data-day", "today")
-    state = card.get("data-state", "pre")  # pre, in, post
+    state = card.get("data-state", "pre")
     title = card.get("data-title", "")
-    channels = json.loads(html_mod.unescape(card.get("data-channels", "[]")))   
+    channels = json.loads(html_mod.unescape(card.get("data-channels", "[]")))
+
     league_el = card.select_one(".league-top")
     score_el = card.select_one(".score")
     date_el = card.select_one(".date-tag")
@@ -49,4 +51,4 @@ output = {
 with open("topMatches", "w", encoding="utf-8") as f:
     json.dump(output, f, ensure_ascii=False, indent=2)
 
-print("Generated topMatches with", len(feed), "matches.")
+print("Generated topMatches with", len(feed), "matches.")   
