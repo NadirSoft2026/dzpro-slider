@@ -1,8 +1,24 @@
 {
-  "updated_at": "2027-01-01 15:59",
+  "updated_at": "2027-01-01 16:01",
   "timezone": "GMT+1",
   "count": 52,
   "matches": [
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "كأس مصر",
+      "title": "الأهلي × منتخب السويس بتروجيت",
+      "home": "الأهلي",
+      "home_logo": "http://img.btolat.com/teamslogo/8883.png?v=675",
+      "away": "منتخب السويس بتروجيت",
+      "away_logo": "http://img.btolat.com/teamslogo/8947.png?v=266",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 On Sport (7W) | 🎙️ مؤمن حسن"
+      ]
+    },
     {
       "day": "today",
       "state": "in",
@@ -18,6 +34,134 @@
       "channels": [
         "📺 Thmanyah 2 (26E) | 🎙️ خالد المديفر",
         "📺 Thmanyah App (26E) | 🎙️ عبدالله الحربي"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "دوري الدرجة الأولى الإنجليزي",
+      "title": "برمنجهام سيتي × بورتسموث",
+      "home": "برمنجهام سيتي",
+      "home_logo": "http://img.btolat.com/teamslogo/9039.png?v=119",
+      "away": "بورتسموث",
+      "away_logo": "http://img.btolat.com/teamslogo/9314.png?v=185",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 Sky Sports+ (19.2E)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "دوري الدرجة الأولى الإنجليزي",
+      "title": "بريستول سيتي × وست هام يونايتد",
+      "home": "بريستول سيتي",
+      "home_logo": "http://img.btolat.com/teamslogo/9066.png?v=677",
+      "away": "وست هام يونايتد",
+      "away_logo": "http://img.btolat.com/teamslogo/9427.png?v=173",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 Sky Sports+ (19.2E)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "دوري الدرجة الأولى الإنجليزي",
+      "title": "ديربي كاونتي × بلاكبيرن روفرز",
+      "home": "ديربي كاونتي",
+      "home_logo": "http://img.btolat.com/teamslogo/9133.png?v=28",
+      "away": "بلاكبيرن روفرز",
+      "away_logo": "http://img.btolat.com/teamslogo/9044.png?v=405",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 Sky Sports+ (19.2E)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "دوري الدرجة الأولى الإنجليزي",
+      "title": "ميدلسبروه × بريستون نورث إند",
+      "home": "ميدلسبروه",
+      "home_logo": "http://img.btolat.com/teamslogo/9274.png?v=352",
+      "away": "بريستون نورث إند",
+      "away_logo": "http://img.btolat.com/teamslogo/9317.png?v=131",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 Sky Sports+ (19.2E)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "دوري الدرجة الأولى الإنجليزي",
+      "title": "ساوثهامبتون × كارديف سيتي",
+      "home": "ساوثهامبتون",
+      "home_logo": "http://img.btolat.com/teamslogo/9363.png?v=36",
+      "away": "كارديف سيتي",
+      "away_logo": "http://img.btolat.com/teamslogo/9083.png?v=742",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 Sky Sports+ (19.2E)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "دوري الدرجة الأولى الإنجليزي",
+      "title": "واتفورد × كوينز بارك رينجرز",
+      "home": "واتفورد",
+      "home_logo": "http://img.btolat.com/teamslogo/9423.png?v=630",
+      "away": "كوينز بارك رينجرز",
+      "away_logo": "http://img.btolat.com/teamslogo/9318.png?v=478",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 Sky Sports+ (19.2E)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "دوري الدرجة الأولى الإنجليزي",
+      "title": "وست بروميتش × ستوك سيتي",
+      "home": "وست بروميتش",
+      "home_logo": "http://img.btolat.com/teamslogo/9426.png?v=442",
+      "away": "ستوك سيتي",
+      "away_logo": "http://img.btolat.com/teamslogo/9378.png?v=379",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 Sky Sports+ (19.2E)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "دوري الدرجة الأولى الإنجليزي",
+      "title": "ريكسهام × بولتون واندررز",
+      "home": "ريكسهام",
+      "home_logo": "http://img.btolat.com/teamslogo/9453.png?v=852",
+      "away": "بولتون واندررز",
+      "away_logo": "http://img.btolat.com/teamslogo/9048.png?v=519",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 BEIN SPORTS 1 (7W) | 🎙️ باسم الزير"
       ]
     },
     {
@@ -49,22 +193,6 @@
         "📺 Canal+ Extra 1 Polska HD (13E)",
         "📺 Canal+ Foot HD (19.2E)",
         "📺 Canal+ Live 1 France HD (19.2E)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "كأس مصر",
-      "title": "الأهلي × منتخب السويس بتروجيت",
-      "home": "الأهلي",
-      "home_logo": "http://img.btolat.com/teamslogo/8883.png?v=675",
-      "away": "منتخب السويس بتروجيت",
-      "away_logo": "http://img.btolat.com/teamslogo/8947.png?v=266",
-      "score": "16:00",
-      "date": "01/01",
-      "channels": [
-        "📺 On Sport (7W) | 🎙️ مؤمن حسن"
       ]
     },
     {
@@ -137,91 +265,11 @@
       "state": "pre",
       "status": "Upcoming",
       "league": "دوري الدرجة الأولى الإنجليزي",
-      "title": "برمنجهام سيتي × بورتسموث",
-      "home": "برمنجهام سيتي",
-      "home_logo": "http://img.btolat.com/teamslogo/9039.png?v=119",
-      "away": "بورتسموث",
-      "away_logo": "http://img.btolat.com/teamslogo/9314.png?v=185",
-      "score": "16:00",
-      "date": "01/01",
-      "channels": [
-        "📺 Sky Sports+ (19.2E)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "دوري الدرجة الأولى الإنجليزي",
-      "title": "بريستول سيتي × وست هام يونايتد",
-      "home": "بريستول سيتي",
-      "home_logo": "http://img.btolat.com/teamslogo/9066.png?v=677",
-      "away": "وست هام يونايتد",
-      "away_logo": "http://img.btolat.com/teamslogo/9427.png?v=173",
-      "score": "16:00",
-      "date": "01/01",
-      "channels": [
-        "📺 Sky Sports+ (19.2E)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "دوري الدرجة الأولى الإنجليزي",
-      "title": "ديربي كاونتي × بلاكبيرن روفرز",
-      "home": "ديربي كاونتي",
-      "home_logo": "http://img.btolat.com/teamslogo/9133.png?v=28",
-      "away": "بلاكبيرن روفرز",
-      "away_logo": "http://img.btolat.com/teamslogo/9044.png?v=405",
-      "score": "16:00",
-      "date": "01/01",
-      "channels": [
-        "📺 Sky Sports+ (19.2E)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "دوري الدرجة الأولى الإنجليزي",
-      "title": "ميدلسبروه × بريستون نورث إند",
-      "home": "ميدلسبروه",
-      "home_logo": "http://img.btolat.com/teamslogo/9274.png?v=352",
-      "away": "بريستون نورث إند",
-      "away_logo": "http://img.btolat.com/teamslogo/9317.png?v=131",
-      "score": "16:00",
-      "date": "01/01",
-      "channels": [
-        "📺 Sky Sports+ (19.2E)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "دوري الدرجة الأولى الإنجليزي",
       "title": "نورويتش سيتي × لينكولن سيتي",
       "home": "نورويتش سيتي",
       "home_logo": "http://img.btolat.com/teamslogo/9296.png?v=793",
       "away": "لينكولن سيتي",
       "away_logo": "http://img.btolat.com/teamslogo/9247.png?v=432",
-      "score": "16:00",
-      "date": "01/01",
-      "channels": [
-        "📺 Sky Sports+ (19.2E)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "دوري الدرجة الأولى الإنجليزي",
-      "title": "ساوثهامبتون × كارديف سيتي",
-      "home": "ساوثهامبتون",
-      "home_logo": "http://img.btolat.com/teamslogo/9363.png?v=36",
-      "away": "كارديف سيتي",
-      "away_logo": "http://img.btolat.com/teamslogo/9083.png?v=742",
       "score": "16:00",
       "date": "01/01",
       "channels": [
@@ -242,54 +290,6 @@
       "date": "01/01",
       "channels": [
         "📺 Sky Sports+ (19.2E)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "دوري الدرجة الأولى الإنجليزي",
-      "title": "واتفورد × كوينز بارك رينجرز",
-      "home": "واتفورد",
-      "home_logo": "http://img.btolat.com/teamslogo/9423.png?v=630",
-      "away": "كوينز بارك رينجرز",
-      "away_logo": "http://img.btolat.com/teamslogo/9318.png?v=478",
-      "score": "16:00",
-      "date": "01/01",
-      "channels": [
-        "📺 Sky Sports+ (19.2E)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "دوري الدرجة الأولى الإنجليزي",
-      "title": "وست بروميتش × ستوك سيتي",
-      "home": "وست بروميتش",
-      "home_logo": "http://img.btolat.com/teamslogo/9426.png?v=442",
-      "away": "ستوك سيتي",
-      "away_logo": "http://img.btolat.com/teamslogo/9378.png?v=379",
-      "score": "16:00",
-      "date": "01/01",
-      "channels": [
-        "📺 Sky Sports+ (19.2E)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "دوري الدرجة الأولى الإنجليزي",
-      "title": "ريكسهام × بولتون واندررز",
-      "home": "ريكسهام",
-      "home_logo": "http://img.btolat.com/teamslogo/9453.png?v=852",
-      "away": "بولتون واندررز",
-      "away_logo": "http://img.btolat.com/teamslogo/9048.png?v=519",
-      "score": "16:00",
-      "date": "01/01",
-      "channels": [
-        "📺 BEIN SPORTS 1 (7W) | 🎙️ باسم الزير"
       ]
     },
     {
