@@ -34,7 +34,7 @@ jobs:
           git config user.email "bot@github.com"
           python3 btolat_today.py
           python3 build_launcher_feed.py
-          git add matches.html topMatches matchStats launcher_matches.json
+          git add matches.html topMatches matchStats
           [ -f los_cache_v2.json ] && git add los_cache_v2.json
           git commit -m "update matches $(date +'%H:%M')" || exit 0
           git push
