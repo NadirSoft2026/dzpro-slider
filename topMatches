@@ -1,25 +1,8 @@
 {
-  "updated_at": "2027-01-01 15:41",
+  "updated_at": "2027-01-01 15:52",
   "timezone": "GMT+1",
   "count": 52,
   "matches": [
-    {
-      "day": "today",
-      "state": "in",
-      "status": "LIVE",
-      "league": "الدوري السعودي",
-      "title": "أبها × الفتح",
-      "home": "أبها",
-      "home_logo": "http://img.btolat.com/teamslogo/14988.png?v=303",
-      "away": "الفتح",
-      "away_logo": "http://img.btolat.com/teamslogo/14996.png?v=99",
-      "score": "2 - 0",
-      "date": "01/01",
-      "channels": [
-        "📺 Thmanyah 3 (26E) | 🎙️ منير العتيبي",
-        "📺 Thmanyah App (26E) | 🎙️ منير العتيبي"
-      ]
-    },
     {
       "day": "today",
       "state": "in",
@@ -30,7 +13,7 @@
       "home_logo": "http://img.btolat.com/teamslogo/19865.png?v=794",
       "away": "الأهلي السعودي",
       "away_logo": "http://img.btolat.com/teamslogo/14990.png?v=930",
-      "score": "0 - 1",
+      "score": "1 - 1",
       "date": "01/01",
       "channels": [
         "📺 Thmanyah 2 (26E) | 🎙️ خالد المديفر",
@@ -82,6 +65,23 @@
       "date": "01/01",
       "channels": [
         "📺 On Sport (7W) | 🎙️ مؤمن حسن"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "post",
+      "status": "FT",
+      "league": "الدوري السعودي",
+      "title": "أبها × الفتح",
+      "home": "أبها",
+      "home_logo": "http://img.btolat.com/teamslogo/14988.png?v=303",
+      "away": "الفتح",
+      "away_logo": "http://img.btolat.com/teamslogo/14996.png?v=99",
+      "score": "2 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 Thmanyah 3 (26E) | 🎙️ منير العتيبي",
+        "📺 Thmanyah App (26E) | 🎙️ منير العتيبي"
       ]
     },
     {
