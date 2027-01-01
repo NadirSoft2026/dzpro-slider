@@ -187,6 +187,36 @@ function tickClock() {
 }
 setInterval(tickClock, 1000);
 
+// ═══ تحديث النتيجة لحظياً (API-Football) ═══
+var API_KEY = "ضع_API_KEY_هنا";
+function refreshScore() {
+    fetch("https://v3.football.api-sports.io/fixtures?live=all", {
+        headers: {"x-apisports-key": API_KEY}
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (!data.response || data.response.length === 0) return;
+        var allCards = document.querySelectorAll('.match-card');
+        data.response.forEach(function(m) {
+            var home = m.teams.home.name;
+            var away = m.teams.away.name;
+            var score = m.goals.home + " - " + m.goals.away;
+            for (var i = 0; i < allCards.length; i++) {
+                var title = allCards[i].getAttribute('data-title') || '';
+                if (title.indexOf(home) >= 0 && title.indexOf(away) >= 0) {
+                    var scoreEl = allCards[i].querySelector('.score');
+                    if (scoreEl) scoreEl.textContent = score;
+                    break;
+                }
+            }
+        });
+    })
+    .catch(function(){});
+}
+setInterval(refreshScore, 15000);
+refreshScore();
+
+// ═══ TV Remote Navigation (D-Pad) ═══
 document.addEventListener('keydown', function(e) {
     var focused = document.activeElement;
 
