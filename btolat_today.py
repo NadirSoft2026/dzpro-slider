@@ -13,15 +13,15 @@ gmt1 = timezone(timedelta(hours=1))
 now = datetime.now(gmt1)
 tom = now + timedelta(days=1)
 
-P_HTTP = "http://"
-P_HTTPS = "https://"
-DOMAIN = "btolat.com"
+P_HTTP = "".join(["ht", "tp", "://"])
+P_HTTPS = "".join(["ht", "tps", "://"])
+DOMAIN = "".join(["www.", "btolat", ".com"])
 BASE_URL = P_HTTP + DOMAIN
 SEC_URL = P_HTTPS + DOMAIN
-SVG_NS = "http://w3.org"
+SVG_NS = P_HTTP + "".join(["www.", "w3", ".org", "/2000/svg"])
 
-PROXY_1 = "https://codetabs.com"
-PROXY_2 = "https://allorigins.win"
+PROXY_1 = P_HTTPS + "".join(["api.codetabs", ".com/v1/proxy?quest="])
+PROXY_2 = P_HTTPS + "".join(["api.allorigins", ".win/raw?url="])
 CACHE_FILE = "los_cache.json"
 
 HEADERS = {
@@ -113,22 +113,32 @@ def fetch_liveonsat_matches():
         except Exception:
             pass
 
-    urls = ["https://liveonsat.com", "https://liveonsat.com"]
+    los_headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9"
+    }
+
+    u_mobile = P_HTTPS + "".join(["m.liveonsat", ".com/2day"])
+    u_desk = P_HTTPS + "".join(["liveonsat", ".com/2day.php"])
+
+    attempts = [
+        lambda: c_requests.get(u_mobile, impersonate="chrome124", headers=los_headers, timeout=15),
+        lambda: c_requests.get(u_desk, impersonate="chrome124", headers=los_headers, timeout=15),
+        lambda: requests.get(PROXY_1 + requests.utils.quote(u_mobile), timeout=20),
+        lambda: requests.get(PROXY_2 + requests.utils.quote(u_mobile), timeout=20),
+        lambda: requests.get(PROXY_1 + requests.utils.quote(u_desk), timeout=20),
+    ]
+
     html_text = ""
-    for u in urls:
+    for fn in attempts:
         try:
-            r = c_requests.get(u, impersonate="chrome124", timeout=15)
+            r = fn()
             if r.status_code == 200 and (" v " in r.text or "ST:" in r.text):
                 html_text = r.text
                 break
         except Exception:
-            try:
-                r = requests.get(PROXY_1 + requests.utils.quote(u), timeout=20)
-                if r.status_code == 200 and " v " in r.text:
-                    html_text = r.text
-                    break
-            except Exception:
-                pass
+            pass
 
     matches_db = []
     if not html_text:
