@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 15:00",
+  "updated_at": "2027-01-01 15:01",
   "timezone": "GMT+1",
   "count": 51,
   "matches": [
@@ -18,6 +18,23 @@
       "channels": [
         "📺 Thmanyah 3 (26E) | 🎙️ منير العتيبي",
         "📺 Thmanyah App (26E) | 🎙️ منير العتيبي"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "الدوري السعودي",
+      "title": "نيوم × الأهلي السعودي",
+      "home": "نيوم",
+      "home_logo": "http://img.btolat.com/teamslogo/19865.png?v=794",
+      "away": "الأهلي السعودي",
+      "away_logo": "http://img.btolat.com/teamslogo/14990.png?v=930",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 Thmanyah 2 (26E) | 🎙️ خالد المديفر",
+        "📺 Thmanyah App (26E) | 🎙️ عبدالله الحربي"
       ]
     },
     {
@@ -66,23 +83,6 @@
       "date": "01/01",
       "channels": [
         "📺 On Sport (7W) | 🎙️ مؤمن حسن"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "الدوري السعودي",
-      "title": "نيوم × الأهلي السعودي",
-      "home": "نيوم",
-      "home_logo": "http://img.btolat.com/teamslogo/19865.png?v=794",
-      "away": "الأهلي السعودي",
-      "away_logo": "http://img.btolat.com/teamslogo/14990.png?v=930",
-      "score": "15:00",
-      "date": "01/01",
-      "channels": [
-        "📺 Thmanyah 2 (26E) | 🎙️ خالد المديفر",
-        "📺 Thmanyah App (26E) | 🎙️ عبدالله الحربي"
       ]
     },
     {
