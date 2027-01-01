@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 15:20",
+  "updated_at": "2027-01-01 15:25",
   "timezone": "GMT+1",
   "count": 51,
   "matches": [
@@ -35,22 +35,6 @@
       "channels": [
         "📺 Thmanyah 2 (26E) | 🎙️ خالد المديفر",
         "📺 Thmanyah App (26E) | 🎙️ عبدالله الحربي"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "in",
-      "status": "LIVE",
-      "league": "دوري الدرجة الأولى الإنجليزي",
-      "title": "ميلوول × ولفرهامبتون",
-      "home": "ميلوول",
-      "home_logo": "http://img.btolat.com/teamslogo/9276.png?v=816",
-      "away": "ولفرهامبتون",
-      "away_logo": "http://img.btolat.com/teamslogo/9446.png?v=746",
-      "score": "2 - 0",
-      "date": "01/01",
-      "channels": [
-        "📺 BEIN SPORTS 1 (7W) | 🎙️ محمد بركات"
       ]
     },
     {
@@ -100,6 +84,22 @@
       "channels": [
         "📺 Thmanyah 1 (26E) | 🎙️ سليمان الشريف",
         "📺 Thmanyah App (26E) | 🎙️ فهد العتيبي"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "post",
+      "status": "FT",
+      "league": "دوري الدرجة الأولى الإنجليزي",
+      "title": "ميلوول × ولفرهامبتون",
+      "home": "ميلوول",
+      "home_logo": "http://img.btolat.com/teamslogo/9276.png?v=816",
+      "away": "ولفرهامبتون",
+      "away_logo": "http://img.btolat.com/teamslogo/9446.png?v=746",
+      "score": "2 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 BEIN SPORTS 1 (7W) | 🎙️ محمد بركات"
       ]
     },
     {
