@@ -131,6 +131,7 @@ def fetch_btolat_page(target_url):
         except Exception:
             pass
     return ""
+
 def scrape_day(dt_obj, day_key, is_today=False):
     d_param = dt_obj.strftime("%m.%d.%Y")
     lbl = dt_obj.strftime("%d/%m")
@@ -181,6 +182,14 @@ def scrape_day(dt_obj, day_key, is_today=False):
         min_m = re.search(r"(\d+\+?\s*')", head_txt)
         time_m = re.search(r'(\d{1,2}:\d{2}\s*[مص])', head_txt)
 
+        # حساب وقت البداية (GMT+1) للساعة الحية
+        start_time = ""
+        if time_m:
+            h, mn, p = int(time_m.group(1)), int(time_m.group(2)), time_m.group(3)
+            if p == "م" and h < 12: h += 12
+            elif p == "ص" and h == 12: h = 0
+            start_time = f"{(h - 1) % 24:02d}:{mn:02d}"
+
         if "تأجلت" in head_txt:
             st, clk, score = "pre", "", "تأجلت"
         elif "انتهت" in head_txt:
@@ -201,7 +210,8 @@ def scrape_day(dt_obj, day_key, is_today=False):
         items.append({
             "day": day_key, "league": lg, "state": st, "date": lbl,
             "score": score, "clock": clk, "h_name": hn, "h_logo": hi,
-            "a_name": an, "a_logo": ai, "channels": get_sats(lg, pairs)
+            "a_name": an, "a_logo": ai, "channels": get_sats(lg, pairs),
+            "start_time": start_time
         })
 
     items.sort(key=lambda x: 0 if x["state"] == "in" else 1)
@@ -218,14 +228,14 @@ SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circl
 cards = ""
 for ev in all_m:
     st = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>' if ev["state"] == "in" else ('<div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div>' if ev["state"] == "post" else '<div class="upcoming">قادمة</div>')
-    cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}" data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
+    data_start = f' data-start="{ev.get("start_time","")}"' if ev["state"] == "in" and ev.get("start_time") else ''
+    cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}"{data_start} data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
 
-print("Btolat Counts -> Live:", len(live_m), "Today:", len(today_m), "Tomorrow:", len(tom_m))
+print("DZ Pro Player -> Live:", len(live_m), "Today:", len(today_m), "Tomorrow:", len(tom_m))
 with open("template.html", "r", encoding="utf-8") as f:
     tpl = f.read()
 
-# ضبط اتجاه قائمة القنوات من اليسار إلى اليمين تلقائياً دون الحاجة لتعديل template.html
-tpl = tpl.replace('id="modalChannels"', 'id="modalChannels" dir="ltr" style="text-align:left;"')
+tpl = tpl.replace('id="modal-channels-list"', 'id="modal-channels-list" dir="ltr" style="text-align:left;"')
 
 out = (tpl.replace("__TIME__", now.strftime("%H:%M"))
           .replace("__LIVE_COUNT__", str(len(live_m)))
@@ -235,4 +245,4 @@ out = (tpl.replace("__TIME__", now.strftime("%H:%M"))
 
 with open("matches.html", "w", encoding="utf-8") as f:
     f.write(out)
-print("Successfully updated matches.html")
+print("Successfully updated matches.html")   
