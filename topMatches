@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 12:16",
+  "updated_at": "2027-01-01 12:21",
   "timezone": "GMT+1",
   "count": 51,
   "matches": [
@@ -16,16 +16,14 @@
       "score": "21:00",
       "date": "01/01",
       "channels": [
-        "📺 BEIN SPORTS 1 (7W / 26E) | 🎙️ علي محمد علي",
-        "🛰️ beIN Sports (7W / 26E)",
+        "📺 BEIN SPORTS 1 (7W) | 🎙️ علي محمد علي",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -42,9 +40,8 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "📺 On Sport (7W / 26E) | 🎙️ مؤمن حسن",
-        "🛰️ ON Time Sports 1/2 (7W)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "📺 On Sport (7W) | 🎙️ مؤمن حسن",
+        "🛰️ ON Time Sports 1 / ON Time Sports 2 / beIN Sports 1 HD (7W)",
         "🛰️ Canal+ Sport (13E)",
         "🛰️ Sport TV 1 (30W)"
       ]
@@ -64,10 +61,9 @@
       "channels": [
         "📺 Thmanyah 3 (26E) | 🎙️ منير العتيبي",
         "📺 Thmanyah App (26E) | 🎙️ منير العتيبي",
-        "🛰️ SSC 1-3 HD (26E)",
-        "🛰️ Thmanyah 1-3 (26E)",
+        "🛰️ SSC 1 HD / SSC 2 HD / SSC 3 HD / Thmanyah 1 / Thmanyah 2 / Thmanyah 3 (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD (7W)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -86,10 +82,9 @@
       "channels": [
         "📺 Thmanyah 2 (26E) | 🎙️ خالد المديفر",
         "📺 Thmanyah App (26E) | 🎙️ عبدالله الحربي",
-        "🛰️ SSC 1-3 HD (26E)",
-        "🛰️ Thmanyah 1-3 (26E)",
+        "🛰️ SSC 1 HD / SSC 2 HD / SSC 3 HD / Thmanyah 1 / Thmanyah 2 / Thmanyah 3 (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD (7W)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -108,10 +103,9 @@
       "channels": [
         "📺 Thmanyah 1 (26E) | 🎙️ سليمان الشريف",
         "📺 Thmanyah App (26E) | 🎙️ فهد العتيبي",
-        "🛰️ SSC 1-3 HD (26E)",
-        "🛰️ Thmanyah 1-3 (26E)",
+        "🛰️ SSC 1 HD / SSC 2 HD / SSC 3 HD / Thmanyah 1 / Thmanyah 2 / Thmanyah 3 (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD (7W)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -128,16 +122,14 @@
       "score": "13:30",
       "date": "01/01",
       "channels": [
-        "📺 BEIN SPORTS 1 (7W / 26E) | 🎙️ محمد بركات",
-        "🛰️ beIN Sports (7W / 26E)",
+        "📺 BEIN SPORTS 1 (7W) | 🎙️ محمد بركات",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -155,15 +147,13 @@
       "date": "01/01",
       "channels": [
         "📺 Sky Sports+ (28.2E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -181,15 +171,13 @@
       "date": "01/01",
       "channels": [
         "📺 Sky Sports+ (28.2E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -207,15 +195,13 @@
       "date": "01/01",
       "channels": [
         "📺 Sky Sports+ (28.2E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -233,15 +219,13 @@
       "date": "01/01",
       "channels": [
         "📺 Sky Sports+ (28.2E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -259,15 +243,13 @@
       "date": "01/01",
       "channels": [
         "📺 Sky Sports+ (28.2E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -285,15 +267,13 @@
       "date": "01/01",
       "channels": [
         "📺 Sky Sports+ (28.2E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -311,15 +291,13 @@
       "date": "01/01",
       "channels": [
         "📺 Sky Sports+ (28.2E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -337,15 +315,13 @@
       "date": "01/01",
       "channels": [
         "📺 Sky Sports+ (28.2E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -363,15 +339,13 @@
       "date": "01/01",
       "channels": [
         "📺 Sky Sports+ (28.2E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -388,16 +362,14 @@
       "score": "16:00",
       "date": "01/01",
       "channels": [
-        "📺 BEIN SPORTS 1 (7W / 26E) | 🎙️ باسم الزير",
-        "🛰️ beIN Sports (7W / 26E)",
+        "📺 BEIN SPORTS 1 (7W) | 🎙️ باسم الزير",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -414,16 +386,14 @@
       "score": "18:30",
       "date": "01/01",
       "channels": [
-        "📺 BEIN SPORTS 2 (7W / 26E) | 🎙️ أحمد البلوشي",
-        "🛰️ beIN Sports (7W / 26E)",
+        "📺 BEIN SPORTS 2 (7W) | 🎙️ أحمد البلوشي",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -440,16 +410,14 @@
       "score": "13:30",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 1 (7W / 26E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "📺 BEIN SPORTS 1 (7W)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -466,16 +434,14 @@
       "score": "16:00",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 1 (7W / 26E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "📺 BEIN SPORTS 1 (7W)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -492,16 +458,14 @@
       "score": "16:00",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 4 (7W / 26E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "📺 BEIN SPORTS 4 (7W)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -518,16 +482,14 @@
       "score": "16:00",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 2 (7W / 26E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "📺 BEIN SPORTS 2 (7W)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -544,16 +506,14 @@
       "score": "16:00",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 6 (7W / 26E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "📺 BEIN SPORTS 6 (7W)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -570,16 +530,14 @@
       "score": "16:00",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 5 (7W / 26E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "📺 BEIN SPORTS 5 (7W)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -596,16 +554,14 @@
       "score": "18:30",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 1 (7W / 26E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "📺 BEIN SPORTS 1 (7W)",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 (30W / 19.2E)",
-        "🛰️ Sky Sports (28.2E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Premier League TV HD (16E)",
-        "🛰️ Nova Sport 1 (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
         "🛰️ Sport 1 (4W)"
       ]
     },
@@ -622,13 +578,11 @@
       "score": "14:00",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 3 (7W / 26E)",
+        "📺 BEIN SPORTS 3 (7W)",
         "🛰️ Movistar LaLiga (19.2E)",
         "🛰️ Eleven Sports 1 (13E)",
         "🛰️ ONE Sport (4W)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Eurosport 2 (16E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Eurosport 2 (16E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -645,13 +599,11 @@
       "score": "16:15",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 3 (7W / 26E)",
+        "📺 BEIN SPORTS 3 (7W)",
         "🛰️ Movistar LaLiga (19.2E)",
         "🛰️ Eleven Sports 1 (13E)",
         "🛰️ ONE Sport (4W)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Eurosport 2 (16E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Eurosport 2 (16E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -668,13 +620,11 @@
       "score": "18:30",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 3 (7W / 26E)",
+        "📺 BEIN SPORTS 3 (7W)",
         "🛰️ Movistar LaLiga (19.2E)",
         "🛰️ Eleven Sports 1 (13E)",
         "🛰️ ONE Sport (4W)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Eurosport 2 (16E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Eurosport 2 (16E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -691,13 +641,11 @@
       "score": "21:00",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 1 (7W / 26E)",
+        "📺 BEIN SPORTS 1 (7W)",
         "🛰️ Movistar LaLiga (19.2E)",
         "🛰️ Eleven Sports 1 (13E)",
         "🛰️ ONE Sport (4W)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Arena Sport 2 HD (16E)",
-        "🛰️ Eurosport 2 (16E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Eurosport 2 (16E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -715,10 +663,9 @@
       "date": "02/01",
       "channels": [
         "📺 Thmanyah 1 (26E)",
-        "🛰️ SSC 1-3 HD (26E)",
-        "🛰️ Thmanyah 1-3 (26E)",
+        "🛰️ SSC 1 HD / SSC 2 HD / SSC 3 HD / Thmanyah 1 / Thmanyah 2 / Thmanyah 3 (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD (7W)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -736,10 +683,9 @@
       "date": "02/01",
       "channels": [
         "📺 Thmanyah 2 (26E)",
-        "🛰️ SSC 1-3 HD (26E)",
-        "🛰️ Thmanyah 1-3 (26E)",
+        "🛰️ SSC 1 HD / SSC 2 HD / SSC 3 HD / Thmanyah 1 / Thmanyah 2 / Thmanyah 3 (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD (7W)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -757,10 +703,9 @@
       "date": "02/01",
       "channels": [
         "📺 Thmanyah 1 (26E)",
-        "🛰️ SSC 1-3 HD (26E)",
-        "🛰️ Thmanyah 1-3 (26E)",
+        "🛰️ SSC 1 HD / SSC 2 HD / SSC 3 HD / Thmanyah 1 / Thmanyah 2 / Thmanyah 3 (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ beIN Sports 1 HD (7W)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -777,14 +722,10 @@
       "score": "12:30",
       "date": "02/01",
       "channels": [
-        "🛰️ Sky Sport Calcio (13E)",
-        "🛰️ Mediaset Premium (13E)",
+        "🛰️ Sky Sport Calcio / Mediaset Premium (13E)",
         "🛰️ Sport TV 2 (30W)",
         "🛰️ ONE 2 Sport (4W)",
-        "🛰️ Arena Sport 3 HD (16E)",
-        "🛰️ Tring Sport 1 HD (16E)",
-        "🛰️ Tring Sport 2 HD (16E)",
-        "🛰️ Eurosport 1 (16E)"
+        "🛰️ Arena Sport 3 HD / Tring Sport 1 HD / Tring Sport 2 HD / Eurosport 1 (16E)"
       ]
     },
     {
@@ -800,14 +741,10 @@
       "score": "15:00",
       "date": "02/01",
       "channels": [
-        "🛰️ Sky Sport Calcio (13E)",
-        "🛰️ Mediaset Premium (13E)",
+        "🛰️ Sky Sport Calcio / Mediaset Premium (13E)",
         "🛰️ Sport TV 2 (30W)",
         "🛰️ ONE 2 Sport (4W)",
-        "🛰️ Arena Sport 3 HD (16E)",
-        "🛰️ Tring Sport 1 HD (16E)",
-        "🛰️ Tring Sport 2 HD (16E)",
-        "🛰️ Eurosport 1 (16E)"
+        "🛰️ Arena Sport 3 HD / Tring Sport 1 HD / Tring Sport 2 HD / Eurosport 1 (16E)"
       ]
     },
     {
@@ -823,14 +760,10 @@
       "score": "15:00",
       "date": "02/01",
       "channels": [
-        "🛰️ Sky Sport Calcio (13E)",
-        "🛰️ Mediaset Premium (13E)",
+        "🛰️ Sky Sport Calcio / Mediaset Premium (13E)",
         "🛰️ Sport TV 2 (30W)",
         "🛰️ ONE 2 Sport (4W)",
-        "🛰️ Arena Sport 3 HD (16E)",
-        "🛰️ Tring Sport 1 HD (16E)",
-        "🛰️ Tring Sport 2 HD (16E)",
-        "🛰️ Eurosport 1 (16E)"
+        "🛰️ Arena Sport 3 HD / Tring Sport 1 HD / Tring Sport 2 HD / Eurosport 1 (16E)"
       ]
     },
     {
@@ -846,14 +779,10 @@
       "score": "18:00",
       "date": "02/01",
       "channels": [
-        "🛰️ Sky Sport Calcio (13E)",
-        "🛰️ Mediaset Premium (13E)",
+        "🛰️ Sky Sport Calcio / Mediaset Premium (13E)",
         "🛰️ Sport TV 2 (30W)",
         "🛰️ ONE 2 Sport (4W)",
-        "🛰️ Arena Sport 3 HD (16E)",
-        "🛰️ Tring Sport 1 HD (16E)",
-        "🛰️ Tring Sport 2 HD (16E)",
-        "🛰️ Eurosport 1 (16E)"
+        "🛰️ Arena Sport 3 HD / Tring Sport 1 HD / Tring Sport 2 HD / Eurosport 1 (16E)"
       ]
     },
     {
@@ -869,14 +798,10 @@
       "score": "20:45",
       "date": "02/01",
       "channels": [
-        "🛰️ Sky Sport Calcio (13E)",
-        "🛰️ Mediaset Premium (13E)",
+        "🛰️ Sky Sport Calcio / Mediaset Premium (13E)",
         "🛰️ Sport TV 2 (30W)",
         "🛰️ ONE 2 Sport (4W)",
-        "🛰️ Arena Sport 3 HD (16E)",
-        "🛰️ Tring Sport 1 HD (16E)",
-        "🛰️ Tring Sport 2 HD (16E)",
-        "🛰️ Eurosport 1 (16E)"
+        "🛰️ Arena Sport 3 HD / Tring Sport 1 HD / Tring Sport 2 HD / Eurosport 1 (16E)"
       ]
     },
     {
@@ -892,13 +817,11 @@
       "score": "17:00",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 8 (7W / 26E)",
+        "📺 BEIN SPORTS 8 (7W)",
         "🛰️ DAZN 1 FR (19.2E)",
         "🛰️ 5 Sport (4W)",
-        "🛰️ beIN Sports FR (16E)",
+        "🛰️ beIN Sports FR / Arena Sport 6 HD / Eurosport 1 (16E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ Arena Sport 6 HD (16E)",
-        "🛰️ Eurosport 1 (16E)",
         "🛰️ Sport TV 3 (30W)"
       ]
     },
@@ -915,13 +838,11 @@
       "score": "21:00",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 2 (7W / 26E)",
+        "📺 BEIN SPORTS 2 (7W)",
         "🛰️ DAZN 1 FR (19.2E)",
         "🛰️ 5 Sport (4W)",
-        "🛰️ beIN Sports FR (16E)",
+        "🛰️ beIN Sports FR / Arena Sport 6 HD / Eurosport 1 (16E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ Arena Sport 6 HD (16E)",
-        "🛰️ Eurosport 1 (16E)",
         "🛰️ Sport TV 3 (30W)"
       ]
     },
@@ -938,13 +859,11 @@
       "score": "21:00",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 4 (7W / 26E)",
+        "📺 BEIN SPORTS 4 (7W)",
         "🛰️ DAZN 1 FR (19.2E)",
         "🛰️ 5 Sport (4W)",
-        "🛰️ beIN Sports FR (16E)",
+        "🛰️ beIN Sports FR / Arena Sport 6 HD / Eurosport 1 (16E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ Arena Sport 6 HD (16E)",
-        "🛰️ Eurosport 1 (16E)",
         "🛰️ Sport TV 3 (30W)"
       ]
     },
@@ -961,13 +880,11 @@
       "score": "21:00",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 5 (7W / 26E)",
+        "📺 BEIN SPORTS 5 (7W)",
         "🛰️ DAZN 1 FR (19.2E)",
         "🛰️ 5 Sport (4W)",
-        "🛰️ beIN Sports FR (16E)",
+        "🛰️ beIN Sports FR / Arena Sport 6 HD / Eurosport 1 (16E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ Arena Sport 6 HD (16E)",
-        "🛰️ Eurosport 1 (16E)",
         "🛰️ Sport TV 3 (30W)"
       ]
     },
@@ -984,13 +901,11 @@
       "score": "21:00",
       "date": "02/01",
       "channels": [
-        "📺 BEIN SPORTS 6 (7W / 26E)",
+        "📺 BEIN SPORTS 6 (7W)",
         "🛰️ DAZN 1 FR (19.2E)",
         "🛰️ 5 Sport (4W)",
-        "🛰️ beIN Sports FR (16E)",
+        "🛰️ beIN Sports FR / Arena Sport 6 HD / Eurosport 1 (16E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ Arena Sport 6 HD (16E)",
-        "🛰️ Eurosport 1 (16E)",
         "🛰️ Sport TV 3 (30W)"
       ]
     },
@@ -1007,11 +922,10 @@
       "score": "14:00",
       "date": "02/01",
       "channels": [
-        "🛰️ ENTV (7W / 22W)",
+        "🛰️ ENTV Programme National / beIN Sports 1 HD (7W)",
+        "🛰️ ENTV (22W)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ Arena Sport 1 HD / Eurosport 1 (16E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -1028,11 +942,10 @@
       "score": "14:00",
       "date": "02/01",
       "channels": [
-        "🛰️ ENTV (7W / 22W)",
+        "🛰️ ENTV Programme National / beIN Sports 1 HD (7W)",
+        "🛰️ ENTV (22W)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
-        "🛰️ Arena Sport 1 HD (16E)",
-        "🛰️ Eurosport 1 (16E)",
+        "🛰️ Arena Sport 1 HD / Eurosport 1 (16E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -1049,9 +962,9 @@
       "score": "17:00",
       "date": "02/01",
       "channels": [
-        "🛰️ Arryadia HD (7W / 13E / 26E)",
-        "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ Arryadia HD / beIN Sports 1 HD (7W)",
+        "🛰️ Arryadia HD / Canal+ Sport (13E)",
+        "🛰️ Arryadia HD (26E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -1068,9 +981,9 @@
       "score": "19:00",
       "date": "02/01",
       "channels": [
-        "🛰️ Arryadia HD (7W / 13E / 26E)",
-        "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ Arryadia HD / beIN Sports 1 HD (7W)",
+        "🛰️ Arryadia HD / Canal+ Sport (13E)",
+        "🛰️ Arryadia HD (26E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -1087,9 +1000,9 @@
       "score": "19:00",
       "date": "02/01",
       "channels": [
-        "🛰️ Arryadia HD (7W / 13E / 26E)",
-        "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ Arryadia HD / beIN Sports 1 HD (7W)",
+        "🛰️ Arryadia HD / Canal+ Sport (13E)",
+        "🛰️ Arryadia HD (26E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -1106,9 +1019,9 @@
       "score": "21:00",
       "date": "02/01",
       "channels": [
-        "🛰️ Arryadia HD (7W / 13E / 26E)",
-        "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
+        "🛰️ Arryadia HD / beIN Sports 1 HD (7W)",
+        "🛰️ Arryadia HD / Canal+ Sport (13E)",
+        "🛰️ Arryadia HD (26E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -1125,9 +1038,9 @@
       "score": "14:00",
       "date": "02/01",
       "channels": [
-        "🛰️ Watania 1/2 (7W / 26E)",
+        "🛰️ Watania 1 / Watania 2 / beIN Sports 1 HD (7W)",
+        "🛰️ Watania 1 (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -1144,9 +1057,9 @@
       "score": "14:00",
       "date": "02/01",
       "channels": [
-        "🛰️ Watania 1/2 (7W / 26E)",
+        "🛰️ Watania 1 / Watania 2 / beIN Sports 1 HD (7W)",
+        "🛰️ Watania 1 (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -1163,9 +1076,9 @@
       "score": "14:00",
       "date": "02/01",
       "channels": [
-        "🛰️ Watania 1/2 (7W / 26E)",
+        "🛰️ Watania 1 / Watania 2 / beIN Sports 1 HD (7W)",
+        "🛰️ Watania 1 (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     },
@@ -1182,9 +1095,9 @@
       "score": "14:00",
       "date": "02/01",
       "channels": [
-        "🛰️ Watania 1/2 (7W / 26E)",
+        "🛰️ Watania 1 / Watania 2 / beIN Sports 1 HD (7W)",
+        "🛰️ Watania 1 (26E)",
         "🛰️ Canal+ Sport (13E)",
-        "🛰️ beIN Sports (7W / 26E)",
         "🛰️ Sport TV 1 (30W)"
       ]
     }
