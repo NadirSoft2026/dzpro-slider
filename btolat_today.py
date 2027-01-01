@@ -114,104 +114,6 @@ def to_gmt1(t):
     elif p == "ص" and h == 12: h = 0
     return f"{(h - 1) % 24:02d}:{mn:02d}"
 
-# ═══ Livescore.com API (لحظي) ═══
-def fetch_livescore(date_str):
-    """
-    date_str: YYYYMMDD
-    Returns list of matches with live data
-    """
-    url = f"https://prod-public-api.livescore.com/v1/api/react/date/soccer/{date_str}/1.00?MD=1"
-    try:
-        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
-        if r.status_code == 200:
-            return r.json()
-    except Exception:
-        pass
-    return {}
-
-def parse_livescore(data, day_key):
-    """Parse livescore JSON into our format"""
-    items = []
-    stages = data.get("Stages", [])
-    for stage in stages:
-        league_name = stage.get("Tournament", {}).get("Nm", "")
-        # Filter by allowed leagues (match English names)
-        if not is_wanted_league(league_name):
-            # Try matching English league names
-            en_leagues = [
-                "Premier League", "Championship", "La Liga", "Serie A",
-                "Bundesliga", "Ligue 1", "Eredivisie", "Roshn", "Saudi",
-                "Algerian", "Qatari", "Tunisian", "Egyptian", "Moroccan",
-                "Champions League", "Europa League", "Conference League",
-                "Africa Cup", "Champions League Africa", "AFC",
-                "World Cup", "Intercontinental"
-            ]
-            if not any(el in league_name for el in en_leagues):
-                continue
-
-        events = stage.get("Events", [])
-        for ev in events:
-            t1 = ev.get("T1", [{}])[0]
-            t2 = ev.get("T2", [{}])[0]
-            home_name = t1.get("Nm", "")
-            away_name = t2.get("Nm", "")
-            home_score = t1.get("S", 0)
-            away_score = t2.get("S", 0)
-
-            status_code = ev.get("StatusCode", "")
-            minute = ev.get("Min", "")
-
-            # Determine state
-            if status_code in ("1H", "2H", "ET", "P", "INT"):
-                st = "in"
-                clk = f"{minute}'" if minute else "الجارية الآن"
-                score = f"{home_score} - {away_score}"
-            elif status_code in ("FT", "AET", "PEN"):
-                st = "post"
-                clk = "انتهت"
-                score = f"{home_score} - {away_score}"
-            else:
-                st = "pre"
-                clk = ""
-                score = "0 - 0"
-
-            # Get start time
-            esd = ev.get("Esd", "")
-            start_time = ""
-            if esd:
-                try:
-                    dt = datetime.strptime(str(esd), "%Y%m%d%H%M%S")
-                    start_time = dt.strftime("%H:%M")
-                except:
-                    pass
-
-            # Get logos
-            home_logo = t1.get("Logo", "")
-            away_logo = t2.get("Logo", "")
-            if home_logo and home_logo.startswith("/"):
-                home_logo = "https://www.livescore.com" + home_logo
-            if away_logo and away_logo.startswith("/"):
-                away_logo = "https://www.livescore.com" + away_logo
-
-            items.append({
-                "day": day_key,
-                "league": league_name,
-                "state": st,
-                "date": day_key,
-                "score": score,
-                "clock": clk,
-                "h_name": home_name,
-                "h_logo": home_logo,
-                "a_name": away_name,
-                "a_logo": away_logo,
-                "channels": [],  # Will be filled from btolat
-                "start_time": start_time
-            })
-
-    items.sort(key=lambda x: 0 if x["state"] == "in" else 1)
-    return items
-
-# ═══ Btolat (للقنوات والمعلقين فقط) ═══
 def fetch_btolat_page(target_url):
     base_target = target_url.split("#")[0]
     attempts = [
@@ -229,20 +131,21 @@ def fetch_btolat_page(target_url):
             pass
     return ""
 
-def scrape_btolat_channels(dt_obj):
-    """Extract only channels+commentators from btolat, match by team names"""
+def scrape_day(dt_obj, day_key, is_today=False):
     d_param = dt_obj.strftime("%m.%d.%Y")
-    urls = [f"{SEC_URL}/match-score", f"{SEC_URL}/match-score?d={d_param}"]
+    lbl = dt_obj.strftime("%d/%m")
+    urls = [f"{SEC_URL}/match-score", f"{SEC_URL}/match-score?d={d_param}"] if is_today else [f"{SEC_URL}/match-score?d={d_param}"]
     html_text = ""
     for u in urls:
         html_text = fetch_btolat_page(u)
         if html_text:
             break
+
+    items = []
     if not html_text:
-        return {}
+        return items
 
     soup = BeautifulSoup(html_text, "html.parser")
-    channels_map = {}
     for ft in soup.find_all("div", class_="match-footer"):
         box = ft.parent
         if not box:
@@ -250,12 +153,58 @@ def scrape_btolat_channels(dt_obj):
         tms = box.find_all("a", class_="team")
         if len(tms) < 2:
             continue
-        hn = (tms[0].find("span") or tms[0]).get_text(strip=True)
-        an = (tms[1].find("span") or tms[1]).get_text(strip=True)
-        key = f"{hn}|{an}"
 
         h2 = box.find_previous("h2")
-        lg = h2.get_text(strip=True) if h2 else ""
+        lg = h2.get_text(strip=True) if h2 else "مباراة"
+        if not is_wanted_league(lg):
+            continue
+
+        hn = (tms[0].find("span") or tms[0]).get_text(strip=True)
+        an = (tms[1].find("span") or tms[1]).get_text(strip=True)
+
+        img1, img2 = tms[0].find("img"), tms[1].find("img")
+        hi = ((img1.get("data-src") or img1.get("src") or "") if img1 else "").replace(P_HTTPS, P_HTTP)
+        ai = ((img2.get("data-src") or img2.get("src") or "") if img2 else "").replace(P_HTTPS, P_HTTP)
+        if hi.startswith("/"): hi = BASE_URL + hi
+        if ai.startswith("/"): ai = BASE_URL + ai
+
+        s1_el = box.find("div", class_="team1Score")
+        s2_el = box.find("div", class_="team2Score")
+        s1 = s1_el.get_text(strip=True) if s1_el else ""
+        s2 = s2_el.get_text(strip=True) if s2_el else ""
+
+        ft_txt = ft.get_text(" ", strip=True)
+        head_txt = box.get_text(" ", strip=True).replace(ft_txt, "").strip()
+        bdg_el = box.find("span", class_="status-badge")
+        bdg = bdg_el.get_text(strip=True) if bdg_el else ""
+
+        min_m = re.search(r"(\d+\+?\s*')", head_txt)
+        time_m = re.search(r'(\d{1,2}:\d{2}\s*[مص])', head_txt)
+
+        start_time = to_gmt1(time_m.group(1)) if time_m else ""
+
+        if "تأجلت" in head_txt:
+            st, clk, score = "pre", "", "تأجلت"
+        elif "انتهت" in head_txt:
+            st, clk, score = "post", "انتهت", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "انتهت"
+        elif "لم تبدأ" in head_txt:
+            st, clk, score = "pre", "", to_gmt1(time_m.group(1)) if time_m else ""
+        else:
+            clk_val = min_m.group(1).strip() if min_m else (bdg or "الجارية الآن")
+            st, clk, score = "in", clk_val, f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
+
+        if st == "in" and not start_time and min_m:
+            try:
+                cur_min = int(re.search(r'(\d+)', min_m.group(1)).group(1))
+                now_gmt1 = datetime.now(timezone(timedelta(hours=1)))
+                start_h = now_gmt1.hour - (cur_min // 60)
+                start_m = now_gmt1.minute - (cur_min % 60)
+                if start_m < 0:
+                    start_m += 60
+                    start_h -= 1
+                start_time = f"{start_h:02d}:{start_m:02d}"
+            except:
+                pass
 
         interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
         pairs = [(interps[i], interps[i+1] if i+1 < len(interps) else "غير محدد") for i in range(0, len(interps), 2)]
@@ -264,49 +213,19 @@ def scrape_btolat_channels(dt_obj):
             for i in range(0, len(pts), 2):
                 pairs.append((pts[i], pts[i+1] if i+1 < len(pts) else "غير محدد"))
 
-        channels_map[key] = get_sats(lg, pairs)
+        items.append({
+            "day": day_key, "league": lg, "state": st, "date": lbl,
+            "score": score, "clock": clk, "h_name": hn, "h_logo": hi,
+            "a_name": an, "a_logo": ai, "channels": get_sats(lg, pairs),
+            "start_time": start_time
+        })
 
-    return channels_map
+    items.sort(key=lambda x: 0 if x["state"] == "in" else 1)
+    return items
 
-# ═══ Merge: livescore data + btolat channels ═══
-def merge_matches(live_items, channels_map):
-    """Match btolat channels to livescore matches by team names"""
-    for item in live_items:
-        # Try exact match
-        key = f"{item['h_name']}|{item['a_name']}"
-        if key in channels_map:
-            item["channels"] = channels_map[key]
-            continue
-        # Try partial match (name might differ slightly)
-        for bk, bv in channels_map.items():
-            b_home, b_away = bk.split("|")
-            if (b_home in item["h_name"] or item["h_name"] in b_home) and \
-               (b_away in item["a_name"] or item["a_name"] in b_away):
-                item["channels"] = bv
-                break
-        # If no match found, leave channels empty
-    return live_items
-
-# ═══ Main ═══
-today_date = now.strftime("%Y%m%d")
-tom_date = (now + timedelta(days=1)).strftime("%Y%m%d")
-
-# Fetch from livescore
-ls_today_data = fetch_livescore(today_date)
-time.sleep(1)
-ls_tom_data = fetch_livescore(tom_date)
-
-# Parse livescore
-today_m = parse_livescore(ls_today_data, "today")
-tom_m = parse_livescore(ls_tom_data, "tomorrow")
-
-# Fetch channels from btolat
-btolat_channels = scrape_btolat_channels(now)
-
-# Merge
-today_m = merge_matches(today_m, btolat_channels)
-tom_m = merge_matches(tom_m, btolat_channels)
-
+today_m = scrape_day(now, "today", is_today=True)
+time.sleep(3)
+tom_m = scrape_day(tom, "tomorrow", is_today=False)
 live_m = [m for m in today_m if m["state"] == "in"]
 all_m = today_m + tom_m
 
