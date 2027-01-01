@@ -1,8 +1,32 @@
 {
-  "updated_at": "2027-01-01 13:26",
+  "updated_at": "2027-01-01 13:31",
   "timezone": "GMT+1",
   "count": 51,
   "matches": [
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "دوري الدرجة الأولى الإنجليزي",
+      "title": "ميلوول × ولفرهامبتون",
+      "home": "ميلوول",
+      "home_logo": "http://img.btolat.com/teamslogo/9276.png?v=816",
+      "away": "ولفرهامبتون",
+      "away_logo": "http://img.btolat.com/teamslogo/9446.png?v=746",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 BEIN SPORTS 1 (7W) | 🎙️ محمد بركات",
+        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
+        "🛰️ beIN Sports 1 HD (26E)",
+        "🛰️ Canal+ Sport (13E)",
+        "🛰️ DAZN 1 PT (30W)",
+        "🛰️ DAZN 1 (19.2E)",
+        "🛰️ Sky Sports Football (28.2E)",
+        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
+        "🛰️ Sport 1 (4W)"
+      ]
+    },
     {
       "day": "today",
       "state": "pre",
@@ -107,30 +131,6 @@
         "🛰️ Canal+ Sport (13E)",
         "🛰️ beIN Sports 1 HD (7W)",
         "🛰️ Sport TV 1 (30W)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "دوري الدرجة الأولى الإنجليزي",
-      "title": "ميلوول × ولفرهامبتون",
-      "home": "ميلوول",
-      "home_logo": "http://img.btolat.com/teamslogo/9276.png?v=816",
-      "away": "ولفرهامبتون",
-      "away_logo": "http://img.btolat.com/teamslogo/9446.png?v=746",
-      "score": "13:30",
-      "date": "01/01",
-      "channels": [
-        "📺 BEIN SPORTS 1 (7W) | 🎙️ محمد بركات",
-        "🛰️ beIN Sports 1 HD / beIN Sports 2 HD (7W)",
-        "🛰️ beIN Sports 1 HD (26E)",
-        "🛰️ Canal+ Sport (13E)",
-        "🛰️ DAZN 1 PT (30W)",
-        "🛰️ DAZN 1 (19.2E)",
-        "🛰️ Sky Sports Football (28.2E)",
-        "🛰️ Arena Sport 1 HD / Arena Sport 2 HD / Premier League TV HD / Nova Sport 1 / Eurosport 1 (16E)",
-        "🛰️ Sport 1 (4W)"
       ]
     },
     {
