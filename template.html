@@ -44,9 +44,6 @@
         .modal-sub { font-size: 15px; color: #38bdf8; margin-bottom: 16px; font-weight: 500; }
         .channels-list { display: flex; flex-direction: column; gap: 8px; max-height: 55vh; overflow-y: auto; }
         .ch-item { background: #18181b; border: 1px solid #27272a; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-weight: 500; text-align: right; }
-        .close-btn { margin-top: 16px; background: #1f1f23; color: #fafafa; border: 1px solid #3f3f46; padding: 12px 24px; border-radius: 8px; font-size: 16px; font-weight: 600; width: 100%; cursor: pointer; transition: 0.15s; }
-        .close-btn:hover { background: #27272a; border-color: #52525b; }
-        .close-btn:focus { outline: 2px solid #38bdf8; outline-offset: 2px; }
         .empty-msg { text-align: center; padding: 60px 20px; color: #444; font-size: 16px; }
         @media (max-width: 480px) {
             .team { font-size: 15px; gap: 12px; }
@@ -72,7 +69,6 @@
             .modal-title { font-size: 28px; }
             .modal-sub { font-size: 20px; }
             .ch-item { font-size: 20px; padding: 16px 20px; }
-            .close-btn { font-size: 20px; padding: 16px; }
             .match-card:focus {
                 outline: 3px solid #3b82f6;
                 outline-offset: 2px;
@@ -83,10 +79,6 @@
                 outline: 2px solid #3b82f6;
                 outline-offset: -2px;
                 color: #fff;
-            }
-            .close-btn:focus {
-                outline: 2px solid #38bdf8;
-                outline-offset: 2px;
             }
             .ch-item:focus {
                 outline: 2px solid #3b82f6;
@@ -122,9 +114,8 @@
 <div class="modal-overlay" id="channels-modal" onclick="closeModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
         <div class="modal-title" id="modal-match-title"></div>
-        <div class="modal-sub">📡 القنوات والمعلقون والدرجات المدارية</div>
+        <div class="modal-sub">📡 القنوات الناقلة</div>
         <div class="channels-list" id="modal-channels-list" dir="ltr" style="text-align:left;"></div>
-        <button class="close-btn" id="modal-close-btn" tabindex="0" onclick="closeModal()">إغلاق ✖</button>
     </div>
 </div>
 
@@ -164,7 +155,6 @@ function openModal(el) {
     }
     document.getElementById('channels-modal').style.display = 'flex';
     if (box.children.length > 0) box.children[0].focus();
-    else document.getElementById('modal-close-btn').focus();
 }
 
 function closeModal() {
@@ -192,7 +182,7 @@ function tickClock() {
         else if (elapsed <= 60) display = "HT";
         else display = (elapsed - 15) + "'";
         var liveEl = card.querySelector('.live');
-        if (liveEl) liveEl.textContent = '\u25CF \u0645\u0628\u0627\u0634\u0631 (' + display + ')';
+        if (liveEl) liveEl.textContent = '\u25CF \u0627\u0644\u062C\u0627\u0631\u064A\u0629 \u0627\u0644\u0622\u0646 (' + display + ')';
     }
 }
 setInterval(tickClock, 1000);
