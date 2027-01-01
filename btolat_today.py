@@ -93,6 +93,8 @@ def get_sats(lg, pairs):
                 orb = "(26E / IPTV)"
             elif "ON" in ch or "Arryadia" in ch or "Watania" in ch or "ENTV" in ch:
                 orb = "(7W)"
+            elif "Sky" in ch or "DAZN" in ch:
+                orb = "(28.2E)"
             else:
                 orb = "(7W / 26E)"
             comm_part = f" | 🎙️ {comm}" if (comm and comm != "غير محدد") else ""
@@ -101,15 +103,15 @@ def get_sats(lg, pairs):
             sats.append(f"🎙️ {comm}")
 
     if "الإنجليزي" in lg or "الانجليزي" in lg or "تشامبيونشيب" in lg:
-        sats += ["🛰️ Canal+ Sport (13E)", "🛰️ Sport 1 (4W)", "🛰️ DAZN 1 PT (30W)"]
+        sats += ["🛰️ Canal+ Sport (13E)", "🛰️ Sport 1 (4W)", "🛰️ DAZN 1 PT (30W)", "🛰️ Arena Sport 1 (16E)"]
     elif "الإسباني" in lg or "الاسباني" in lg:
-        sats += ["🛰️ Movistar LaLiga (19.2E)", "🛰️ Eleven Sports 1 (13E)", "🛰️ ONE Sport (4W)"]
+        sats += ["🛰️ Movistar LaLiga (19.2E)", "🛰️ Eleven Sports 1 (13E)", "🛰️ ONE Sport (4W)", "🛰️ Arena Sport 2 (16E)"]
     elif "الإيطالي" in lg or "الايطالي" in lg:
-        sats += ["🛰️ Sky Sport Calcio (13E)", "🛰️ Sport TV 2 (30W)", "🛰️ ONE 2 Sport (4W)"]
+        sats += ["🛰️ Sky Sport Calcio (13E)", "🛰️ Sport TV 2 (30W)", "🛰️ ONE 2 Sport (4W)", "🛰️ Arena Sport 3 (16E)"]
     elif "الفرنسي" in lg:
-        sats += ["🛰️ DAZN 1 FR (19.2E)", "🛰️ 5 Sport (4W)"]
+        sats += ["🛰️ DAZN 1 FR (19.2E)", "🛰️ 5 Sport (4W)", "🛰️ beIN Sports FR (16E)"]
     elif "الألماني" in lg or "الالماني" in lg:
-        sats += ["🛰️ Sky Sport Bundesliga (19.2E)", "🛰️ Sport 2 (4W)"]
+        sats += ["🛰️ Sky Sport Bundesliga (19.2E)", "🛰️ Sport 2 (4W)", "🛰️ Arena Sport 4 (16E)"]
     elif "الهولندي" in lg:
         sats += ["🛰️ ESPN NL (19.2E / 23.5E)", "🛰️ Sport TV (30W)"]
     elif "السعودي" in lg or "الملك" in lg:
@@ -124,11 +126,13 @@ def get_sats(lg, pairs):
         sats += ["🛰️ Watania 1 / 2 (7W / 26E)"]
     elif "القطري" in lg or "نجوم" in lg or "الأمير" in lg:
         sats += ["🛰️ Alkass One HD (7W / 26E)"]
+    elif "أبطال أوروبا" in lg or "الدوري الأوروبي" in lg or "دوري المؤتمر" in lg:
+        sats += ["🛰️ beIN Sports HD (7W / 26E)", "🛰️ Canal+ Sport (13E / 19.2E)", "🛰️ Tring Sport 1 (16E)"]
     else:
         sats += ["🛰️ beIN Sports HD (7W / 26E)", "🛰️ Canal+ Sport (13E / 19.2E)", "🛰️ Sport TV 1 (30W)"]
 
-    return list(dict.fromkeys(sats))   
-    
+    return list(dict.fromkeys(sats))
+
 def to_gmt1(t):
     m = re.search(r'(\d{1,2}):(\d{2})\s*([مص]?)', t)
     if not m: return t
@@ -216,7 +220,6 @@ def scrape_day(dt_obj, day_key, is_today=False):
             clk_val = min_m.group(1).strip() if min_m else (bdg or "الجارية الآن")
             st, clk, score = "in", clk_val, f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
 
-        # fallback: حساب وقت البداية من الدقيقة
         if st == "in" and not start_time and min_m:
             try:
                 cur_min = int(re.search(r'(\d+)', min_m.group(1)).group(1))
@@ -264,7 +267,7 @@ for ev in all_m:
     elif ev["day"] == "tomorrow":
         st = f'<div class="upcoming">قادمة ({html.escape(ev["clock"])})</div>' if ev["clock"] else '<div class="upcoming">قادمة</div>'
     else:
-        st = f'<div class="upcoming">لم تبدأ ({html.escape(ev["clock"])})</div>' if ev["clock"] else '<div class="upcoming">لم تبدأ</div>'   
+        st = f'<div class="upcoming">لم تبدأ ({html.escape(ev["clock"])})</div>' if ev["clock"] else '<div class="upcoming">لم تبدأ</div>'
 
     data_start = f' data-start="{ev.get("start_time","")}"' if ev["state"] == "in" and ev.get("start_time") else ''
     cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}"{data_start} data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
