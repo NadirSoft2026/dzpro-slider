@@ -206,11 +206,22 @@ def get_sats(lg, pairs):
         if name not in grouped[sat]:
             grouped[sat].append(name)
 
+    # ═══ فلترة: إزالة القنوات المكررة ═══
+    sats_text = " ".join(sats).lower()
+    filtered = []
+    for sat in order:
+        filtered_names = []
+        for name in grouped[sat]:
+            if name.lower() not in sats_text:
+                filtered_names.append(name)
+        if filtered_names:
+            filtered.append((sat, filtered_names))
+
     result = []
     for item in sats:
         result.append(item)
-    for sat in order:
-        result.append(f"🛰️ {' / '.join(grouped[sat])} ({sat})")
+    for sat, names in filtered:
+        result.append(f"🛰️ {' / '.join(names)} ({sat})")
 
     return list(dict.fromkeys(result))
 
