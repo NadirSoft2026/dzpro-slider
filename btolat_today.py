@@ -1,4 +1,4 @@
-import json, html, re, time, subprocess, sys, difflib
+import json, html, re, time, subprocess, sys, difflib, os
 from datetime import datetime, timedelta, timezone
 import requests
 from bs4 import BeautifulSoup
@@ -22,6 +22,7 @@ SVG_NS = "http://w3.org"
 
 PROXY_1 = "https://codetabs.com"
 PROXY_2 = "https://allorigins.win"
+CACHE_FILE = "los_cache.json"
 
 HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -54,24 +55,15 @@ REJECT_WORDS = [
 ]
 
 CHANNEL_NAMES_LTR = {
-    "تطبيق ثمانية": "Thmanyah App",
-    "ثمانية": "Thmanyah",
-    "أون سبورت": "ON Time Sports",
-    "اون سبورت": "ON Time Sports",
-    "أون تايم": "ON Time",
-    "اون تايم": "ON Time",
-    "العراقية الرياضية": "Iraq Sports",
-    "الجزائرية": "ENTV Algeria",
-    "المغربية": "Arryadia Morocco",
-    "الوطنية": "Watania Tunisia",
-    "الرياضية": "Sports",
-    "القطرية": "Alkass Qatar",
-    "السعودية": "SSC Saudi",
-    "المصرية": "ON Egypt",
-    "التونسية": "Watania Tunisia",
+    "تطبيق ثمانية": "Thmanyah App", "ثمانية": "Thmanyah",
+    "أون سبورت": "ON Time Sports", "اون سبورت": "ON Time Sports",
+    "أون تايم": "ON Time", "اون تايم": "ON Time",
+    "العراقية الرياضية": "Iraq Sports", "الجزائرية": "ENTV Algeria",
+    "المغربية": "Arryadia Morocco", "الوطنية": "Watania Tunisia",
+    "الرياضية": "Sports", "القطرية": "Alkass Qatar",
+    "السعودية": "SSC Saudi", "المصرية": "ON Egypt", "التونسية": "Watania Tunisia",
 }
 
-# قاموس تحويل أسماء الفرق العربية للإنجليزية لمطابقة دقيقة مع LiveOnSat
 TEAM_AR_TO_EN = {
     "ريال مدريد": "real madrid", "برشلونة": "barcelona", "أتلتيكو مدريد": "atletico madrid",
     "إشبيلية": "sevilla", "فالنسيا": "valencia", "فياريال": "villarreal", "ريال بيتيس": "real betis",
@@ -111,8 +103,17 @@ def detect_orbit(ch_name):
     return "SAT"
 
 def fetch_liveonsat_matches():
-    """جلب المباريات وقنواتها الدقيقة من LiveOnSat"""
-    urls = ["https://m.liveonsat.com/2day", "https://liveonsat.com/2day.php"]
+    if os.path.exists(CACHE_FILE):
+        try:
+            with open(CACHE_FILE, "r", encoding="utf-8") as f:
+                cache_data = json.load(f)
+            if time.time() - cache_data.get("timestamp", 0) < 7200 and cache_data.get("matches"):
+                print(f"LiveOnSat Cache Hit: {len(cache_data['matches'])} matches.")
+                return cache_data["matches"]
+        except Exception:
+            pass
+
+    urls = ["https://liveonsat.com", "https://liveonsat.com"]
     html_text = ""
     for u in urls:
         try:
@@ -131,18 +132,22 @@ def fetch_liveonsat_matches():
 
     matches_db = []
     if not html_text:
-        print("Warning: Could not fetch LiveOnSat, falling back to primary source only.")
+        print("Warning: Could not fetch LiveOnSat, checking old cache...")
+        if os.path.exists(CACHE_FILE):
+            try:
+                with open(CACHE_FILE, "r", encoding="utf-8") as f:
+                    return json.load(f).get("matches", [])
+            except Exception:
+                pass
         return matches_db
 
     soup = BeautifulSoup(html_text, "html.parser")
-    # استخراج النصوص سطراً بسطر لتتبع كل مباراة وقنواتها
     lines = [line.strip() for line in soup.get_text("\n").split("\n") if line.strip()]
     
     current_match = None
     ignore_keywords = ["ST:", "Week", "Website Last", "HOME", "MEMBERS", "Don't ask", "QUICK INDEX", "Please Note", "GMT", "Daily TV"]
     
     for line in lines:
-        # اكتشاف سطر المباراة بصيغة Team A v Team B
         if " v " in line and len(line) < 85 and not any(k in line for k in ["http", "www", "LiveOnSat"]):
             if current_match and current_match["channels"]:
                 matches_db.append(current_match)
@@ -153,14 +158,12 @@ def fetch_liveonsat_matches():
                 "channels": []
             }
         elif current_match:
-            # التوقف عند بداية دوري أو تاريخ جديد
             if any(day in line for day in ["Monday,", "Tuesday,", "Wednesday,", "Thursday,", "Friday,", "Saturday,", "Sunday,"]):
                 if current_match["channels"]:
                     matches_db.append(current_match)
                 current_match = None
                 continue
             
-            # تصفية القنوات الفضائية وتجاهل روابط الإنترنت المدفوعة إن وجدت
             if any(ig in line for ig in ignore_keywords) or len(line) < 3 or len(line) > 55:
                 continue
             if "[online]" in line.lower() or "($/geo/r)" in line.lower() or "[$]" in line.lower() or "[app]" in line.lower():
@@ -174,7 +177,14 @@ def fetch_liveonsat_matches():
     if current_match and current_match["channels"]:
         matches_db.append(current_match)
 
-    print(f"LiveOnSat Loaded: {len(matches_db)} matches with satellite channels.")
+    if matches_db:
+        try:
+            with open(CACHE_FILE, "w", encoding="utf-8") as f:
+                json.dump({"timestamp": time.time(), "matches": matches_db}, f, ensure_ascii=False)
+        except Exception:
+            pass
+
+    print(f"LiveOnSat Loaded Fresh: {len(matches_db)} matches.")
     return matches_db
 
 def normalize_team(name):
@@ -193,11 +203,10 @@ def get_liveonsat_channels(h_ar, a_ar, los_db):
     for m in los_db:
         sim_h = difflib.SequenceMatcher(None, h_en, m["home"]).ratio()
         sim_a = difflib.SequenceMatcher(None, a_en, m["away"]).ratio()
-        # مطابقة مباشرة أو جزئية قوية
         cond_h = (sim_h >= 0.72) or (len(h_en) > 4 and h_en in m["home"])
         cond_a = (sim_a >= 0.72) or (len(a_en) > 4 and a_en in m["away"])
         if cond_h and cond_a:
-            return m["channels"][:15]  # أخذ أهم 15 قناة فضائية لتجنب تضخم البطاقة
+            return m["channels"][:15]
     return []
 
 def to_ltr_name(ch):
@@ -213,7 +222,6 @@ def is_wanted_league(lg):
 
 def get_sats(lg, pairs, h_ar="", a_ar="", los_db=None):
     sats = []
-    # 1. القنوات العربية والمعلقين من المصدر الأساسي
     for ch, comm in pairs:
         if ch and ch != "غير محدد":
             ch = to_ltr_name(ch)
@@ -228,7 +236,6 @@ def get_sats(lg, pairs, h_ar="", a_ar="", los_db=None):
         elif comm and comm != "غير محدد":
             sats.append(f"🎙️ {comm}")
 
-    # 2. دمج القنوات الفضائية الدقيقة لنفس المباراة من LiveOnSat
     if los_db:
         extra_channels = get_liveonsat_channels(h_ar, a_ar, los_db)
         for ech in extra_channels:
@@ -355,12 +362,9 @@ def scrape_day(dt_obj, day_key, is_today=False, los_db=None):
     items.sort(key=lambda x: 0 if x["state"] == "in" else 1)
     return items
 
-# 1. جلب قاعدة بيانات القنوات الدقيقة من LiveOnSat أولاً
 los_matches = fetch_liveonsat_matches()
-
-# 2. جلب مباريات اليوم والغد ودمج القنوات معها
 today_m = scrape_day(now, "today", is_today=True, los_db=los_matches)
-time.sleep(3)
+time.sleep(2)
 tom_m = scrape_day(tom, "tomorrow", is_today=False, los_db=los_matches)
 live_m = [m for m in today_m if m["state"] == "in"]
 all_m = today_m + tom_m
