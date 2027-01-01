@@ -54,7 +54,6 @@ REJECT_WORDS = [
     "لبنان", "البحرين", "الكويت", "الإمارات"
 ]
 
-# ═══ تحويل الأسماء العربية إلى لاتينية (TV Box) ═══
 CHANNEL_NAMES_LTR = {
     "تطبيق ثمانية": "Thmanyah App",
     "ثمانية": "Thmanyah",
@@ -90,11 +89,15 @@ def get_sats(lg, pairs):
         if ch and ch != "غير محدد":
             ch = to_ltr_name(ch)
             if "Thmanyah" in ch or "thmanyah" in ch.lower() or "ssc" in ch.lower():
-                orb = "(26E / IPTV)"
+                orb = "(26E)"
             elif "ON" in ch or "Arryadia" in ch or "Watania" in ch or "ENTV" in ch:
                 orb = "(7W)"
             elif "Sky" in ch or "DAZN" in ch:
                 orb = "(28.2E)"
+            elif "Alkass" in ch or "alkass" in ch.lower():
+                orb = "(7W / 26E)"
+            elif "beIN" in ch or "bein" in ch.lower():
+                orb = "(7W / 26E)"
             else:
                 orb = "(7W / 26E)"
             comm_part = f" | 🎙️ {comm}" if (comm and comm != "غير محدد") else ""
@@ -103,33 +106,135 @@ def get_sats(lg, pairs):
             sats.append(f"🎙️ {comm}")
 
     if "الإنجليزي" in lg or "الانجليزي" in lg or "تشامبيونشيب" in lg:
-        sats += ["🛰️ Canal+ Sport (13E)", "🛰️ Sport 1 (4W)", "🛰️ DAZN 1 PT (30W)", "🛰️ Arena Sport 1 (16E)"]
+        sats += [
+            "🛰️ beIN Sports (7W / 26E)",
+            "🛰️ Canal+ Sport (13E)",
+            "🛰️ DAZN 1 (30W / 19.2E)",
+            "🛰️ Sky Sports (28.2E)",
+            "🛰️ Arena Sport 1 HD (16E)",
+            "🛰️ Arena Sport 2 HD (16E)",
+            "🛰️ Premier League TV HD (16E)",
+            "🛰️ Nova Sport 1 (16E)",
+            "🛰️ Eurosport 1 (16E)",
+            "🛰️ Sport 1 (4W)",
+        ]
     elif "الإسباني" in lg or "الاسباني" in lg:
-        sats += ["🛰️ Movistar LaLiga (19.2E)", "🛰️ Eleven Sports 1 (13E)", "🛰️ ONE Sport (4W)", "🛰️ Arena Sport 2 (16E)"]
+        sats += [
+            "🛰️ Movistar LaLiga (19.2E)",
+            "🛰️ Eleven Sports 1 (13E)",
+            "🛰️ ONE Sport (4W)",
+            "🛰️ Arena Sport 1 HD (16E)",
+            "🛰️ Arena Sport 2 HD (16E)",
+            "🛰️ Eurosport 2 (16E)",
+            "🛰️ Sport TV 1 (30W)",
+        ]
     elif "الإيطالي" in lg or "الايطالي" in lg:
-        sats += ["🛰️ Sky Sport Calcio (13E)", "🛰️ Sport TV 2 (30W)", "🛰️ ONE 2 Sport (4W)", "🛰️ Arena Sport 3 (16E)"]
-    elif "الفرنسي" in lg:
-        sats += ["🛰️ DAZN 1 FR (19.2E)", "🛰️ 5 Sport (4W)", "🛰️ beIN Sports FR (16E)"]
+        sats += [
+            "🛰️ Sky Sport Calcio (13E)",
+            "🛰️ Mediaset Premium (13E)",
+            "🛰️ Sport TV 2 (30W)",
+            "🛰️ ONE 2 Sport (4W)",
+            "🛰️ Arena Sport 3 HD (16E)",
+            "🛰️ Tring Sport 1 HD (16E)",
+            "🛰️ Tring Sport 2 HD (16E)",
+            "🛰️ Eurosport 1 (16E)",
+        ]
+    elif "الفرنسي" in lg or "الفرنسية" in lg:
+        sats += [
+            "🛰️ DAZN 1 FR (19.2E)",
+            "🛰️ 5 Sport (4W)",
+            "🛰️ beIN Sports FR (16E)",
+            "🛰️ Canal+ Sport (13E)",
+            "🛰️ Arena Sport 6 HD (16E)",
+            "🛰️ Eurosport 1 (16E)",
+            "🛰️ Sport TV 3 (30W)",
+        ]
     elif "الألماني" in lg or "الالماني" in lg:
-        sats += ["🛰️ Sky Sport Bundesliga (19.2E)", "🛰️ Sport 2 (4W)", "🛰️ Arena Sport 4 (16E)"]
+        sats += [
+            "🛰️ Sky Sport Bundesliga (19.2E)",
+            "🛰️ Sport 2 (4W)",
+            "🛰️ Arena Sport 4 HD (16E)",
+            "🛰️ Tring Sport 3 HD (16E)",
+            "🛰️ Eurosport 2 (16E)",
+            "🛰️ Sport TV 4 (30W)",
+        ]
     elif "الهولندي" in lg:
-        sats += ["🛰️ ESPN NL (19.2E / 23.5E)", "🛰️ Sport TV (30W)"]
+        sats += [
+            "🛰️ ESPN NL (23.5E)",
+            "🛰️ Arena Sport 5 HD (16E)",
+            "🛰️ Eurosport 1 (16E)",
+            "🛰️ Sport TV (30W)",
+        ]
     elif "السعودي" in lg or "الملك" in lg:
-        sats += ["🛰️ SSC 1 HD (26E)", "🛰️ Canal+ Sport (13E)", "🛰️ Sport TV 1 (30W)"]
+        sats += [
+            "🛰️ SSC 1-3 HD (26E)",
+            "🛰️ Thmanyah 1-3 (26E)",
+            "🛰️ Canal+ Sport (13E)",
+            "🛰️ beIN Sports (7W / 26E)",
+            "🛰️ Sport TV 1 (30W)",
+        ]
     elif "الجزائري" in lg or "الجزائر" in lg:
-        sats += ["🛰️ ENTV Programme National (7W / 22W)"]
+        sats += [
+            "🛰️ ENTV (7W / 22W)",
+            "🛰️ Canal+ Sport (13E)",
+            "🛰️ beIN Sports (7W / 26E)",
+            "🛰️ Arena Sport 1 HD (16E)",
+            "🛰️ Eurosport 1 (16E)",
+            "🛰️ Sport TV 1 (30W)",
+        ]
     elif "المصري" in lg or "مصر" in lg:
-        sats += ["🛰️ ON Time Sports 1 (7W)"]
+        sats += [
+            "🛰️ ON Time Sports 1/2 (7W)",
+            "🛰️ beIN Sports (7W / 26E)",
+            "🛰️ Canal+ Sport (13E)",
+            "🛰️ Sport TV 1 (30W)",
+        ]
     elif "المغربي" in lg or "الاحترافية" in lg or "العرش" in lg:
-        sats += ["🛰️ Arryadia HD (7W / 13E / 26E)"]
+        sats += [
+            "🛰️ Arryadia HD (7W / 13E / 26E)",
+            "🛰️ Canal+ Sport (13E)",
+            "🛰️ beIN Sports (7W / 26E)",
+            "🛰️ Sport TV 1 (30W)",
+        ]
     elif "التونسي" in lg or "تونس" in lg:
-        sats += ["🛰️ Watania 1 / 2 (7W / 26E)"]
+        sats += [
+            "🛰️ Watania 1/2 (7W / 26E)",
+            "🛰️ Canal+ Sport (13E)",
+            "🛰️ beIN Sports (7W / 26E)",
+            "🛰️ Sport TV 1 (30W)",
+        ]
     elif "القطري" in lg or "نجوم" in lg or "الأمير" in lg:
-        sats += ["🛰️ Alkass One HD (7W / 26E)"]
+        sats += [
+            "🛰️ Alkass 1/2 HD (7W / 26E)",
+            "🛰️ beIN Sports (7W / 26E)",
+            "🛰️ Canal+ Sport (13E)",
+            "🛰️ Sport TV 1 (30W)",
+        ]
     elif "أبطال أوروبا" in lg or "الدوري الأوروبي" in lg or "دوري المؤتمر" in lg:
-        sats += ["🛰️ beIN Sports HD (7W / 26E)", "🛰️ Canal+ Sport (13E / 19.2E)", "🛰️ Tring Sport 1 (16E)"]
+        sats += [
+            "🛰️ beIN Sports 1/2 HD (7W / 26E)",
+            "🛰️ Canal+ Sport (13E / 19.2E)",
+            "🛰️ Tring Sport 1 HD (16E)",
+            "🛰️ Tring Sport 2 HD (16E)",
+            "🛰️ Tring Sport 3 HD (16E)",
+            "🛰️ Arena Sport 1 HD (16E)",
+            "🛰️ Arena Sport 7 HD (16E)",
+            "🛰️ Arena Sport 8 HD (16E)",
+            "🛰️ Arena Sport 9 HD (16E)",
+            "🛰️ Arena Sport 10 HD (16E)",
+            "🛰️ Eurosport 1 (16E)",
+            "🛰️ Sky Sports (28.2E)",
+            "🛰️ Sport TV 1 (30W)",
+        ]
     else:
-        sats += ["🛰️ beIN Sports HD (7W / 26E)", "🛰️ Canal+ Sport (13E / 19.2E)", "🛰️ Sport TV 1 (30W)"]
+        sats += [
+            "🛰️ beIN Sports 1/2 HD (7W / 26E)",
+            "🛰️ Canal+ Sport (13E / 19.2E)",
+            "🛰️ Sport TV 1 (30W)",
+            "🛰️ Eurosport 1 (16E)",
+            "🛰️ Arena Sport 1 HD (16E)",
+            "🛰️ Sky Sports (28.2E)",
+        ]
 
     return list(dict.fromkeys(sats))
 
