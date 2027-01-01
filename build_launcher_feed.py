@@ -1,54 +1,89 @@
 import json
+import os
+import re
+import shutil
 import html as html_mod
-from datetime import datetime, timedelta, timezone
 from bs4 import BeautifulSoup
-
-gmt1 = timezone(timedelta(hours=1))
-now = datetime.now(gmt1)
 
 with open("matches.html", "r", encoding="utf-8") as f:
     soup = BeautifulSoup(f.read(), "html.parser")
 
-feed = []
-for card in soup.select(".match-card"):
-    day = card.get("data-day", "today")
+if os.path.exists("matchStats"):
+    shutil.rmtree("matchStats")
+os.makedirs("matchStats", exist_ok=True)
+
+top_matches_list = []
+
+for idx, card in enumerate(soup.select(".match-card"), start=1001):
     state = card.get("data-state", "pre")
-    title = card.get("data-title", "")
-    channels = json.loads(html_mod.unescape(card.get("data-channels", "[]")))
+    channels_raw = json.loads(html_mod.unescape(card.get("data-channels", "[]")))
 
     league_el = card.select_one(".league-top")
     score_el = card.select_one(".score")
-    date_el = card.select_one(".date-tag")
     home_span = card.select_one(".team.home span")
     away_span = card.select_one(".team.away span")
-    home_img = card.select_one(".team.home img")
-    away_img = card.select_one(".team.away img")
+    status_el = card.select_one(".live, .upcoming")
 
-    status_label = "LIVE" if state == "in" else ("FT" if state == "post" else "Upcoming")
+    league = league_el.get_text(strip=True) if league_el else ""
+    team1 = home_span.get_text(strip=True) if home_span else ""
+    team2 = away_span.get_text(strip=True) if away_span else ""
+    score_txt = score_el.get_text(strip=True) if score_el else ""
+    status_txt = status_el.get_text(strip=True) if status_el else ""
 
-    feed.append({
-        "day": day,
-        "state": state,
-        "status": status_label,
-        "league": league_el.get_text(strip=True) if league_el else "",
-        "title": title,
-        "home": home_span.get_text(strip=True) if home_span else "",
-        "home_logo": home_img.get("src", "") if home_img else "",
-        "away": away_span.get_text(strip=True) if away_span else "",
-        "away_logo": away_img.get("src", "") if away_img else "",
-        "score": score_el.get_text(strip=True) if score_el else "",
-        "date": date_el.get_text(strip=True) if date_el else "",
-        "channels": channels
+    score1, score2 = 0, 0
+    m_score = re.search(r'(\d+)\s*-\s*(\d+)', score_txt)
+    if m_score:
+        score1 = int(m_score.group(1))
+        score2 = int(m_score.group(2))
+
+    kickoff = ""
+    m_time = re.search(r'(\d{1,2}:\d{2})', score_txt) or re.search(r'(\d{1,2}:\d{2})', status_txt)
+    if m_time:
+        kickoff = m_time.group(1)
+
+    if state == "in":
+        period = status_txt.replace("●", "").strip()
+    elif state == "post":
+        period = "انتهت"
+    else:
+        period = kickoff if kickoff else "لم تبدأ"
+
+    top_matches_list.append({
+        "Id": idx,
+        "Period": period,
+        "Kickoff": kickoff,
+        "Score1": score1,
+        "Score2": score2,
+        "League": league,
+        "Team1": team1,
+        "Team2": team2
     })
 
-output = {
-    "updated_at": now.strftime("%Y-%m-%d %H:%M"),
-    "timezone": "GMT+1",
-    "count": len(feed),
-    "matches": feed
-}
+    tv_info = []
+    for ch_str in channels_raw:
+        clean = ch_str.replace("📺", "").strip()
+        orb_match = re.search(r'\(([^)]+)\)', clean)
+        pos = orb_match.group(1) if orb_match else "7W"
+        ch_name = re.sub(r'\([^)]+\)', '', clean).strip()
+        if ch_name:
+            tv_info.append({
+                "Name": ch_name,
+                "Frequencies": [
+                    {
+                        "Postition": pos
+                    }
+                ]
+            })
+
+    stats_payload = {
+        "Id": idx,
+        "TvInfo": tv_info
+    }
+
+    with open(f"matchStats/{idx}", "w", encoding="utf-8") as sf:
+        json.dump(stats_payload, sf, ensure_ascii=False)
 
 with open("topMatches", "w", encoding="utf-8") as f:
-    json.dump(output, f, ensure_ascii=False, indent=2)
+    json.dump(top_matches_list, f, ensure_ascii=False)
 
-print("Generated topMatches with", len(feed), "matches.")   
+print(f"Generated topMatches ({len(top_matches_list)}) and matchStats/ files successfully.")
