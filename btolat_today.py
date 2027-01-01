@@ -206,13 +206,13 @@ def get_sats(lg, pairs):
         if name not in grouped[sat]:
             grouped[sat].append(name)
 
-    # ═══ فلترة: إزالة القنوات المكررة ═══
-    sats_text = " ".join(sats).lower()
+    sats_text = " ".join(sats).lower().replace(" hd", "").replace("hd", "")
     filtered = []
     for sat in order:
         filtered_names = []
         for name in grouped[sat]:
-            if name.lower() not in sats_text:
+            name_check = name.lower().replace(" hd", "").replace("hd", "")
+            if name_check not in sats_text:
                 filtered_names.append(name)
         if filtered_names:
             filtered.append((sat, filtered_names))
