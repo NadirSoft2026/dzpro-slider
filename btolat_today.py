@@ -54,56 +54,77 @@ REJECT_WORDS = [
     "لبنان", "البحرين", "الكويت", "الإمارات"
 ]
 
+# ═══ تحويل الأسماء العربية إلى لاتينية (TV Box) ═══
+CHANNEL_NAMES_LTR = {
+    "تطبيق ثمانية": "Thmanyah App",
+    "ثمانية": "Thmanyah",
+    "أون سبورت": "ON Time Sports",
+    "اون سبورت": "ON Time Sports",
+    "أون تايم": "ON Time",
+    "اون تايم": "ON Time",
+    "العراقية الرياضية": "Iraq Sports",
+    "الجزائرية": "ENTV Algeria",
+    "المغربية": "Arryadia Morocco",
+    "الوطنية": "Watania Tunisia",
+    "الرياضية": "Sports",
+    "القطرية": "Alkass Qatar",
+    "السعودية": "SSC Saudi",
+    "المصرية": "ON Egypt",
+    "التونسية": "Watania Tunisia",
+}
+
+def to_ltr_name(ch):
+    for ar, en in CHANNEL_NAMES_LTR.items():
+        if ar in ch:
+            ch = ch.replace(ar, en)
+    return ch
+
 def is_wanted_league(lg):
     if any(r in lg for r in REJECT_WORDS):
         return False
     return any(a in lg for a in ALLOWED_LEAGUES)
 
-def ltr_line(txt):
-    return f"\u202A{txt}\u202C"
-
 def get_sats(lg, pairs):
     sats = []
     for ch, comm in pairs:
         if ch and ch != "غير محدد":
-            if "ثمانية" in ch or "thmanyah" in ch.lower() or "ssc" in ch.lower():
-                orb = "(26°E / IPTV)"
-            elif "أون" in ch or "اون" in ch or "on sport" in ch.lower() or "الجزائرية" in ch or "المغربية" in ch or "الوطنية" in ch:
-                orb = "(7°W)"
+            ch = to_ltr_name(ch)
+            if "Thmanyah" in ch or "thmanyah" in ch.lower() or "ssc" in ch.lower():
+                orb = "(26E / IPTV)"
+            elif "ON" in ch or "Arryadia" in ch or "Watania" in ch or "ENTV" in ch:
+                orb = "(7W)"
             else:
-                orb = "(7°W / 26°E)"
-
-            comm_part = f" | 🎙️ {comm}" if (comm and comm != "غير محدد") else ""
-            sats.append(ltr_line(f"📺 {ch} {orb}{comm_part}"))
-        elif comm and comm != "غير محدد":
-            sats.append(ltr_line(f"🎙️ {comm}"))
+                orb = "(7W / 26E)"
+            sats.append(f"📺 {ch} {orb}")
+        if comm and comm != "غير محدد":
+            sats.append(f"🎙️ {comm}")
 
     if "الإنجليزي" in lg or "الانجليزي" in lg or "تشامبيونشيب" in lg:
-        sats += [ltr_line("🛰️ Canal+ Sport (13°E)"), ltr_line("🛰️ Sport 1 (4°W)"), ltr_line("🛰️ DAZN 1 PT (30°W)")]
+        sats += ["🛰️ Canal+ Sport (13E)", "🛰️ Sport 1 (4W)", "🛰️ DAZN 1 PT (30W)"]
     elif "الإسباني" in lg or "الاسباني" in lg:
-        sats += [ltr_line("🛰️ Movistar LaLiga (19.2°E)"), ltr_line("🛰️ Eleven Sports 1 (13°E)"), ltr_line("🛰️ ONE Sport (4°W)")]
+        sats += ["🛰️ Movistar LaLiga (19.2E)", "🛰️ Eleven Sports 1 (13E)", "🛰️ ONE Sport (4W)"]
     elif "الإيطالي" in lg or "الايطالي" in lg:
-        sats += [ltr_line("🛰️ Sky Sport Calcio (13°E)"), ltr_line("🛰️ Sport TV 2 (30°W)"), ltr_line("🛰️ ONE 2 Sport (4°W)")]
+        sats += ["🛰️ Sky Sport Calcio (13E)", "🛰️ Sport TV 2 (30W)", "🛰️ ONE 2 Sport (4W)"]
     elif "الفرنسي" in lg:
-        sats += [ltr_line("🛰️ DAZN 1 FR (19.2°E)"), ltr_line("🛰️ 5 Sport (4°W)")]
+        sats += ["🛰️ DAZN 1 FR (19.2E)", "🛰️ 5 Sport (4W)"]
     elif "الألماني" in lg or "الالماني" in lg:
-        sats += [ltr_line("🛰️ Sky Sport Bundesliga (19.2°E)"), ltr_line("🛰️ Sport 2 (4°W)")]
+        sats += ["🛰️ Sky Sport Bundesliga (19.2E)", "🛰️ Sport 2 (4W)"]
     elif "الهولندي" in lg:
-        sats += [ltr_line("🛰️ ESPN NL (19.2°E / 23.5°E)"), ltr_line("🛰️ Sport TV (30°W)")]
+        sats += ["🛰️ ESPN NL (19.2E / 23.5E)", "🛰️ Sport TV (30W)"]
     elif "السعودي" in lg or "الملك" in lg:
-        sats += [ltr_line("🛰️ SSC 1 HD (26°E)"), ltr_line("🛰️ Canal+ Sport (13°E)"), ltr_line("🛰️ Sport TV 1 (30°W)")]
+        sats += ["🛰️ SSC 1 HD (26E)", "🛰️ Canal+ Sport (13E)", "🛰️ Sport TV 1 (30W)"]
     elif "الجزائري" in lg or "الجزائر" in lg:
-        sats += [ltr_line("🛰️ ENTV Programme National (7°W / 22°W)")]
+        sats += ["🛰️ ENTV Programme National (7W / 22W)"]
     elif "المصري" in lg or "مصر" in lg:
-        sats += [ltr_line("🛰️ OnTime Sports 1 (7°W)")]
+        sats += ["🛰️ ON Time Sports 1 (7W)"]
     elif "المغربي" in lg or "الاحترافية" in lg or "العرش" in lg:
-        sats += [ltr_line("🛰️ Arryadia HD (7°W / 13°E / 26°E)")]
+        sats += ["🛰️ Arryadia HD (7W / 13E / 26E)"]
     elif "التونسي" in lg or "تونس" in lg:
-        sats += [ltr_line("🛰️ Watania 1 / 2 (7°W / 26°E)")]
+        sats += ["🛰️ Watania 1 / 2 (7W / 26E)"]
     elif "القطري" in lg or "نجوم" in lg or "الأمير" in lg:
-        sats += [ltr_line("🛰️ Alkass One HD (7°W / 26°E)")]
+        sats += ["🛰️ Alkass One HD (7W / 26E)"]
     else:
-        sats += [ltr_line("🛰️ beIN Sports HD (7°W / 26°E)"), ltr_line("🛰️ Canal+ Sport (13°E / 19.2°E)"), ltr_line("🛰️ Sport TV 1 (30°W)")]
+        sats += ["🛰️ beIN Sports HD (7W / 26E)", "🛰️ Canal+ Sport (13E / 19.2E)", "🛰️ Sport TV 1 (30W)"]
 
     return list(dict.fromkeys(sats))
 
@@ -194,7 +215,7 @@ def scrape_day(dt_obj, day_key, is_today=False):
             clk_val = min_m.group(1).strip() if min_m else (bdg or "الجارية الآن")
             st, clk, score = "in", clk_val, f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
 
-        # fallback: إذا المباراة مباشرة لكن لا يوجد وقت بداية → احسبه من الدقيقة
+        # fallback: حساب وقت البداية من الدقيقة
         if st == "in" and not start_time and min_m:
             try:
                 cur_min = int(re.search(r'(\d+)', min_m.group(1)).group(1))
@@ -248,8 +269,6 @@ for ev in all_m:
 print("DZ Pro Player -> Live:", len(live_m), "Today:", len(today_m), "Tomorrow:", len(tom_m))
 with open("template.html", "r", encoding="utf-8") as f:
     tpl = f.read()
-
-tpl = tpl.replace('id="modal-channels-list"', 'id="modal-channels-list" dir="ltr" style="text-align:left;"')
 
 out = (tpl.replace("__LIVE_COUNT__", str(len(live_m)))
           .replace("__TODAY_COUNT__", str(len(today_m)))
