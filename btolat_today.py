@@ -182,13 +182,8 @@ def scrape_day(dt_obj, day_key, is_today=False):
         min_m = re.search(r"(\d+\+?\s*')", head_txt)
         time_m = re.search(r'(\d{1,2}:\d{2}\s*[مص])', head_txt)
 
-        # حساب وقت البداية (GMT+1) للساعة الحية
-        start_time = ""
-        if time_m:
-            h, mn, p = int(time_m.group(1)), int(time_m.group(2)), time_m.group(3)
-            if p == "م" and h < 12: h += 12
-            elif p == "ص" and h == 12: h = 0
-            start_time = f"{(h - 1) % 24:02d}:{mn:02d}"
+        # ✅ الإصلاح: استخدام to_gmt1 مباشرة
+        start_time = to_gmt1(time_m.group(1)) if time_m else ""
 
         if "تأجلت" in head_txt:
             st, clk, score = "pre", "", "تأجلت"
