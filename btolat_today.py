@@ -1,4 +1,4 @@
-import json, html, re, time, subprocess, sys
+import json, html, re, time, subprocess, sys, difflib
 from datetime import datetime, timedelta, timezone
 import requests
 from bs4 import BeautifulSoup
@@ -13,15 +13,15 @@ gmt1 = timezone(timedelta(hours=1))
 now = datetime.now(gmt1)
 tom = now + timedelta(days=1)
 
-P_HTTP = "".join(["ht", "tp", "://"])
-P_HTTPS = "".join(["ht", "tps", "://"])
-DOMAIN = "".join(["www.", "btolat", ".com"])
+P_HTTP = "http://"
+P_HTTPS = "https://"
+DOMAIN = "btolat.com"
 BASE_URL = P_HTTP + DOMAIN
 SEC_URL = P_HTTPS + DOMAIN
-SVG_NS = P_HTTP + "".join(["www.", "w3", ".org", "/2000/svg"])
+SVG_NS = "http://w3.org"
 
-PROXY_1 = P_HTTPS + "".join(["api.codetabs", ".com/v1/proxy?quest="])
-PROXY_2 = P_HTTPS + "".join(["api.allorigins", ".win/raw?url="])
+PROXY_1 = "https://codetabs.com"
+PROXY_2 = "https://allorigins.win"
 
 HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -34,8 +34,7 @@ ALLOWED_LEAGUES = [
     "الدوري الإسباني", "الدوري الاسباني",
     "الدوري الإيطالي", "الدوري الايطالي",
     "الدوري الألماني", "الدوري الالماني",
-    "الدوري الفرنسي",
-    "الدوري الهولندي",
+    "الدوري الفرنسي", "الدوري الهولندي", "الدوري البرتغالي",
     "الدوري السعودي", "دوري روشن", "كأس الملك", "كأس خادم الحرمين", "السوبر السعودي",
     "الدوري الجزائري", "الرابطة المحترفة الجزائرية", "كأس الجزائر",
     "الدوري القطري", "دوري نجوم قطر", "كأس أمير قطر", "كأس قطر",
@@ -72,6 +71,135 @@ CHANNEL_NAMES_LTR = {
     "التونسية": "Watania Tunisia",
 }
 
+# قاموس تحويل أسماء الفرق العربية للإنجليزية لمطابقة دقيقة مع LiveOnSat
+TEAM_AR_TO_EN = {
+    "ريال مدريد": "real madrid", "برشلونة": "barcelona", "أتلتيكو مدريد": "atletico madrid",
+    "إشبيلية": "sevilla", "فالنسيا": "valencia", "فياريال": "villarreal", "ريال بيتيس": "real betis",
+    "ريال سوسيداد": "real sociedad", "أتلتيك بلباو": "athletic bilbao",
+    "مانشستر سيتي": "manchester city", "مانشستر يونايتد": "manchester united",
+    "ليفربول": "liverpool", "أرسنال": "arsenal", "ارسنال": "arsenal", "تشيلسي": "chelsea",
+    "توتنهام": "tottenham", "نيوكاسل": "newcastle", "أستون فيلا": "aston villa",
+    "وست هام": "west ham", "برايتون": "brighton", "فولهام": "fulham", "برينتفورد": "brentford",
+    "كريستال بالاس": "crystal palace", "إيفرتون": "everton", "نوتينغهام": "nottingham",
+    "ليدز": "leeds", "وولفرهامبتون": "wolves", "بورنموث": "bournemouth", "سندرلاند": "sunderland",
+    "بايرن ميونخ": "bayern munich", "بوروسيا دورتموند": "borussia dortmund",
+    "باير ليفركوزن": "bayer leverkusen", "لايبزيج": "rb leipzig", "آينتراخت فرانكفورت": "eintracht frankfurt",
+    "باريس سان جيرمان": "paris saint-germain", "مارسيليا": "marseille", "موناكو": "monaco", "ليون": "lyon", "ليل": "lille",
+    "يوفنتوس": "juventus", "إنتر ميلان": "inter", "انتر ميلان": "inter", "ميلان": "ac milan",
+    "نابولي": "napoli", "روما": "roma", "لاتسيو": "lazio", "أتالانتا": "atalanta", "فيورنتينا": "fiorentina",
+    "الهلال": "al hilal", "النصر": "al nassr", "الاتحاد": "al ittihad", "الأهلي": "al ahli", "الشباب": "al shabab",
+    "الزمالك": "zamalek", "بيراميدز": "pyramids", "الوداد": "wydad", "الرجاء": "raja",
+    "الترجي": "esperance", "النجم الساحلي": "etoile sahel", "مولودية الجزائر": "mc alger",
+    "شباب بلوزداد": "cr belouizdad", "اتحاد العاصمة": "usm alger", "شبيبة القبائل": "js kabylie",
+    "بنفيكا": "benfica", "بورتو": "porto", "سبورتينغ لشبونة": "sporting", "أياكس": "ajax", "آيندهوفن": "psv"
+}
+
+def detect_orbit(ch_name):
+    c = ch_name.lower()
+    if any(k in c for k in ["bein sports mena", "alkass", "ssc", "thmanyah", "abu dhabi", "dubai", "on time", "entv", "arryadia", "watania"]):
+        return "26E" if any(k in c for k in ["ssc", "thmanyah"]) else "7W"
+    if any(k in c for k in ["sky sport de", "sky sport bundesliga", "sky sport premier league de", "dazn 1 de", "dazn 2 de", "movistar", "dazn laliga", "canal+ france", "canal+ foot", "canal+ live", "bein sports france", "sport1 de"]):
+        return "19.2E"
+    if any(k in c for k in ["sky sport italia", "sky sport calcio", "sky sport uno", "eleven sports", "polsat", "canal+ extra", "tvp sport", "nova sport", "rsi", "rts"]):
+        return "13E"
+    if any(k in c for k in ["sky sports uk", "sky sports football", "sky sports main", "tnt sports", "bbc", "itv"]):
+        return "28.2E"
+    if any(k in c for k in ["sport tv", "benfica tv", "dazn 1 portugal"]):
+        return "30W"
+    if any(k in c for k in ["arena sport", "arena premium", "sportklub", "digi sport", "diema sport"]):
+        return "16E / 1.9E"
+    return "SAT"
+
+def fetch_liveonsat_matches():
+    """جلب المباريات وقنواتها الدقيقة من LiveOnSat"""
+    urls = ["https://m.liveonsat.com/2day", "https://liveonsat.com/2day.php"]
+    html_text = ""
+    for u in urls:
+        try:
+            r = c_requests.get(u, impersonate="chrome124", timeout=15)
+            if r.status_code == 200 and (" v " in r.text or "ST:" in r.text):
+                html_text = r.text
+                break
+        except Exception:
+            try:
+                r = requests.get(PROXY_1 + requests.utils.quote(u), timeout=20)
+                if r.status_code == 200 and " v " in r.text:
+                    html_text = r.text
+                    break
+            except Exception:
+                pass
+
+    matches_db = []
+    if not html_text:
+        print("Warning: Could not fetch LiveOnSat, falling back to primary source only.")
+        return matches_db
+
+    soup = BeautifulSoup(html_text, "html.parser")
+    # استخراج النصوص سطراً بسطر لتتبع كل مباراة وقنواتها
+    lines = [line.strip() for line in soup.get_text("\n").split("\n") if line.strip()]
+    
+    current_match = None
+    ignore_keywords = ["ST:", "Week", "Website Last", "HOME", "MEMBERS", "Don't ask", "QUICK INDEX", "Please Note", "GMT", "Daily TV"]
+    
+    for line in lines:
+        # اكتشاف سطر المباراة بصيغة Team A v Team B
+        if " v " in line and len(line) < 85 and not any(k in line for k in ["http", "www", "LiveOnSat"]):
+            if current_match and current_match["channels"]:
+                matches_db.append(current_match)
+            parts = line.split(" v ", 1)
+            current_match = {
+                "home": re.sub(r'\(.*?\)', '', parts[0]).strip().lower(),
+                "away": re.sub(r'\(.*?\)', '', parts[1]).strip().lower(),
+                "channels": []
+            }
+        elif current_match:
+            # التوقف عند بداية دوري أو تاريخ جديد
+            if any(day in line for day in ["Monday,", "Tuesday,", "Wednesday,", "Thursday,", "Friday,", "Saturday,", "Sunday,"]):
+                if current_match["channels"]:
+                    matches_db.append(current_match)
+                current_match = None
+                continue
+            
+            # تصفية القنوات الفضائية وتجاهل روابط الإنترنت المدفوعة إن وجدت
+            if any(ig in line for ig in ignore_keywords) or len(line) < 3 or len(line) > 55:
+                continue
+            if "[online]" in line.lower() or "($/geo/r)" in line.lower() or "[$]" in line.lower() or "[app]" in line.lower():
+                continue
+            
+            clean_ch = line.replace("📺", "").strip()
+            if clean_ch and not clean_ch.startswith("-"):
+                orb = detect_orbit(clean_ch)
+                current_match["channels"].append(f"📺 {clean_ch} ({orb})")
+
+    if current_match and current_match["channels"]:
+        matches_db.append(current_match)
+
+    print(f"LiveOnSat Loaded: {len(matches_db)} matches with satellite channels.")
+    return matches_db
+
+def normalize_team(name):
+    clean = name.strip()
+    for ar, en in TEAM_AR_TO_EN.items():
+        if ar in clean:
+            return en
+    return clean.lower()
+
+def get_liveonsat_channels(h_ar, a_ar, los_db):
+    if not los_db:
+        return []
+    h_en = normalize_team(h_ar)
+    a_en = normalize_team(a_ar)
+    
+    for m in los_db:
+        sim_h = difflib.SequenceMatcher(None, h_en, m["home"]).ratio()
+        sim_a = difflib.SequenceMatcher(None, a_en, m["away"]).ratio()
+        # مطابقة مباشرة أو جزئية قوية
+        cond_h = (sim_h >= 0.72) or (len(h_en) > 4 and h_en in m["home"])
+        cond_a = (sim_a >= 0.72) or (len(a_en) > 4 and a_en in m["away"])
+        if cond_h and cond_a:
+            return m["channels"][:15]  # أخذ أهم 15 قناة فضائية لتجنب تضخم البطاقة
+    return []
+
 def to_ltr_name(ch):
     for ar, en in CHANNEL_NAMES_LTR.items():
         if ar in ch:
@@ -83,27 +211,31 @@ def is_wanted_league(lg):
         return False
     return any(a in lg for a in ALLOWED_LEAGUES)
 
-def get_sats(lg, pairs):
+def get_sats(lg, pairs, h_ar="", a_ar="", los_db=None):
     sats = []
+    # 1. القنوات العربية والمعلقين من المصدر الأساسي
     for ch, comm in pairs:
         if ch and ch != "غير محدد":
             ch = to_ltr_name(ch)
             if "Thmanyah" in ch or "thmanyah" in ch.lower() or "ssc" in ch.lower():
                 orb = "26E"
-            elif "ON" in ch or "Arryadia" in ch or "Watania" in ch or "ENTV" in ch:
-                orb = "7W"
             elif "Sky" in ch or "DAZN" in ch:
-                orb = "28.2E"
-            elif "Alkass" in ch or "alkass" in ch.lower():
-                orb = "7W"
-            elif "beIN" in ch or "bein" in ch.lower():
-                orb = "7W"
+                orb = "19.2E"
             else:
                 orb = "7W"
             comm_part = f" | 🎙️ {comm}" if (comm and comm != "غير محدد") else ""
             sats.append(f"📺 {ch} ({orb}){comm_part}")
         elif comm and comm != "غير محدد":
             sats.append(f"🎙️ {comm}")
+
+    # 2. دمج القنوات الفضائية الدقيقة لنفس المباراة من LiveOnSat
+    if los_db:
+        extra_channels = get_liveonsat_channels(h_ar, a_ar, los_db)
+        for ech in extra_channels:
+            base_name = ech.split("(")[0].replace("📺", "").strip().lower()
+            if not any(base_name in existing.lower() for existing in sats):
+                sats.append(ech)
+
     return list(dict.fromkeys(sats))
 
 def to_gmt1(t):
@@ -131,7 +263,7 @@ def fetch_btolat_page(target_url):
             pass
     return ""
 
-def scrape_day(dt_obj, day_key, is_today=False):
+def scrape_day(dt_obj, day_key, is_today=False, los_db=None):
     d_param = dt_obj.strftime("%m.%d.%Y")
     lbl = dt_obj.strftime("%d/%m")
     urls = [f"{SEC_URL}/match-score", f"{SEC_URL}/match-score?d={d_param}"] if is_today else [f"{SEC_URL}/match-score?d={d_param}"]
@@ -216,16 +348,20 @@ def scrape_day(dt_obj, day_key, is_today=False):
         items.append({
             "day": day_key, "league": lg, "state": st, "date": lbl,
             "score": score, "clock": clk, "h_name": hn, "h_logo": hi,
-            "a_name": an, "a_logo": ai, "channels": get_sats(lg, pairs),
+            "a_name": an, "a_logo": ai, "channels": get_sats(lg, pairs, hn, an, los_db),
             "start_time": start_time
         })
 
     items.sort(key=lambda x: 0 if x["state"] == "in" else 1)
     return items
 
-today_m = scrape_day(now, "today", is_today=True)
+# 1. جلب قاعدة بيانات القنوات الدقيقة من LiveOnSat أولاً
+los_matches = fetch_liveonsat_matches()
+
+# 2. جلب مباريات اليوم والغد ودمج القنوات معها
+today_m = scrape_day(now, "today", is_today=True, los_db=los_matches)
 time.sleep(3)
-tom_m = scrape_day(tom, "tomorrow", is_today=False)
+tom_m = scrape_day(tom, "tomorrow", is_today=False, los_db=los_matches)
 live_m = [m for m in today_m if m["state"] == "in"]
 all_m = today_m + tom_m
 
@@ -256,4 +392,4 @@ out = (tpl.replace("__LIVE_COUNT__", str(len(live_m)))
 
 with open("matches.html", "w", encoding="utf-8") as f:
     f.write(out)
-print("Successfully updated matches.html")   
+print("Successfully updated matches.html")
