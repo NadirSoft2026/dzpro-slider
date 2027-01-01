@@ -13,8 +13,7 @@ for card in soup.select(".match-card"):
     day = card.get("data-day", "today")
     state = card.get("data-state", "pre")  # pre, in, post
     title = card.get("data-title", "")
-    channels = json.loads(card.get("data-channels", "[]"))
-
+    channels = json.loads(html_mod.unescape(card.get("data-channels", "[]")))   
     league_el = card.select_one(".league-top")
     score_el = card.select_one(".score")
     date_el = card.select_one(".date-tag")
