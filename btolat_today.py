@@ -95,8 +95,9 @@ def get_sats(lg, pairs):
                 orb = "(7W)"
             else:
                 orb = "(7W / 26E)"
-            sats.append(f"📺 {ch} {orb}")
-        if comm and comm != "غير محدد":
+            comm_part = f" | 🎙️ {comm}" if (comm and comm != "غير محدد") else ""
+            sats.append(f"📺 {ch} {orb}{comm_part}")
+        elif comm and comm != "غير محدد":
             sats.append(f"🎙️ {comm}")
 
     if "الإنجليزي" in lg or "الانجليزي" in lg or "تشامبيونشيب" in lg:
@@ -126,8 +127,8 @@ def get_sats(lg, pairs):
     else:
         sats += ["🛰️ beIN Sports HD (7W / 26E)", "🛰️ Canal+ Sport (13E / 19.2E)", "🛰️ Sport TV 1 (30W)"]
 
-    return list(dict.fromkeys(sats))
-
+    return list(dict.fromkeys(sats))   
+    
 def to_gmt1(t):
     m = re.search(r'(\d{1,2}):(\d{2})\s*([مص]?)', t)
     if not m: return t
@@ -260,8 +261,10 @@ for ev in all_m:
         st = f'<div class="live">● الجارية الآن ({html.escape(ev["clock"])})</div>'
     elif ev["state"] == "post":
         st = '<div class="upcoming" style="color:#94a3b8;">انتهت</div>'
+    elif ev["day"] == "tomorrow":
+        st = f'<div class="upcoming">قادمة ({html.escape(ev["clock"])})</div>' if ev["clock"] else '<div class="upcoming">قادمة</div>'
     else:
-        st = f'<div class="upcoming">لم تبدأ بعد ({html.escape(ev["clock"])})</div>'
+        st = f'<div class="upcoming">لم تبدأ ({html.escape(ev["clock"])})</div>' if ev["clock"] else '<div class="upcoming">لم تبدأ</div>'   
 
     data_start = f' data-start="{ev.get("start_time","")}"' if ev["state"] == "in" and ev.get("start_time") else ''
     cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}"{data_start} data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
