@@ -1,379 +1,273 @@
-import json, html, re, time, subprocess, sys
-from datetime import datetime, timedelta, timezone
-import requests
-from bs4 import BeautifulSoup
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DZ Pro Player - مباريات اليوم والمعلقين والقنوات الناقلة (GMT+1)">
+    <meta name="theme-color" content="#09090b">
+    <title>DZ Pro Player</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #09090b; color: #fafafa; padding: 18px; }
+        .top-header { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 20px; text-align: center; flex-wrap: wrap; }
+        .top-header h1 { font-size: 26px; color: #38bdf8; font-weight: 900; letter-spacing: -0.5px; }
+        .top-header .tz { font-size: 13px; color: #52525b; font-weight: 500; }
+        .tabs-bar { display: flex; justify-content: center; gap: 4px; margin: 0 auto 20px auto; max-width: 900px; border-bottom: 1px solid #1f1f23; }
+        .tab-btn { background: transparent; border: none; border-bottom: 3px solid transparent; border-radius: 0; padding: 12px 18px; font-size: 16px; font-weight: 600; color: #71717a; cursor: pointer; transition: 0.2s; }
+        .tab-btn:hover { color: #a1a1aa; }
+        .tab-btn.active { color: #fff; border-bottom-color: #38bdf8; }
+        .tab-btn.live-btn.active { color: #ef4444; border-bottom-color: #ef4444; }
+        .tab-count { display: inline-block; background: #1f1f23; border-radius: 10px; padding: 1px 7px; font-size: 12px; margin-right: 4px; color: #888; }
+        .tab-btn.active .tab-count { background: #2563eb33; color: #60a5fa; }
+        .tab-btn.live-btn.active .tab-count { background: #ef444433; color: #f87171; }
+        .match-card { background: #111113; border: 1px solid #1f1f23; border-radius: 12px; padding: 16px 22px; margin: 0 auto 10px auto; max-width: 900px; align-items: center; justify-content: center; cursor: pointer; transition: 0.15s; }
+        .match-card:hover { background: #18181b; border-color: #27272a; }
+        .match-card[data-state="in"] { border-color: #7f1d1d; background: #141014; }
+        .match-card[data-state="in"]:hover { border-color: #dc2626; background: #1a1014; }
+        .match-card[data-state="post"] { opacity: 0.6; }
+        .teams { width: 100%; display: flex; align-items: center; justify-content: center; gap: 18px; }
+        .team { width: 38%; display: flex; align-items: center; gap: 16px; font-weight: 600; font-size: 18px; }
+        .team.home { justify-content: flex-end; text-align: left; }
+        .team.away { justify-content: flex-start; text-align: right; }
+        .team img { width: 48px; height: 48px; object-fit: contain; margin: 0 4px; }
+        .center-col { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 160px; gap: 4px; }
+        .league-top { font-size: 12px; font-weight: 500; color: #71717a; }
+        .score-box { text-align: center; }
+        .date-tag { font-size: 12px; color: #52525b; margin-bottom: 2px; }
+        .score { font-size: 24px; font-weight: 800; color: #fafafa; letter-spacing: 1px; }
+        .live { color: #ef4444; font-size: 13px; font-weight: 600; margin-top: 3px; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        .upcoming { color: #22c55e; font-size: 13px; font-weight: 600; margin-top: 3px; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+        .modal-box { background: #111113; border: 1px solid #27272a; border-radius: 12px; width: 95%; max-width: 700px; padding: 24px; text-align: center; }
+        .modal-title { font-size: 22px; color: #fafafa; margin-bottom: 4px; font-weight: 700; }
+        .modal-sub { font-size: 15px; color: #38bdf8; margin-bottom: 16px; font-weight: 500; }
+        .channels-list { display: flex; flex-direction: column; gap: 5px; max-height: 55vh; overflow-y: auto; }
+        .ch-item { background: #18181b; border: 1px solid #27272a; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 500; line-height: 1.3; word-break: break-all; white-space: pre-wrap; overflow-wrap: break-word; }
+        .empty-msg { text-align: center; padding: 60px 20px; color: #444; font-size: 16px; }
+        @media (max-width: 480px) {
+            .team { font-size: 15px; gap: 12px; }
+            .team img { width: 38px; height: 38px; }
+            .score { font-size: 20px; }
+            .match-card { padding: 12px 14px; }
+            .top-header h1 { font-size: 20px; }
+        }
+        @media (min-width: 1200px) {
+            .top-header h1 { font-size: 32px; }
+            .top-header .tz { font-size: 16px; }
+            .tabs-bar { max-width: 1100px; }
+            .tab-btn { font-size: 22px; padding: 16px 20px; }
+            .tab-count { font-size: 15px; padding: 2px 10px; }
+            .match-card { padding: 24px 32px; margin-bottom: 16px; max-width: 1100px; }
+            .team { font-size: 24px; gap: 20px; }
+            .team img { width: 72px; height: 72px; margin: 0 6px; }
+            .score { font-size: 42px; }
+            .league-top { font-size: 16px; }
+            .date-tag { font-size: 16px; }
+            .live, .upcoming { font-size: 16px; }
+            .modal-box { max-width: 800px; padding: 32px; }
+            .modal-title { font-size: 28px; }
+            .modal-sub { font-size: 20px; }
+            .ch-item { font-size: 16px; padding: 10px 14px; line-height: 1.4; }
+            .match-card:focus { outline: 3px solid #3b82f6; outline-offset: 2px; background: #1a1a2e; border-color: #3b82f6; }
+            .tab-btn:focus { outline: 2px solid #3b82f6; outline-offset: -2px; color: #fff; }
+            .ch-item:focus { outline: 2px solid #3b82f6; background: #252535; }
+        }
+    </style>
+</head>
+<body>
 
-try:
-    from curl_cffi import requests as c_requests
-except ImportError:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "curl_cffi"])
-    from curl_cffi import requests as c_requests
+<div class="top-header">
+    <h1>⚽ DZ Pro Player</h1>
+    <span class="tz">GMT+1</span>
+</div>
 
-gmt1 = timezone(timedelta(hours=1))
-now = datetime.now(gmt1)
-tom = now + timedelta(days=1)
+<div class="tabs-bar">
+    <button class="tab-btn live-btn active" id="btn-live" tabindex="0" onclick="filterTab('live', this)">
+        <span class="tab-count">__LIVE_COUNT__</span>مباشر
+    </button>
+    <button class="tab-btn" id="btn-today" tabindex="0" onclick="filterTab('today', this)">
+        <span class="tab-count">__TODAY_COUNT__</span>اليوم
+    </button>
+    <button class="tab-btn" id="btn-tomorrow" tabindex="0" onclick="filterTab('tomorrow', this)">
+        <span class="tab-count">__TOM_COUNT__</span>الغد
+    </button>
+</div>
 
-P_HTTP = "".join(["ht", "tp", "://"])
-P_HTTPS = "".join(["ht", "tps", "://"])
-DOMAIN = "".join(["www.", "btolat", ".com"])
-BASE_URL = P_HTTP + DOMAIN
-SEC_URL = P_HTTPS + DOMAIN
-SVG_NS = P_HTTP + "".join(["www.", "w3", ".org", "/2000/svg"])
+<div id="matches-container">
+    <p id="empty-msg" class="empty-msg" style="display:none;">لا توجد مباريات في هذا القسم حالياً.</p>
+    __CARDS__
+</div>
 
-PROXY_1 = P_HTTPS + "".join(["api.codetabs", ".com/v1/proxy?quest="])
-PROXY_2 = P_HTTPS + "".join(["api.allorigins", ".win/raw?url="])
+<div class="modal-overlay" id="channels-modal" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <div class="modal-title" id="modal-match-title"></div>
+        <div class="modal-sub">📡 القنوات الناقلة</div>
+        <div class="channels-list" id="modal-channels-list" dir="ltr" style="text-align:left;"></div>
+    </div>
+</div>
 
-HEADERS = {
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
-    "Accept-Language": "ar,en;q=0.9",
-    "Referer": SEC_URL + "/"
+<script>
+var lastCard = null;
+
+function filterTab(tabName, btn) {
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+    btn.classList.add('active');
+    var cards = document.querySelectorAll('.match-card'), count = 0;
+    for (var i = 0; i < cards.length; i++) {
+        var st = cards[i].getAttribute('data-state');
+        var day = cards[i].getAttribute('data-day');
+        var show = false;
+        if (tabName === 'live') show = (st === 'in');
+        else if (tabName === 'today') show = (day === 'today');
+        else if (tabName === 'tomorrow') show = (day === 'tomorrow');
+        cards[i].style.display = show ? 'flex' : 'none';
+        if (show) count++;
+    }
+    document.getElementById('empty-msg').style.display = (count === 0) ? 'block' : 'none';
 }
 
-ALLOWED_LEAGUES = [
-    "الدوري الإنجليزي", "الدوري الانجليزي", "دوري الدرجة الأولى الإنجليزي", "تشامبيونشيب",
-    "الدوري الإسباني", "الدوري الاسباني",
-    "الدوري الإيطالي", "الدوري الايطالي",
-    "الدوري الألماني", "الدوري الالماني",
-    "الدوري الفرنسي",
-    "الدوري الهولندي",
-    "الدوري السعودي", "دوري روشن", "كأس الملك", "كأس خادم الحرمين", "السوبر السعودي",
-    "الدوري الجزائري", "الرابطة المحترفة الجزائرية", "كأس الجزائر",
-    "الدوري القطري", "دوري نجوم قطر", "كأس أمير قطر", "كأس قطر",
-    "الدوري التونسي", "الرابطة التونسية", "كأس تونس",
-    "الدوري المصري", "كأس مصر", "السوبر المصري",
-    "الدوري المغربي", "البطولة الاحترافية", "كأس العرش",
-    "أبطال أوروبا", "الدوري الأوروبي", "دوري المؤتمر", "أمم أوروبا", "دوري الأمم الأوروبية",
-    "أبطال أفريقيا", "أبطال إفريقيا", "الكونفدرالية", "أمم أفريقيا", "أمم إفريقيا", "السوبر الأفريقي",
-    "أبطال آسيا", "كأس آسيا", "النخبة الآسيوية",
-    "كأس العالم", "مونديال", "إنتركونتيننتال"
-]
-
-REJECT_WORDS = [
-    "الثانية", "الثالثة", "شباب", "ناشئين", "سيدات", "رديف", "ودية",
-    "ليبيا", "العراق", "الأردن", "الاردن", "سوريا", "عمان", "اليمن",
-    "لبنان", "البحرين", "الكويت", "الإمارات"
-]
-
-CHANNEL_NAMES_LTR = {
-    "تطبيق ثمانية": "Thmanyah App",
-    "ثمانية": "Thmanyah",
-    "أون سبورت": "ON Time Sports",
-    "اون سبورت": "ON Time Sports",
-    "أون تايم": "ON Time",
-    "اون تايم": "ON Time",
-    "العراقية الرياضية": "Iraq Sports",
-    "الجزائرية": "ENTV Algeria",
-    "المغربية": "Arryadia Morocco",
-    "الوطنية": "Watania Tunisia",
-    "الرياضية": "Sports",
-    "القطرية": "Alkass Qatar",
-    "السعودية": "SSC Saudi",
-    "المصرية": "ON Egypt",
-    "التونسية": "Watania Tunisia",
+function openModal(el) {
+    lastCard = el;
+    document.getElementById('modal-match-title').innerText = el.getAttribute('data-title');
+    var list = JSON.parse(el.getAttribute('data-channels') || '[]');
+    var box = document.getElementById('modal-channels-list');
+    box.innerHTML = '';
+    for (var i = 0; i < list.length; i++) {
+        var d = document.createElement('div');
+        d.className = 'ch-item';
+        d.innerText = list[i];
+        d.setAttribute('tabindex', '0');
+        box.appendChild(d);
+    }
+    document.getElementById('channels-modal').style.display = 'flex';
+    if (box.children.length > 0) box.children[0].focus();
 }
 
-def to_ltr_name(ch):
-    for ar, en in CHANNEL_NAMES_LTR.items():
-        if ar in ch:
-            ch = ch.replace(ar, en)
-    return ch
+function closeModal() {
+    document.getElementById('channels-modal').style.display = 'none';
+    if (lastCard) lastCard.focus();
+}
 
-def is_wanted_league(lg):
-    if any(r in lg for r in REJECT_WORDS):
-        return False
-    return any(a in lg for a in ALLOWED_LEAGUES)
+function tickClock() {
+    var now = new Date();
+    var nowMin = (now.getUTCHours() + 1) * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
+    if (nowMin >= 1440) nowMin -= 1440;
+    var cards = document.querySelectorAll('.match-card[data-start][data-state="in"]');
+    for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var startStr = card.getAttribute('data-start');
+        if (!startStr) continue;
+        var parts = startStr.split(':');
+        var h = parseInt(parts[0]), m = parseInt(parts[1]);
+        var startMin = h * 60 + m;
+        var elapsed = Math.floor(nowMin - startMin);
+        if (elapsed < 0) elapsed += 1440;
+        if (elapsed < 0 || elapsed > 120) continue;
+        var display;
+        if (elapsed <= 45) display = elapsed + "'";
+        else if (elapsed <= 60) display = "HT";
+        else display = (elapsed - 15) + "'";
+        var liveEl = card.querySelector('.live');
+        if (liveEl) liveEl.textContent = '\u25CF \u0627\u0644\u062C\u0627\u0631\u064A\u0629 \u0627\u0644\u0622\u0646 (' + display + ')';
+    }
+}
+setInterval(tickClock, 1000);
 
-def get_sats(lg, pairs):
-    sats = []
-    for ch, comm in pairs:
-        if ch and ch != "غير محدد":
-            ch = to_ltr_name(ch)
-            if "Thmanyah" in ch or "thmanyah" in ch.lower() or "ssc" in ch.lower():
-                orb = "26E"
-            elif "ON" in ch or "Arryadia" in ch or "Watania" in ch or "ENTV" in ch:
-                orb = "7W"
-            elif "Sky" in ch or "DAZN" in ch:
-                orb = "28.2E"
-            elif "Alkass" in ch or "alkass" in ch.lower():
-                orb = "7W"
-            elif "beIN" in ch or "bein" in ch.lower():
-                orb = "7W"
-            else:
-                orb = "7W"
-            comm_part = f" | 🎙️ {comm}" if (comm and comm != "غير محدد") else ""
-            sats.append(f"📺 {ch} ({orb}){comm_part}")
-        elif comm and comm != "غير محدد":
-            sats.append(f"🎙️ {comm}")
+var API_KEY = "ضع_API_KEY_هنا";
+function refreshScore() {
+    fetch("https://v3.football.api-sports.io/fixtures?live=all", {
+        headers: {"x-apisports-key": API_KEY}
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (!data.response || data.response.length === 0) return;
+        var allCards = document.querySelectorAll('.match-card');
+        data.response.forEach(function(m) {
+            var home = m.teams.home.name;
+            var away = m.teams.away.name;
+            var score = m.goals.home + " - " + m.goals.away;
+            for (var i = 0; i < allCards.length; i++) {
+                var title = allCards[i].getAttribute('data-title') || '';
+                if (title.indexOf(home) >= 0 && title.indexOf(away) >= 0) {
+                    var scoreEl = allCards[i].querySelector('.score');
+                    if (scoreEl) scoreEl.textContent = score;
+                    break;
+                }
+            }
+        });
+    })
+    .catch(function(){});
+}
+setInterval(refreshScore, 15000);
+refreshScore();
 
-    extra = []
-    if "الإنجليزي" in lg or "الانجليزي" in lg or "تشامبيونشيب" in lg:
-        extra = [
-            ("7W", "beIN Sports 1 HD"),
-            ("26E", "beIN Sports 1 HD"),
-            ("28.2E", "Sky Sports Football"),
-            ("16E", "Arena Sport 1 HD / Premier League TV HD"),
-            ("30W", "DAZN 1 PT"),
-        ]
-    elif "الإسباني" in lg or "الاسباني" in lg:
-        extra = [
-            ("19.2E", "Movistar LaLiga"),
-            ("13E", "Eleven Sports 1"),
-            ("16E", "Arena Sport 1 HD"),
-            ("30W", "Sport TV 1"),
-        ]
-    elif "الإيطالي" in lg or "الايطالي" in lg:
-        extra = [
-            ("13E", "Sky Sport Calcio / Mediaset Premium"),
-            ("16E", "Arena Sport 3 HD / Tring Sport 1 HD"),
-            ("30W", "Sport TV 2"),
-        ]
-    elif "الفرنسي" in lg or "الفرنسية" in lg:
-        extra = [
-            ("19.2E", "DAZN 1 FR"),
-            ("16E", "beIN Sports FR / Arena Sport 6 HD"),
-            ("13E", "Canal+ Sport"),
-        ]
-    elif "الألماني" in lg or "الالماني" in lg:
-        extra = [
-            ("19.2E", "Sky Sport Bundesliga"),
-            ("16E", "Arena Sport 4 HD / Tring Sport 3 HD"),
-            ("30W", "Sport TV 4"),
-        ]
-    elif "الهولندي" in lg:
-        extra = [
-            ("23.5E", "ESPN NL"),
-            ("16E", "Arena Sport 5 HD"),
-            ("30W", "Sport TV"),
-        ]
-    elif "السعودي" in lg or "الملك" in lg:
-        extra = [
-            ("26E", "SSC 1-3 HD / Thmanyah 1-3"),
-            ("13E", "Canal+ Sport"),
-            ("7W", "beIN Sports 1 HD"),
-        ]
-    elif "الجزائري" in lg or "الجزائر" in lg:
-        extra = [
-            ("7W", "ENTV Programme National"),
-            ("13E", "Canal+ Sport"),
-            ("7W", "beIN Sports 1 HD"),
-        ]
-    elif "المصري" in lg or "مصر" in lg:
-        extra = [
-            ("7W", "ON Time Sports 1/2"),
-            ("7W", "beIN Sports 1 HD"),
-            ("13E", "Canal+ Sport"),
-        ]
-    elif "المغربي" in lg or "الاحترافية" in lg or "العرش" in lg:
-        extra = [
-            ("7W", "Arryadia HD"),
-            ("13E", "Canal+ Sport"),
-            ("7W", "beIN Sports 1 HD"),
-        ]
-    elif "التونسي" in lg or "تونس" in lg:
-        extra = [
-            ("7W", "Watania 1/2"),
-            ("13E", "Canal+ Sport"),
-            ("7W", "beIN Sports 1 HD"),
-        ]
-    elif "القطري" in lg or "نجوم" in lg or "الأمير" in lg:
-        extra = [
-            ("7W", "Alkass 1/2 HD"),
-            ("7W", "beIN Sports 1 HD"),
-            ("13E", "Canal+ Sport"),
-        ]
-    elif "أبطال أوروبا" in lg or "الدوري الأوروبي" in lg or "دوري المؤتمر" in lg:
-        extra = [
-            ("7W", "beIN Sports 1/2 HD"),
-            ("26E", "beIN Sports 1 HD"),
-            ("16E", "Arena Sport 1 HD / Tring Sport 1 HD"),
-            ("28.2E", "Sky Sports"),
-            ("13E", "Canal+ Sport"),
-        ]
-    else:
-        extra = [
-            ("7W", "beIN Sports 1/2 HD"),
-            ("26E", "beIN Sports 1 HD"),
-            ("13E", "Canal+ Sport"),
-            ("28.2E", "Sky Sports"),
-        ]
+document.addEventListener('keydown', function(e) {
+    var focused = document.activeElement;
 
-    grouped = {}
-    order = []
-    for sat, name in extra:
-        if sat not in grouped:
-            grouped[sat] = []
-            order.append(sat)
-        if name not in grouped[sat]:
-            grouped[sat].append(name)
+    if (e.key === 'Escape' || e.key === 'Backspace') {
+        if (document.getElementById('channels-modal').style.display === 'flex') {
+            closeModal(); e.preventDefault(); return;
+        }
+    }
 
-    # ═══ فلترة: إزالة القنوات المكررة (بدون HD) ═══
-    sats_text = " ".join(sats).lower().replace(" hd", "").replace("hd", "")
-    filtered = []
-    for sat in order:
-        filtered_names = []
-        for name in grouped[sat]:
-            name_check = name.lower().replace(" hd", "").replace("hd", "")
-            if name_check not in sats_text:
-                filtered_names.append(name)
-        if filtered_names:
-            filtered.append((sat, filtered_names))
+    if (document.getElementById('channels-modal').style.display === 'flex') {
+        var items = document.querySelectorAll('.ch-item');
+        var idx = Array.prototype.indexOf.call(items, focused);
+        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            if (idx < items.length - 1) items[idx + 1].focus();
+        } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            if (idx > 0) items[idx - 1].focus();
+        }
+        return;
+    }
 
-    result = []
-    for item in sats:
-        result.append(item)
-    for sat, names in filtered:
-        result.append(f"🛰️ {' / '.join(names)} ({sat})")
+    var tabs = [document.getElementById('btn-live'), document.getElementById('btn-today'), document.getElementById('btn-tomorrow')];
+    var tabIdx = tabs.indexOf(focused);
+    var cards = Array.from(document.querySelectorAll('.match-card')).filter(function(c) { return c.style.display !== 'none'; });
+    var cardIdx = cards.indexOf(focused);
 
-    return list(dict.fromkeys(result))
+    if (tabIdx !== -1) {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            var next;
+            if (e.key === 'ArrowRight') next = (tabIdx - 1 + tabs.length) % tabs.length;
+            else next = (tabIdx + 1) % tabs.length;
+            tabs[next].focus();
+        } else if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            focused.click();
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (cards.length > 0) cards[0].focus();
+        }
+        return;
+    }
 
-def to_gmt1(t):
-    m = re.search(r'(\d{1,2}):(\d{2})\s*([مص]?)', t)
-    if not m: return t
-    h, mn, p = int(m.group(1)), int(m.group(2)), m.group(3)
-    if p == "م" and h < 12: h += 12
-    elif p == "ص" and h == 12: h = 0
-    return f"{(h - 1) % 24:02d}:{mn:02d}"
+    if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (cardIdx < cards.length - 1) cards[cardIdx + 1].focus();
+        else if (cardIdx === -1) cards[0].focus();
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (cardIdx > 0) cards[cardIdx - 1].focus();
+        else tabs[0].focus();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (focused.classList.contains('match-card')) openModal(focused);
+    }
+});
 
-def fetch_btolat_page(target_url):
-    base_target = target_url.split("#")[0]
-    attempts = [
-        lambda: c_requests.get(base_target, impersonate="chrome124", headers=HEADERS, timeout=15),
-        lambda: c_requests.get(base_target, impersonate="safari15_5", headers=HEADERS, timeout=15),
-        lambda: requests.get(PROXY_1 + requests.utils.quote(base_target), timeout=20),
-        lambda: requests.get(PROXY_2 + requests.utils.quote(base_target), timeout=20),
-    ]
-    for fn in attempts:
-        try:
-            r = fn()
-            if r.status_code == 200 and "match-footer" in r.text:
-                return r.text
-        except Exception:
-            pass
-    return ""
-
-def scrape_day(dt_obj, day_key, is_today=False):
-    d_param = dt_obj.strftime("%m.%d.%Y")
-    lbl = dt_obj.strftime("%d/%m")
-    urls = [f"{SEC_URL}/match-score", f"{SEC_URL}/match-score?d={d_param}"] if is_today else [f"{SEC_URL}/match-score?d={d_param}"]
-    html_text = ""
-    for u in urls:
-        html_text = fetch_btolat_page(u)
-        if html_text:
-            break
-
-    items = []
-    if not html_text:
-        return items
-
-    soup = BeautifulSoup(html_text, "html.parser")
-    for ft in soup.find_all("div", class_="match-footer"):
-        box = ft.parent
-        if not box:
-            continue
-        tms = box.find_all("a", class_="team")
-        if len(tms) < 2:
-            continue
-
-        h2 = box.find_previous("h2")
-        lg = h2.get_text(strip=True) if h2 else "مباراة"
-        if not is_wanted_league(lg):
-            continue
-
-        hn = (tms[0].find("span") or tms[0]).get_text(strip=True)
-        an = (tms[1].find("span") or tms[1]).get_text(strip=True)
-
-        img1, img2 = tms[0].find("img"), tms[1].find("img")
-        hi = ((img1.get("data-src") or img1.get("src") or "") if img1 else "").replace(P_HTTPS, P_HTTP)
-        ai = ((img2.get("data-src") or img2.get("src") or "") if img2 else "").replace(P_HTTPS, P_HTTP)
-        if hi.startswith("/"): hi = BASE_URL + hi
-        if ai.startswith("/"): ai = BASE_URL + ai
-
-        s1_el = box.find("div", class_="team1Score")
-        s2_el = box.find("div", class_="team2Score")
-        s1 = s1_el.get_text(strip=True) if s1_el else ""
-        s2 = s2_el.get_text(strip=True) if s2_el else ""
-
-        ft_txt = ft.get_text(" ", strip=True)
-        head_txt = box.get_text(" ", strip=True).replace(ft_txt, "").strip()
-        bdg_el = box.find("span", class_="status-badge")
-        bdg = bdg_el.get_text(strip=True) if bdg_el else ""
-
-        min_m = re.search(r"(\d+\+?\s*')", head_txt)
-        time_m = re.search(r'(\d{1,2}:\d{2}\s*[مص])', head_txt)
-
-        start_time = to_gmt1(time_m.group(1)) if time_m else ""
-
-        if "تأجلت" in head_txt:
-            st, clk, score = "pre", "", "تأجلت"
-        elif "انتهت" in head_txt:
-            st, clk, score = "post", "انتهت", f"{s1} - {s2}" if (s1 != "" and s2 != "") else "انتهت"
-        elif "لم تبدأ" in head_txt:
-            st, clk, score = "pre", "", to_gmt1(time_m.group(1)) if time_m else ""
-        else:
-            clk_val = min_m.group(1).strip() if min_m else (bdg or "الجارية الآن")
-            st, clk, score = "in", clk_val, f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
-
-        if st == "in" and not start_time and min_m:
-            try:
-                cur_min = int(re.search(r'(\d+)', min_m.group(1)).group(1))
-                now_gmt1 = datetime.now(timezone(timedelta(hours=1)))
-                start_h = now_gmt1.hour - (cur_min // 60)
-                start_m = now_gmt1.minute - (cur_min % 60)
-                if start_m < 0:
-                    start_m += 60
-                    start_h -= 1
-                start_time = f"{start_h:02d}:{start_m:02d}"
-            except:
-                pass
-
-        interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
-        pairs = [(interps[i], interps[i + 1] if i + 1 < len(interps) else "غير محدد") for i in range(0, len(interps), 2)]
-        if not pairs:
-            pts = [p.strip() for p in ft.get_text("|", strip=True).split("|") if p.strip()]
-            for i in range(0, len(pts), 2):
-                pairs.append((pts[i], pts[i + 1] if i + 1 < len(pts) else "غير محدد"))
-
-        items.append({
-            "day": day_key, "league": lg, "state": st, "date": lbl,
-            "score": score, "clock": clk, "h_name": hn, "h_logo": hi,
-            "a_name": an, "a_logo": ai, "channels": get_sats(lg, pairs),
-            "start_time": start_time
-        })
-
-    items.sort(key=lambda x: 0 if x["state"] == "in" else 1)
-    return items
-
-today_m = scrape_day(now, "today", is_today=True)
-time.sleep(3)
-tom_m = scrape_day(tom, "tomorrow", is_today=False)
-live_m = [m for m in today_m if m["state"] == "in"]
-all_m = today_m + tom_m
-
-SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%2338bdf8' stroke-width='3'/><text x='32' y='40' font-size='26' text-anchor='middle' fill='%23fff'>⚽</text></svg>"
-
-cards = ""
-for ev in all_m:
-    if ev["state"] == "in":
-        st = f'<div class="live">● الجارية الآن ({html.escape(ev["clock"])})</div>'
-    elif ev["state"] == "post":
-        st = '<div class="upcoming" style="color:#94a3b8;">انتهت</div>'
-    elif ev["day"] == "tomorrow":
-        st = f'<div class="upcoming">قادمة ({html.escape(ev["clock"])})</div>' if ev["clock"] else '<div class="upcoming">قادمة</div>'
-    else:
-        st = f'<div class="upcoming">لم تبدأ ({html.escape(ev["clock"])})</div>' if ev["clock"] else '<div class="upcoming">لم تبدأ</div>'
-
-    data_start = f' data-start="{ev.get("start_time","")}"' if ev["state"] == "in" and ev.get("start_time") else ''
-    cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}"{data_start} data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
-
-print("DZ Pro Player -> Live:", len(live_m), "Today:", len(today_m), "Tomorrow:", len(tom_m))
-with open("template.html", "r", encoding="utf-8") as f:
-    tpl = f.read()
-
-out = (tpl.replace("__LIVE_COUNT__", str(len(live_m)))
-          .replace("__TODAY_COUNT__", str(len(today_m)))
-          .replace("__TOM_COUNT__", str(len(tom_m)))
-          .replace("__CARDS__", cards if cards else '<div style="text-align:center;padding:30px;color:#94a3b8;">لا توجد مباريات حالياً.</div>'))
-
-with open("matches.html", "w", encoding="utf-8") as f:
-    f.write(out)
-print("Successfully updated matches.html")   
+window.onload = function() {
+    tickClock();
+    filterTab('live', document.getElementById('btn-live'));
+    if (document.getElementById('empty-msg').style.display === 'block') {
+        filterTab('today', document.getElementById('btn-today'));
+    }
+};
+</script>
+</body>
+</html>   
