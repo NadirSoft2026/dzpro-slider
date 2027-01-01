@@ -109,152 +109,91 @@ def get_sats(lg, pairs):
     if "الإنجليزي" in lg or "الانجليزي" in lg or "تشامبيونشيب" in lg:
         extra = [
             ("7W", "beIN Sports 1 HD"),
-            ("7W", "beIN Sports 2 HD"),
             ("26E", "beIN Sports 1 HD"),
-            ("13E", "Canal+ Sport"),
-            ("30W", "DAZN 1 PT"),
-            ("19.2E", "DAZN 1"),
             ("28.2E", "Sky Sports Football"),
-            ("16E", "Arena Sport 1 HD"),
-            ("16E", "Arena Sport 2 HD"),
-            ("16E", "Premier League TV HD"),
-            ("16E", "Nova Sport 1"),
-            ("16E", "Eurosport 1"),
-            ("4W", "Sport 1"),
+            ("16E", "Arena Sport 1 HD / Premier League TV HD"),
+            ("30W", "DAZN 1 PT"),
         ]
     elif "الإسباني" in lg or "الاسباني" in lg:
         extra = [
             ("19.2E", "Movistar LaLiga"),
             ("13E", "Eleven Sports 1"),
-            ("4W", "ONE Sport"),
             ("16E", "Arena Sport 1 HD"),
-            ("16E", "Arena Sport 2 HD"),
-            ("16E", "Eurosport 2"),
             ("30W", "Sport TV 1"),
         ]
     elif "الإيطالي" in lg or "الايطالي" in lg:
         extra = [
-            ("13E", "Sky Sport Calcio"),
-            ("13E", "Mediaset Premium"),
+            ("13E", "Sky Sport Calcio / Mediaset Premium"),
+            ("16E", "Arena Sport 3 HD / Tring Sport 1 HD"),
             ("30W", "Sport TV 2"),
-            ("4W", "ONE 2 Sport"),
-            ("16E", "Arena Sport 3 HD"),
-            ("16E", "Tring Sport 1 HD"),
-            ("16E", "Tring Sport 2 HD"),
-            ("16E", "Eurosport 1"),
         ]
     elif "الفرنسي" in lg or "الفرنسية" in lg:
         extra = [
             ("19.2E", "DAZN 1 FR"),
-            ("4W", "5 Sport"),
-            ("16E", "beIN Sports FR"),
+            ("16E", "beIN Sports FR / Arena Sport 6 HD"),
             ("13E", "Canal+ Sport"),
-            ("16E", "Arena Sport 6 HD"),
-            ("16E", "Eurosport 1"),
-            ("30W", "Sport TV 3"),
         ]
     elif "الألماني" in lg or "الالماني" in lg:
         extra = [
             ("19.2E", "Sky Sport Bundesliga"),
-            ("4W", "Sport 2"),
-            ("16E", "Arena Sport 4 HD"),
-            ("16E", "Tring Sport 3 HD"),
-            ("16E", "Eurosport 2"),
+            ("16E", "Arena Sport 4 HD / Tring Sport 3 HD"),
             ("30W", "Sport TV 4"),
         ]
     elif "الهولندي" in lg:
         extra = [
             ("23.5E", "ESPN NL"),
             ("16E", "Arena Sport 5 HD"),
-            ("16E", "Eurosport 1"),
             ("30W", "Sport TV"),
         ]
     elif "السعودي" in lg or "الملك" in lg:
         extra = [
-            ("26E", "SSC 1 HD"),
-            ("26E", "SSC 2 HD"),
-            ("26E", "SSC 3 HD"),
-            ("26E", "Thmanyah 1"),
-            ("26E", "Thmanyah 2"),
-            ("26E", "Thmanyah 3"),
+            ("26E", "SSC 1-3 HD / Thmanyah 1-3"),
             ("13E", "Canal+ Sport"),
             ("7W", "beIN Sports 1 HD"),
-            ("30W", "Sport TV 1"),
         ]
     elif "الجزائري" in lg or "الجزائر" in lg:
         extra = [
             ("7W", "ENTV Programme National"),
-            ("22W", "ENTV"),
             ("13E", "Canal+ Sport"),
             ("7W", "beIN Sports 1 HD"),
-            ("16E", "Arena Sport 1 HD"),
-            ("16E", "Eurosport 1"),
-            ("30W", "Sport TV 1"),
         ]
     elif "المصري" in lg or "مصر" in lg:
         extra = [
-            ("7W", "ON Time Sports 1"),
-            ("7W", "ON Time Sports 2"),
+            ("7W", "ON Time Sports 1/2"),
             ("7W", "beIN Sports 1 HD"),
             ("13E", "Canal+ Sport"),
-            ("30W", "Sport TV 1"),
         ]
     elif "المغربي" in lg or "الاحترافية" in lg or "العرش" in lg:
         extra = [
             ("7W", "Arryadia HD"),
-            ("13E", "Arryadia HD"),
-            ("26E", "Arryadia HD"),
             ("13E", "Canal+ Sport"),
             ("7W", "beIN Sports 1 HD"),
-            ("30W", "Sport TV 1"),
         ]
     elif "التونسي" in lg or "تونس" in lg:
         extra = [
-            ("7W", "Watania 1"),
-            ("7W", "Watania 2"),
-            ("26E", "Watania 1"),
+            ("7W", "Watania 1/2"),
             ("13E", "Canal+ Sport"),
             ("7W", "beIN Sports 1 HD"),
-            ("30W", "Sport TV 1"),
         ]
     elif "القطري" in lg or "نجوم" in lg or "الأمير" in lg:
         extra = [
-            ("7W", "Alkass 1 HD"),
-            ("7W", "Alkass 2 HD"),
-            ("26E", "Alkass 1 HD"),
+            ("7W", "Alkass 1/2 HD"),
             ("7W", "beIN Sports 1 HD"),
             ("13E", "Canal+ Sport"),
-            ("30W", "Sport TV 1"),
         ]
     elif "أبطال أوروبا" in lg or "الدوري الأوروبي" in lg or "دوري المؤتمر" in lg:
         extra = [
-            ("7W", "beIN Sports 1 HD"),
-            ("7W", "beIN Sports 2 HD"),
+            ("7W", "beIN Sports 1/2 HD"),
             ("26E", "beIN Sports 1 HD"),
-            ("13E", "Canal+ Sport"),
-            ("19.2E", "Canal+ Sport"),
-            ("16E", "Tring Sport 1 HD"),
-            ("16E", "Tring Sport 2 HD"),
-            ("16E", "Tring Sport 3 HD"),
-            ("16E", "Arena Sport 1 HD"),
-            ("16E", "Arena Sport 7 HD"),
-            ("16E", "Arena Sport 8 HD"),
-            ("16E", "Arena Sport 9 HD"),
-            ("16E", "Arena Sport 10 HD"),
-            ("16E", "Eurosport 1"),
+            ("16E", "Arena Sport 1 HD / Tring Sport 1 HD"),
             ("28.2E", "Sky Sports"),
-            ("30W", "Sport TV 1"),
+            ("13E", "Canal+ Sport"),
         ]
     else:
         extra = [
-            ("7W", "beIN Sports 1 HD"),
-            ("7W", "beIN Sports 2 HD"),
+            ("7W", "beIN Sports 1/2 HD"),
             ("26E", "beIN Sports 1 HD"),
             ("13E", "Canal+ Sport"),
-            ("19.2E", "Canal+ Sport"),
-            ("30W", "Sport TV 1"),
-            ("16E", "Eurosport 1"),
-            ("16E", "Arena Sport 1 HD"),
             ("28.2E", "Sky Sports"),
         ]
 
