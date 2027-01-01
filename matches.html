@@ -4,12 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="refresh" content="90">
-    <title>جدول المباريات المباشرة (GMT+1)</title>
+    <title>DZ Pro Player</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { background-color: #080b12; color: #ffffff; padding: 18px; }
-        .top-header { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 16px; text-align: center; }
+        .top-header { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 16px; text-align: center; flex-wrap: wrap; }
         .top-header h1 { font-size: 25px; color: #38bdf8; }
         .update-time { font-size: 16px; color: #94a3b8; background: #151c2c; padding: 6px 14px; border-radius: 8px; }
         .tabs-bar { display: flex; justify-content: center; gap: 16px; background: #111827; padding: 14px; border-radius: 16px; margin: 0 auto 20px auto; max-width: 980px; border: 1px solid #1f2937; }
@@ -44,8 +43,8 @@
 <body>
 
 <div class="top-header">
-    <h1>⚽ دليل المباريات والمعلقين والأقمار</h1>
-    <div class="update-time">تحديث: 09:55 (GMT+1)</div>
+    <h1>⚽ DZ Pro Player</h1>
+    <div class="update-time">تحديث: 10:10 (GMT+1)</div>
 </div>
 
 <div class="tabs-bar">
@@ -63,7 +62,7 @@
     <div class="modal-box" onclick="event.stopPropagation()">
         <div class="modal-title" id="modal-match-title"></div>
         <div class="modal-sub">📡 القنوات الناقلة والمعلقون والدرجات المدارية:</div>
-        <div class="channels-list" id="modal-channels-list"></div>
+        <div class="channels-list" id="modal-channels-list" dir="ltr" style="text-align:left;" dir="ltr" style="text-align:left;"></div>
         <button class="close-btn" id="modal-close-btn" tabindex="0" onclick="closeModal()">إغلاق والعودة للمباريات ✖</button>
     </div>
 </div>
@@ -107,7 +106,38 @@ function closeModal() {
     document.getElementById('channels-modal').style.display = 'none';
     if (lastCard) lastCard.focus();
 }
+
+// ═══ ساعة حية: تحدّث الدقيقة كل ثانية ═══
+function tickClock() {
+    var now = new Date();
+    var nowMin = (now.getUTCHours() + 1) * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
+    if (nowMin >= 1440) nowMin -= 1440;
+
+    var cards = document.querySelectorAll('.match-card[data-start][data-state="in"]');
+    for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var startStr = card.getAttribute('data-start');
+        if (!startStr) continue;
+        var parts = startStr.split(':');
+        var h = parseInt(parts[0]), m = parseInt(parts[1]);
+        var startMin = h * 60 + m;
+        var elapsed = Math.floor(nowMin - startMin);
+        if (elapsed < 0) elapsed += 1440;
+        if (elapsed < 0 || elapsed > 120) continue;
+
+        var display;
+        if (elapsed <= 45) display = elapsed + "'";
+        else if (elapsed <= 60) display = "HT";
+        else display = (elapsed - 15) + "'";
+
+        var liveEl = card.querySelector('.live');
+        if (liveEl) liveEl.textContent = '\u25CF \u0645\u0628\u0627\u0634\u0631 (' + display + ')';
+    }
+}
+setInterval(tickClock, 1000);
+
 window.onload = function() {
+    tickClock();
     var liveBtn = document.getElementById('btn-live');
     var todayBtn = document.getElementById('btn-today');
     filterTab('live', liveBtn);
@@ -117,5 +147,4 @@ window.onload = function() {
 };
 </script>
 </body>
-</html>
-
+</html>   
