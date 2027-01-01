@@ -137,13 +137,28 @@ function openModal(el) {
     var list = JSON.parse(el.getAttribute('data-channels') || '[]');
     var box = document.getElementById('modal-channels-list');
     box.innerHTML = '';
-    for (var i = 0; i < list.length; i++) {
-        var d = document.createElement('div');
-        d.className = 'ch-item';
-        d.innerText = list[i];
-        d.setAttribute('tabindex', '0');
-        box.appendChild(d);
+
+    if (list.length === 0) {
+        var empty = document.createElement('div');
+        empty.className = 'ch-item';
+        empty.style.color = '#71717a';
+        empty.style.textAlign = 'center';
+        empty.innerText = 'لم يتم تحديد القنوات الناقلة بعد';
+        box.appendChild(empty);
+    } else {
+        for (var i = 0; i < list.length; i++) {
+            var d = document.createElement('div');
+            d.className = 'ch-item';
+            if (list[i].indexOf('🎙️') !== -1 || list[i].indexOf('(7W)') !== -1 || list[i].indexOf('(26E)') !== -1) {
+                d.style.borderColor = '#0284c7';
+                d.style.color = '#e0f2fe';
+            }
+            d.innerText = list[i];
+            d.setAttribute('tabindex', '0');
+            box.appendChild(d);
+        }
     }
+
     document.getElementById('channels-modal').style.display = 'flex';
     if (box.children.length > 0) box.children[0].focus();
 }
