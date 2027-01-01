@@ -182,7 +182,6 @@ def scrape_day(dt_obj, day_key, is_today=False):
         min_m = re.search(r"(\d+\+?\s*')", head_txt)
         time_m = re.search(r'(\d{1,2}:\d{2}\s*[مص])', head_txt)
 
-        # ✅ الإصلاح: استخدام to_gmt1 مباشرة
         start_time = to_gmt1(time_m.group(1)) if time_m else ""
 
         if "تأجلت" in head_txt:
@@ -192,8 +191,22 @@ def scrape_day(dt_obj, day_key, is_today=False):
         elif "لم تبدأ" in head_txt:
             st, clk, score = "pre", "", to_gmt1(time_m.group(1)) if time_m else ""
         else:
-            clk_val = min_m.group(1).strip() if min_m else (bdg or "مباشر")
+            clk_val = min_m.group(1).strip() if min_m else (bdg or "الجارية الآن")
             st, clk, score = "in", clk_val, f"{s1} - {s2}" if (s1 != "" and s2 != "") else "0 - 0"
+
+        # fallback: إذا المباراة مباشرة لكن لا يوجد وقت بداية → احسبه من الدقيقة
+        if st == "in" and not start_time and min_m:
+            try:
+                cur_min = int(re.search(r'(\d+)', min_m.group(1)).group(1))
+                now_gmt1 = datetime.now(timezone(timedelta(hours=1)))
+                start_h = now_gmt1.hour - (cur_min // 60)
+                start_m = now_gmt1.minute - (cur_min % 60)
+                if start_m < 0:
+                    start_m += 60
+                    start_h -= 1
+                start_time = f"{start_h:02d}:{start_m:02d}"
+            except:
+                pass
 
         interps = [s.get_text(strip=True) for s in ft.find_all("span", class_="sc-interp") if s.get_text(strip=True)]
         pairs = [(interps[i], interps[i + 1] if i + 1 < len(interps) else "غير محدد") for i in range(0, len(interps), 2)]
@@ -222,7 +235,13 @@ SVG = f"data:image/svg+xml;utf8,<svg xmlns='{SVG_NS}' viewBox='0 0 64 64'><circl
 
 cards = ""
 for ev in all_m:
-    st = f'<div class="live">● مباشر ({html.escape(ev["clock"])})</div>' if ev["state"] == "in" else ('<div style="color:#94a3b8;font-size:16px;margin-top:4px;">انتهت</div>' if ev["state"] == "post" else '<div class="upcoming">قادمة</div>')
+    if ev["state"] == "in":
+        st = f'<div class="live">● الجارية الآن ({html.escape(ev["clock"])})</div>'
+    elif ev["state"] == "post":
+        st = '<div class="upcoming" style="color:#94a3b8;">انتهت</div>'
+    else:
+        st = f'<div class="upcoming">لم تبدأ بعد ({html.escape(ev["clock"])})</div>'
+
     data_start = f' data-start="{ev.get("start_time","")}"' if ev["state"] == "in" and ev.get("start_time") else ''
     cards += f'''<div class="match-card" style="display:flex;" data-day="{ev['day']}" data-state="{ev['state']}"{data_start} data-title="{html.escape(ev['h_name']+' × '+ev['a_name'])}" data-channels="{html.escape(json.dumps(ev['channels'], ensure_ascii=False))}" tabindex="0" onclick="openModal(this)"><div class="teams"><div class="team home"><span>{html.escape(ev['h_name'])}</span><img src="{html.escape(ev['h_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"></div><div class="center-col"><div class="league-top">{html.escape(ev['league'])}</div><div class="score-box"><div class="date-tag">{ev['date']}</div><div class="score">{html.escape(ev['score'])}</div>{st}</div></div><div class="team away"><img src="{html.escape(ev['a_logo'] or SVG)}" onerror="this.onerror=null;this.src='{SVG}';"><span>{html.escape(ev['a_name'])}</span></div></div></div>'''
 
@@ -232,8 +251,7 @@ with open("template.html", "r", encoding="utf-8") as f:
 
 tpl = tpl.replace('id="modal-channels-list"', 'id="modal-channels-list" dir="ltr" style="text-align:left;"')
 
-out = (tpl.replace("__TIME__", now.strftime("%H:%M"))
-          .replace("__LIVE_COUNT__", str(len(live_m)))
+out = (tpl.replace("__LIVE_COUNT__", str(len(live_m)))
           .replace("__TODAY_COUNT__", str(len(today_m)))
           .replace("__TOM_COUNT__", str(len(tom_m)))
           .replace("__CARDS__", cards if cards else '<div style="text-align:center;padding:30px;color:#94a3b8;">لا توجد مباريات حالياً.</div>'))
