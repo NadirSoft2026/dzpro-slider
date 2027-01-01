@@ -36,4 +36,4 @@ jobs:
           python3 build_launcher_feed.py
           git add matches.html topMatches
           git commit -m "update matches $(date +'%H:%M')" || exit 0
-          git push
+          git push   
