@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 16:01",
+  "updated_at": "2027-01-01 16:05",
   "timezone": "GMT+1",
   "count": 52,
   "matches": [
@@ -62,7 +62,7 @@
       "home_logo": "http://img.btolat.com/teamslogo/9066.png?v=677",
       "away": "وست هام يونايتد",
       "away_logo": "http://img.btolat.com/teamslogo/9427.png?v=173",
-      "score": "0 - 0",
+      "score": "0 - 1",
       "date": "01/01",
       "channels": [
         "📺 Sky Sports+ (19.2E)"
@@ -105,6 +105,22 @@
       "state": "in",
       "status": "LIVE",
       "league": "دوري الدرجة الأولى الإنجليزي",
+      "title": "نورويتش سيتي × لينكولن سيتي",
+      "home": "نورويتش سيتي",
+      "home_logo": "http://img.btolat.com/teamslogo/9296.png?v=793",
+      "away": "لينكولن سيتي",
+      "away_logo": "http://img.btolat.com/teamslogo/9247.png?v=432",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 Sky Sports+ (19.2E)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "دوري الدرجة الأولى الإنجليزي",
       "title": "ساوثهامبتون × كارديف سيتي",
       "home": "ساوثهامبتون",
       "home_logo": "http://img.btolat.com/teamslogo/9363.png?v=36",
@@ -121,12 +137,28 @@
       "state": "in",
       "status": "LIVE",
       "league": "دوري الدرجة الأولى الإنجليزي",
+      "title": "سوانسي سيتي × تشارلتون أثليتيك",
+      "home": "سوانسي سيتي",
+      "home_logo": "http://img.btolat.com/teamslogo/9387.png?v=777",
+      "away": "تشارلتون أثليتيك",
+      "away_logo": "http://img.btolat.com/teamslogo/9088.png?v=734",
+      "score": "0 - 0",
+      "date": "01/01",
+      "channels": [
+        "📺 Sky Sports+ (19.2E)"
+      ]
+    },
+    {
+      "day": "today",
+      "state": "in",
+      "status": "LIVE",
+      "league": "دوري الدرجة الأولى الإنجليزي",
       "title": "واتفورد × كوينز بارك رينجرز",
       "home": "واتفورد",
       "home_logo": "http://img.btolat.com/teamslogo/9423.png?v=630",
       "away": "كوينز بارك رينجرز",
       "away_logo": "http://img.btolat.com/teamslogo/9318.png?v=478",
-      "score": "0 - 0",
+      "score": "0 - 1",
       "date": "01/01",
       "channels": [
         "📺 Sky Sports+ (19.2E)"
@@ -258,38 +290,6 @@
       "date": "01/01",
       "channels": [
         "📺 BEIN SPORTS 1 (7W) | 🎙️ محمد بركات"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "دوري الدرجة الأولى الإنجليزي",
-      "title": "نورويتش سيتي × لينكولن سيتي",
-      "home": "نورويتش سيتي",
-      "home_logo": "http://img.btolat.com/teamslogo/9296.png?v=793",
-      "away": "لينكولن سيتي",
-      "away_logo": "http://img.btolat.com/teamslogo/9247.png?v=432",
-      "score": "16:00",
-      "date": "01/01",
-      "channels": [
-        "📺 Sky Sports+ (19.2E)"
-      ]
-    },
-    {
-      "day": "today",
-      "state": "pre",
-      "status": "Upcoming",
-      "league": "دوري الدرجة الأولى الإنجليزي",
-      "title": "سوانسي سيتي × تشارلتون أثليتيك",
-      "home": "سوانسي سيتي",
-      "home_logo": "http://img.btolat.com/teamslogo/9387.png?v=777",
-      "away": "تشارلتون أثليتيك",
-      "away_logo": "http://img.btolat.com/teamslogo/9088.png?v=734",
-      "score": "16:00",
-      "date": "01/01",
-      "channels": [
-        "📺 Sky Sports+ (19.2E)"
       ]
     },
     {
