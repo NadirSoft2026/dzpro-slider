@@ -22,7 +22,7 @@ SVG_NS = P_HTTP + "".join(["www.", "w3", ".org", "/2000/svg"])
 
 PROXY_1 = P_HTTPS + "".join(["api.codetabs", ".com/v1/proxy?quest="])
 PROXY_2 = P_HTTPS + "".join(["api.allorigins", ".win/raw?url="])
-CACHE_FILE = "los_cache.json"
+CACHE_FILE = "los_cache_v2.json"
 
 HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -86,21 +86,52 @@ TEAM_AR_TO_EN = {
     "بنفيكا": "benfica", "بورتو": "porto", "سبورتينغ لشبونة": "sporting", "أياكس": "ajax", "آيندهوفن": "psv"
 }
 
+ALLOWED_ORBITS = {
+    "30W", "7W", "0.8W", "1.9E", "9E", "13E", "16E", "19.2E", "23.5E", "26E", "28.2E"
+}
+
 def detect_orbit(ch_name):
     c = ch_name.lower()
-    if any(k in c for k in ["bein sports mena", "alkass", "ssc", "thmanyah", "abu dhabi", "dubai", "on time", "entv", "arryadia", "watania"]):
-        return "26E" if any(k in c for k in ["ssc", "thmanyah"]) else "7W"
-    if any(k in c for k in ["sky sport de", "sky sport bundesliga", "sky sport premier league de", "dazn 1 de", "dazn 2 de", "movistar", "dazn laliga", "canal+ france", "canal+ foot", "canal+ live", "bein sports france", "sport1 de"]):
-        return "19.2E"
-    if any(k in c for k in ["sky sport italia", "sky sport calcio", "sky sport uno", "eleven sports", "polsat", "canal+ extra", "tvp sport", "nova sport", "rsi", "rts"]):
-        return "13E"
-    if any(k in c for k in ["sky sports uk", "sky sports football", "sky sports main", "tnt sports", "bbc", "itv"]):
-        return "28.2E"
-    if any(k in c for k in ["sport tv", "benfica tv", "dazn 1 portugal"]):
+
+    if any(k in c for k in [
+        "usa", "fox deportes", "fox soccer", "univision", "tudn", "telemundo",
+        "espn+", "paramount+", "peacock", "stan sport", "optus", "tsn",
+        "sportsnet", "canada", "fubo", "trt spor", "trt 1", "s sport",
+        "bein sports turkey", "tv 8", "tv8,5", "match tv", "setanta"
+    ]):
+        return None
+
+    if any(k in c for k in ["sport tv", "benfica tv", "dazn 1 portugal", "dazn 2 portugal", "eleven sports pt", "rtp", "sic", "tvi"]):
         return "30W"
-    if any(k in c for k in ["arena sport", "arena premium", "sportklub", "digi sport", "diema sport"]):
-        return "16E / 1.9E"
-    return "SAT"
+
+    if any(k in c for k in ["bein sports mena", "bein sports max", "alkass", "abu dhabi", "dubai", "on time", "entv", "arryadia", "watania", "sharjah", "kuwait"]):
+        return "7W"
+
+    if any(k in c for k in ["digi sport", "prima sport", "arena4", "match4", "spiler", "tv2 sport"]):
+        return "0.8W"
+
+    if any(k in c for k in ["diema sport", "max sport", "nova sport bg", "ring bg"]):
+        return "1.9E"
+
+    if any(k in c for k in ["sky sport italia", "sky sport calcio", "sky sport uno", "sky sport arena", "eleven sports", "polsat", "canal+ extra", "canal+ sport 1 pl", "canal+ sport 2 pl", "tvp sport", "nova sport", "cosmote", "rsi", "rts", "srf", "italia 1", "canale 5"]):
+        return "13E"
+
+    if any(k in c for k in ["arena sport", "arena premium", "sportklub", "sport klub", "supersport", "tringsport"]):
+        return "16E"
+
+    if any(k in c for k in ["sky sport de", "sky sport bundesliga", "sky sport premier league de", "sky sport top event", "dazn 1 de", "dazn 2 de", "movistar", "dazn laliga", "canal+ france", "canal+ foot", "canal+ sport", "canal+ live", "bein sports france", "sport1 de", "rtl", "sat.1", "zdf", "das erste"]):
+        return "19.2E"
+
+    if any(k in c for k in ["ziggo sport", "canal+ sport cz", "nova sport 3", "nova sport 4"]):
+        return "23.5E"
+
+    if any(k in c for k in ["ssc", "thmanyah"]):
+        return "26E"
+
+    if any(k in c for k in ["sky sports uk", "sky sports football", "sky sports main", "sky sports premier", "tnt sports", "bbc", "itv", "premier sports"]):
+        return "28.2E"
+
+    return None
 
 def fetch_liveonsat_matches():
     if os.path.exists(CACHE_FILE):
@@ -182,7 +213,8 @@ def fetch_liveonsat_matches():
             clean_ch = line.replace("📺", "").strip()
             if clean_ch and not clean_ch.startswith("-"):
                 orb = detect_orbit(clean_ch)
-                current_match["channels"].append(f"📺 {clean_ch} ({orb})")
+                if orb in ALLOWED_ORBITS:
+                    current_match["channels"].append(f"📺 {clean_ch} ({orb})")
 
     if current_match and current_match["channels"]:
         matches_db.append(current_match)
